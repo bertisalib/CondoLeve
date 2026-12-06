@@ -297,7 +297,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
     }
   </style>
   <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#0f2a4b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -305,18 +305,49 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <style>
-#clSplash,#clWelcome{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 38%,#10302c,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
+:root{--cl-green:#0a805c;--cl-green2:#12a077;--cl-navy:#0f2a4b;--cl-mint:#f4f9f2}
+body{background-color:#071425}
+.card{background-color:#0c1f36;border-color:#173250}
+.btn-primary{background:linear-gradient(135deg,#12a077,#0a805c)}
+.btn-secondary,.tab-btn{background-color:#12294a;border-color:#21426b}
+.btn-secondary:hover{background-color:#183760}
+.tab-btn.active{background-color:#0a805c;border-color:#12a077}
+.bottom-nav-btn.active{background-color:rgba(18,160,119,.2);color:#6ee7b7;border:1px solid rgba(18,160,119,.5)}
+.bg-slate-950{background-color:#061224!important}.bg-slate-900{background-color:#0b1c33!important}.bg-slate-800{background-color:#12294a!important}
+.border-slate-800{border-color:#162f50!important}.border-slate-700{border-color:#21426b!important}
+.bg-\[\#0b1120\]{background-color:#071425!important}
+#clSplash,#clWelcome{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;
+  background:radial-gradient(circle at 50% 34%,#fff 0%,var(--cl-mint) 55%,#dcefe6 100%);transition:opacity .6s}
 #clWelcome{z-index:9998;display:none}
 #clSplash.out,#clWelcome.out{opacity:0;pointer-events:none}
-.cl-pop{animation:clPop .9s cubic-bezier(.2,.9,.3,1.2) both}
+#clSplash::before,#clWelcome::before{content:"";position:absolute;left:-50%;right:-50%;bottom:-10%;height:60%;
+  background-image:linear-gradient(rgba(10,128,92,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(10,128,92,.10) 1px,transparent 1px);
+  background-size:36px 36px;transform:perspective(500px) rotateX(62deg);animation:clGrid 5s linear infinite;
+  -webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}
+.cl-emb{position:relative;width:150px;line-height:0}
+.cl-emb img{width:100%;height:auto;clip-path:inset(0 0 100% 0);animation:clReveal 1s cubic-bezier(.5,0,.2,1) .2s forwards,clGlow 2.6s ease-in-out 1.4s infinite}
+.cl-scan{position:absolute;left:-14%;right:-14%;top:0;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--cl-green2),transparent);
+  box-shadow:0 0 16px 3px rgba(18,160,119,.55);animation:clScan 1s cubic-bezier(.5,0,.2,1) .2s both}
+.cl-name{width:min(74vw,300px);height:auto;animation:clRise .7s ease .95s both}
+.cl-slogan{font-size:13px;letter-spacing:.3px;color:var(--cl-navy);clip-path:inset(0 100% 0 0);animation:clType 1.1s steps(38) 1.35s forwards;white-space:nowrap}
+.cl-bar{width:150px;height:3px;border-radius:3px;background:rgba(15,42,75,.12);overflow:hidden;margin-top:6px}
+.cl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cl-green),var(--cl-green2));animation:clBar 2.3s linear forwards}
+.cl-ring{position:absolute;width:150px;height:150px;border:2px solid var(--cl-green2);border-radius:50%;animation:clRing 1.3s ease-out both}
+.cl-pop{animation:clPop .8s cubic-bezier(.2,.9,.3,1.2) both}
 .cl-rise{animation:clRise .7s ease both}
-.cl-glow{animation:clGlow 2.4s ease-in-out infinite}
-.cl-ring{position:absolute;width:120px;height:120px;border:2px solid #34d399;border-radius:50%;animation:clRing 1.2s ease-out both}
-@keyframes clPop{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.cl-tile{width:56px;height:56px;border-radius:14px;background:var(--cl-mint);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 1px rgba(18,160,119,.4),0 8px 24px rgba(10,128,92,.3)}
+.cl-tile img{width:36px;height:auto}
+@keyframes clReveal{to{clip-path:inset(0 0 0 0)}}
+@keyframes clScan{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes clType{to{clip-path:inset(0 0 0 0)}}
+@keyframes clBar{to{width:100%}}
+@keyframes clGrid{to{background-position:0 36px}}
+@keyframes clPop{0%{transform:scale(.5);opacity:0}100%{transform:none;opacity:1}}
 @keyframes clRise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-@keyframes clGlow{50%{filter:drop-shadow(0 0 16px rgba(52,211,153,.55))}}
-@keyframes clRing{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cl-pop,.cl-rise,.cl-glow,.cl-ring{animation:none}}
+@keyframes clGlow{50%{filter:drop-shadow(0 0 14px rgba(18,160,119,.45))}}
+@keyframes clRing{from{transform:scale(.55);opacity:.9}to{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cl-emb img{clip-path:none;animation:none}.cl-scan,.cl-ring,#clSplash::before,#clWelcome::before{display:none}.cl-name,.cl-pop,.cl-rise{animation:none}.cl-slogan{clip-path:none;animation:none}.cl-bar i{animation:none;width:100%}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -324,14 +355,16 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
 <g fill="#0b1120"><rect x="23" y="32" width="7" height="5" rx="1.5"/><rect x="34" y="32" width="7" height="5" rx="1.5"/><rect x="23" y="41" width="7" height="5" rx="1.5"/><rect x="34" y="41" width="7" height="5" rx="1.5"/><rect x="28" y="49" width="8" height="9" rx="2"/></g>
 <path d="M32 27 C30 14 40 7 52 6 C52 19 44 28 32 27 Z" fill="#a7f3d0"/></symbol></svg>
 <div id="clSplash" role="presentation">
-  <svg class="cl-pop cl-glow" width="120" height="120"><use href="#cl-logo"/></svg>
-  <div class="cl-rise" style="animation-delay:.5s;font-size:36px;font-weight:300;color:#fff">Condo<b style="color:#34d399;font-weight:800">Leve</b></div>
-  <div class="cl-rise" style="animation-delay:.9s;font-size:14px;color:#94a3b8;text-align:center;padding:0 16px">Menos papel, mais tranquilidade.</div>
+  <div class="cl-emb"><img src="logo-emblema.png" alt="CondoLeve" /><span class="cl-scan"></span></div>
+  <img class="cl-name" src="logo-nome.png" alt="CondoLeve" />
+  <div class="cl-slogan">Rotina garantida, gestão transparente.</div>
+  <div class="cl-bar"><i></i></div>
 </div>
 <div id="clWelcome" role="presentation">
   <div style="position:relative;display:flex;align-items:center;justify-content:center"><span class="cl-ring"></span>
-    <svg class="cl-pop" width="96" height="96"><use href="#cl-logo"/></svg></div>
-  <div class="cl-rise" style="animation-delay:.3s;font-size:20px;color:#e2e8f0">Bem-vindo ao Condo<b style="color:#34d399">Leve</b></div>
+    <img class="cl-pop" src="logo-emblema.png" alt="" style="width:110px;height:auto" /></div>
+  <div class="cl-rise" style="animation-delay:.3s;font-size:20px;color:#0f2a4b">Bem-vindo ao Condo<b style="color:#0a805c">Leve</b></div>
+  <div class="cl-bar"><i style="animation-duration:1.4s"></i></div>
 </div>
 
   <!-- MODO PORTAL EXCLUSIVO DO MORADOR (LINK ENVIADO PELO SÍNDICO / SUBSÍNDICO) -->
@@ -476,10 +509,10 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
   <div id="authGate" class="fixed inset-0 z-50 bg-[#0b1120] flex items-center justify-center p-4 overflow-y-auto">
     <div class="card cl-rise w-full max-w-md p-6 shadow-2xl border-emerald-500/30 my-auto">
       <div class="flex items-center gap-3 mb-4">
-        <svg class="cl-pop shrink-0" width="52" height="52"><use href="#cl-logo"/></svg>
+        <span class="cl-tile cl-pop shrink-0"><img src="logo-emblema.png" alt="CondoLeve" /></span>
         <div>
           <h1 class="text-2xl font-light text-white leading-none">Condo<b class="font-extrabold text-emerald-400">Leve</b></h1>
-          <p class="text-[11px] text-emerald-300/80 mt-1">Menos papel, mais tranquilidade.</p>
+          <p class="text-[11px] text-emerald-300/80 mt-1">Rotina garantida, gestão transparente.</p>
           <p class="text-xs text-slate-400">Horizon Residence • 100 Unidades • 13 Andares • 3 Subsolos • Caxias do Sul/RS</p>
         </div>
       </div>
@@ -593,6 +626,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
         <button data-tab="salao" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🎉 Salão (Check-in/out & Itens)</button>
         <button data-tab="triagem" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🏢 Aptos, Triagem IA & 5W2H</button>
         <button data-tab="qrcodes" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">📱 Gerar QR & Leitor</button>
+        <button data-tab="encomendas" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">📦 Encomendas</button>
         <button data-tab="assembleia" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🏛️ Assembleia</button>
       </nav>
     </header>
@@ -1397,6 +1431,12 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
     </section>
 
     <!-- ABA 5: QR CODES & LEITOR -->
+    <div id="zelNav" class="hidden flex gap-2">
+      <button type="button" data-znav="zeladoria" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🔧 Minha rotina</button>
+      <button type="button" data-znav="encomendas" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">📦 Encomendas</button>
+    </div>
+    <section id="tab-encomendas" class="tab-panel hidden space-y-4"><div id="encRoot" class="space-y-4"></div></section>
+
     <section id="tab-assembleia" class="tab-panel hidden space-y-4 bg-[#0b1120] p-1">
       <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -1792,7 +1832,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
     function switchMainTab(target) {
       if (!currentUser) return;
       if (isZeladorRestricted()) {
-        target = "zeladoria";
+        if (target !== "encomendas") target = "zeladoria";
       } else if (isLimpezaRestricted()) {
         target = "limpeza";
       } else if (isConferenteRestricted()) {
@@ -1814,6 +1854,8 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
       if (target === "qrcodes") renderQrCards();
       if (target === "salao") renderSalaoModule();
       if (target === "assembleia") renderAssembleia();
+      if (target === "encomendas") renderEncomendas();
+      document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
     function applyRoleAccessControl() {
@@ -1822,6 +1864,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
       const restrictedLimpeza = isLimpezaRestricted();
       const restrictedConferente = isConferenteRestricted();
       const restrictedStaff = isAnyStaffRestricted();
+      document.getElementById("zelNav").classList.toggle("hidden", !restrictedZelador);
 
       const roleModeBadge = document.getElementById("roleModeBadge");
       const exportWeekBtn = document.getElementById("exportWeekBtn");
@@ -2402,6 +2445,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
     const staffCoPortal = document.getElementById("staffCheckoutPortal");
     const staffCoBody = document.getElementById("staffCoBody");
     let staffCoIncidents = [];
+    let staffCoCleaning = [];
     const inpCls = "bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white";
 
     async function staffCoPending() {
@@ -2448,15 +2492,26 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
       box.querySelectorAll("[data-rm]").forEach((el) => el.addEventListener("click", () => { staffCoIncidents.splice(+el.dataset.rm, 1); staffCoRenderInc(); }));
     }
 
+    function staffCoRenderClean() {
+      const box = document.getElementById("staffCoCleanList");
+      if (!box) return;
+      box.innerHTML = staffCoCleaning.map((i, n) => `<div class="relative"><img src="${i.photoData}" alt="Limpeza" class="w-full h-20 object-cover rounded-lg" />
+        <button type="button" data-rmc="${n}" class="absolute top-0.5 right-0.5 bg-black/70 text-rose-300 text-[11px] rounded px-1.5">✕</button></div>`).join("");
+      box.querySelectorAll("[data-rmc]").forEach((el) => el.addEventListener("click", () => { staffCoCleaning.splice(+el.dataset.rmc, 1); staffCoRenderClean(); }));
+    }
+
     async function staffCoShowForm(id) {
       staffCoIncidents = [];
+      staffCoCleaning = [];
       let b;
       try { b = (await staffCoPending()).find((x) => x.id === id); } catch (e) { alert(e.message); return; }
       if (!b || b.status !== "Aguardando Check-out") { alert("Este check-out já foi concluído."); return staffCoShowList(); }
       staffCoBody.innerHTML = `
         <div class="p-3 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs text-slate-200"><strong>${esc(b.apartment)}</strong> • ${esc(b.residentName)} • Evento: ${esc(b.eventDate)}</div>
-        <div><label class="block text-[11px] text-slate-300 mb-1">Seu nome (quem fez a vistoria) *</label>
-          <input id="staffCoName" type="text" placeholder="Ex: Sandra" class="w-full ${inpCls} py-2" /></div>
+        <div><label class="block text-[11px] text-slate-300 mb-1">Supervisor responsável pela vistoria *</label>
+          <input id="staffCoName" type="text" placeholder="Seu nome" class="w-full ${inpCls} py-2" /></div>
+        <div><label class="block text-[11px] text-slate-300 mb-1">Prestador / empresa da limpeza (opcional)</label>
+          <input id="staffCoProvider" type="text" placeholder="Nome de quem fez a limpeza" class="w-full ${inpCls} py-2" /></div>
         <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">${(b.items || []).map((it) => `
           <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
             <div class="flex justify-between text-xs"><strong class="text-white">${esc(it.name)}</strong><span class="text-emerald-300">Entregue: ${esc(it.expectedQty)}</span></div>
@@ -2465,21 +2520,31 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
               <input type="text" data-note="${esc(it.id)}" placeholder="Avaria/falta (opcional)" class="flex-1 ${inpCls}" />
             </div>
           </div>`).join("")}</div>
-        <div class="flex items-center justify-between"><span class="text-xs font-bold text-amber-300">📸 Fotos de avarias</span>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-emerald-300">🧹 Fotos da limpeza (enviadas pelo prestador)</span>
+          <label class="btn-secondary text-xs px-3 py-1.5 rounded-xl cursor-pointer text-emerald-300 border-emerald-500/40">+ Anexar
+            <input id="staffCoCleanInput" type="file" accept="image/*" multiple class="hidden" /></label></div>
+        <p class="text-[10px] text-slate-500 -mt-2">Escolha várias fotos da galeria de uma vez (máx. 12).</p>
+        <div id="staffCoCleanList" class="grid grid-cols-3 gap-2"></div>
+        <div class="flex items-center justify-between"><span class="text-xs font-bold text-amber-300">📸 Fotos de avarias (se houver)</span>
           <label class="btn-secondary text-xs px-3 py-1.5 rounded-xl cursor-pointer text-amber-300 border-amber-500/40">+ Foto
-            <input id="staffCoCamera" type="file" accept="image/*" capture="environment" class="hidden" /></label></div>
+            <input id="staffCoCamera" type="file" accept="image/*" multiple class="hidden" /></label></div>
         <div id="staffCoIncList" class="space-y-2"></div>
         <textarea id="staffCoObs" rows="2" placeholder="Observações da saída (opcional)" class="w-full ${inpCls} py-2"></textarea>
         <button type="button" id="staffCoSubmit" class="btn-primary w-full py-3 rounded-xl text-sm">✅ Finalizar Check-out</button>
         <button type="button" id="staffCoBack" class="btn-secondary w-full py-2 rounded-xl text-xs">← Voltar à lista</button>`;
       document.getElementById("staffCoBack").addEventListener("click", staffCoShowList);
-      document.getElementById("staffCoCamera").addEventListener("change", async (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        try { staffCoIncidents.push({ id: "inc_" + Date.now(), photoData: await compressCameraFile(f, 720, 0.6), description: "" }); staffCoRenderInc(); }
-        catch (_) { alert("Não foi possível processar a foto. Tente novamente."); }
+      const addPhotos = async (e, target, withDesc) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          if (staffCoIncidents.length + staffCoCleaning.length >= 12) { alert("Limite de 12 fotos por check-out."); break; }
+          try { target.push({ id: "ph_" + Date.now() + "_" + target.length, photoData: await compressCameraFile(f, 640, 0.55), ...(withDesc ? { description: "" } : {}) }); }
+          catch (_) { alert("Uma foto não pôde ser processada e foi ignorada."); }
+        }
         e.target.value = "";
-      });
+        staffCoRenderInc(); staffCoRenderClean();
+      };
+      document.getElementById("staffCoCamera").addEventListener("change", (e) => addPhotos(e, staffCoIncidents, true));
+      document.getElementById("staffCoCleanInput").addEventListener("change", (e) => addPhotos(e, staffCoCleaning, false));
       document.getElementById("staffCoSubmit").addEventListener("click", () => staffCoSubmit(id));
     }
 
@@ -2492,6 +2557,9 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
         const b = (await staffCoPending()).find((x) => x.id === id);
         if (!b) { alert("Este check-out já foi concluído."); return staffCoShowList(); }
         const incs = deepCopy(staffCoIncidents);
+        const cleanPhotos = deepCopy(staffCoCleaning);
+        if (JSON.stringify(incs).length + JSON.stringify(cleanPhotos).length > 650000) { alert("As fotos ficaram pesadas demais. Remova algumas e tente de novo."); btn.disabled = false; btn.textContent = "✅ Finalizar Check-out"; return; }
+        const prov = document.getElementById("staffCoProvider").value.trim();
         let issue = incs.length > 0;
         const items = (b.items || []).map((it) => {
           const q = parseInt(document.querySelector(`[data-qty="${it.id}"]`).value || "0", 10);
@@ -2505,7 +2573,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
         const wb = writeBatch(db);
         wb.update(doc(db, "salaoBookings", id), {
           status: issue ? "Concluído com Ressalva / Reposição" : "Check-out Concluído OK",
-          checkoutBy: `Equipe de Limpeza: ${name} (sem login)`, checkoutAt: at, checkoutObs: obs,
+          checkoutBy: `Supervisor: ${name}${prov ? " • Prestador: " + prov : ""} (sem login)`, checkoutCleaningPhotos: cleanPhotos, checkoutAt: at, checkoutObs: obs,
           checkoutIncidents: incs, checkoutItems: items, damageReported: issue
         });
         wb.update(doc(db, "salaoPendentes", id), { status: "Concluído" });
@@ -2605,6 +2673,143 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
       const el = document.getElementById("tab-assembleia");
       if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen();
     });
+
+    // =========================================================================
+    // ABA ENCOMENDAS (zelador/síndico) + aviso por WhatsApp
+    // =========================================================================
+    let parcels = [], unsubParcels = null, parcelFilter = "pendentes", parcelWeekOffset = 0;
+    const normPhone = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length === 10 || d.length === 11 ? "55" + d : d; };
+    const sameApt = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+    const fmtDT = (iso) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const nowLocalInput = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    function weekStart(off) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return d; }
+
+    function parcelWaLink(p) {
+      const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, p.apartment));
+      const ph = c ? normPhone(c.phone) : "";
+      if (ph.length < 12) return null;
+      const d = new Date(p.receivedAt);
+      const msg = `Zelador: 📦 chegou uma encomenda para o apto ${p.apartment}, recebida em ${d.toLocaleDateString("pt-BR")} às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.${p.description ? " (" + p.description + ")" : ""} Ela está guardada com a zeladoria, é só retirar quando puder. — CondoLeve • Horizon Residence`;
+      return `https://wa.me/${ph}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderEncomendas() {
+      const root = document.getElementById("encRoot");
+      if (!root || !currentUser) return;
+      if (!document.getElementById("encList")) {
+        root.innerHTML = `
+          <div class="card p-4 space-y-3">
+            <h2 class="text-base font-bold text-white">📦 Registrar encomenda recebida</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="encApt" list="encAptList" type="text" placeholder="Apartamento *" class="${inpCls} py-2" />
+              <datalist id="encAptList"></datalist>
+              <input id="encWhen" type="datetime-local" class="${inpCls} py-2" />
+            </div>
+            <input id="encDesc" type="text" placeholder="Descrição (opcional): caixa grande, Correios..." class="w-full ${inpCls} py-2" />
+            <button type="button" id="encSend" class="btn-primary w-full py-3 rounded-xl text-sm">📲 Registrar e avisar no WhatsApp</button>
+            <p class="text-[11px] text-slate-500">O WhatsApp abre com a mensagem pronta; toque em enviar nele para concluir o aviso.</p>
+          </div>
+          <div class="card p-4 space-y-3">
+            <div class="flex flex-wrap gap-2" id="encFilters"></div>
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <button type="button" id="encPrev" class="btn-secondary px-3 py-1.5 rounded-xl">◀</button>
+              <span id="encWeekLabel" class="font-semibold"></span>
+              <button type="button" id="encNext" class="btn-secondary px-3 py-1.5 rounded-xl">▶</button>
+            </div>
+            <div id="encSummary" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            <div id="encList" class="space-y-2"></div>
+          </div>
+          <details class="card p-4"><summary class="text-sm font-bold text-white cursor-pointer">📒 Moradores e WhatsApp</summary>
+            <div class="space-y-2 mt-3">
+              <div class="grid grid-cols-3 gap-2">
+                <input id="ctApt" type="text" placeholder="Apto" class="${inpCls} py-2" />
+                <input id="ctName" type="text" placeholder="Nome" class="${inpCls} py-2" />
+                <input id="ctPhone" type="tel" placeholder="(54) 99999-9999" class="${inpCls} py-2" />
+              </div>
+              <button type="button" id="ctSave" class="btn-secondary w-full py-2 rounded-xl text-xs">Salvar contato</button>
+              <p class="text-[10px] text-slate-500">Use o número somente para avisos de encomenda e com o consentimento do morador (LGPD).</p>
+              <div id="ctList" class="space-y-1"></div>
+            </div>
+          </details>`;
+        document.getElementById("encWhen").value = nowLocalInput();
+        root.addEventListener("click", encClick);
+      }
+      const ws = weekStart(parcelWeekOffset), we = new Date(ws); we.setDate(we.getDate() + 7);
+      const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      const inWeek = parcels.filter((p) => { const t = new Date(p.receivedAt); return t >= ws && t < we; });
+      let list = [...parcels];
+      if (parcelFilter === "pendentes") list = list.filter((p) => p.status === "Recebida");
+      else if (parcelFilter === "semana") list = inWeek;
+      else if (parcelFilter === "nao") list = list.filter((p) => p.status === "Não localizada");
+      list.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+      document.getElementById("encAptList").innerHTML = (appState.residentContacts || []).map((c) => `<option value="${esc(c.apartment)}">${esc(c.name)}</option>`).join("");
+      const F = [["pendentes", "Aguardando retirada"], ["semana", "Da semana"], ["nao", "Não localizadas"], ["todas", "Todas"]];
+      document.getElementById("encFilters").innerHTML = F.map(([k, l]) => `<button type="button" data-enc-filter="${k}" class="${parcelFilter === k ? "btn-primary" : "btn-secondary"} px-3 py-1.5 rounded-xl text-xs">${l}</button>`).join("");
+      document.getElementById("encWeekLabel").textContent = `${ws.toLocaleDateString("pt-BR")} a ${new Date(we - 1).toLocaleDateString("pt-BR")} • ${inWeek.length} encomenda(s)`;
+      const byApt = {}; inWeek.forEach((p) => { byApt[p.apartment] = (byApt[p.apartment] || 0) + 1; });
+      document.getElementById("encSummary").innerHTML = Object.entries(byApt).sort((a, b) => b[1] - a[1]).map(([a, n]) => `<span class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">Apto ${esc(a)}: <b>${n}</b></span>`).join("") || '<span class="text-slate-500">Nenhuma encomenda nesta semana.</span>';
+      const stCls = { "Recebida": "text-amber-300", "Entregue": "text-emerald-300", "Não localizada": "text-rose-300" };
+      document.getElementById("encList").innerHTML = list.map((p) => {
+        const conferir = p.status === "Recebida" && new Date(p.receivedAt) < t0;
+        return `<div class="p-3 rounded-xl bg-slate-900 border ${conferir ? "border-amber-500/60" : "border-slate-800"} space-y-2">
+          <div class="flex justify-between text-xs"><strong class="text-white">Apto ${esc(p.apartment)}</strong><span class="${stCls[p.status] || ""}">${esc(p.status)}</span></div>
+          <p class="text-[11px] text-slate-400">Recebida ${fmtDT(p.receivedAt)} • por ${esc(p.receivedBy)}${p.description ? " • " + esc(p.description) : ""}${p.notifiedAt ? " • aviso aberto " + fmtDT(p.notifiedAt) : ""}</p>
+          ${conferir ? '<p class="text-[11px] font-bold text-amber-300">⏰ Conferir hoje se ainda está no local</p>' : ""}
+          ${p.checkedAt ? `<p class="text-[11px] text-slate-500">Conferida ${fmtDT(p.checkedAt)} por ${esc(p.checkedBy || "")}</p>` : ""}
+          <div class="flex flex-wrap gap-1.5">
+            ${p.status !== "Entregue" ? `<button type="button" data-enc="ok" data-id="${esc(p.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-emerald-300">✅ Está no local / entregue</button>
+            <button type="button" data-enc="no" data-id="${esc(p.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">❓ Não está no local</button>
+            <button type="button" data-enc="wa" data-id="${esc(p.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">📲 Reavisar</button>` : ""}
+            ${!isAnyStaffRestricted() ? `<button type="button" data-enc="del" data-id="${esc(p.id)}" class="text-[11px] text-slate-500 px-2">🗑</button>` : ""}
+          </div></div>`;
+      }).join("") || '<p class="text-xs text-slate-500 text-center py-3">Nada por aqui.</p>';
+      document.getElementById("ctList").innerHTML = (appState.residentContacts || []).map((c, i) => `<div class="flex justify-between text-[11px] text-slate-300 bg-slate-900 rounded-lg px-2 py-1.5"><span>Apto ${esc(c.apartment)} • ${esc(c.name)} • ${esc(c.phone)}</span><button type="button" data-ct-del="${i}" class="text-rose-400">✕</button></div>`).join("") || '<p class="text-[11px] text-slate-500">Nenhum contato cadastrado.</p>';
+    }
+
+    async function encClick(e) {
+      const t = e.target.closest("button"); if (!t) return;
+      const who = (currentUser.email || "").split("@")[0];
+      try {
+        if (t.dataset.encFilter) { parcelFilter = t.dataset.encFilter; return renderEncomendas(); }
+        if (t.id === "encPrev") { parcelWeekOffset -= 1; return renderEncomendas(); }
+        if (t.id === "encNext") { if (parcelWeekOffset < 0) parcelWeekOffset += 1; return renderEncomendas(); }
+        if (t.id === "encSend") {
+          const apt = document.getElementById("encApt").value.trim();
+          if (!apt) { alert("Informe o apartamento."); return; }
+          const when = document.getElementById("encWhen").value;
+          const p = { id: "enc_" + Date.now(), apartment: apt, receivedAt: when ? new Date(when).toISOString() : new Date().toISOString(),
+            description: document.getElementById("encDesc").value.trim(), receivedBy: who, status: "Recebida", notifiedAt: "", checkedAt: "", checkedBy: "" };
+          const link = parcelWaLink(p);
+          if (link) { p.notifiedAt = new Date().toISOString(); window.open(link, "_blank"); }
+          await setDoc(doc(db, "encomendas", p.id), p);
+          if (!link) alert("Encomenda registrada, mas o apto " + apt + " não tem WhatsApp cadastrado. Cadastre em \"Moradores e WhatsApp\".");
+          document.getElementById("encApt").value = ""; document.getElementById("encDesc").value = ""; document.getElementById("encWhen").value = nowLocalInput();
+          return;
+        }
+        if (t.dataset.enc) {
+          const p = parcels.find((x) => x.id === t.dataset.id); if (!p) return;
+          const ref = doc(db, "encomendas", p.id), at = new Date().toISOString();
+          if (t.dataset.enc === "ok") await updateDoc(ref, { status: "Entregue", checkedAt: at, checkedBy: who });
+          if (t.dataset.enc === "no") await updateDoc(ref, { status: "Não localizada", checkedAt: at, checkedBy: who });
+          if (t.dataset.enc === "wa") { const l = parcelWaLink(p); if (l) window.open(l, "_blank"); else alert("Sem WhatsApp cadastrado para este apto."); }
+          if (t.dataset.enc === "del" && confirm("Apagar este registro?")) await deleteDoc(ref);
+          return;
+        }
+        if (t.id === "ctSave") {
+          const apt = document.getElementById("ctApt").value.trim(), ph = document.getElementById("ctPhone").value.trim();
+          if (!apt || normPhone(ph).length < 12) { alert("Informe o apto e um WhatsApp válido com DDD."); return; }
+          const list = (appState.residentContacts || []).filter((c) => !sameApt(c.apartment, apt));
+          list.push({ apartment: apt, name: document.getElementById("ctName").value.trim(), phone: ph });
+          appState.residentContacts = list.sort((a, b) => String(a.apartment).localeCompare(String(b.apartment), "pt-BR", { numeric: true }));
+          ["ctApt", "ctName", "ctPhone"].forEach((id) => { document.getElementById(id).value = ""; });
+          renderEncomendas(); await saveState(); return;
+        }
+        if (t.dataset.ctDel !== undefined) {
+          appState.residentContacts.splice(+t.dataset.ctDel, 1); renderEncomendas(); await saveState();
+        }
+      } catch (err) { alert("Não foi possível concluir: " + err.message); }
+    }
+    document.querySelectorAll("[data-znav]").forEach((b) => b.addEventListener("click", () => switchMainTab(b.dataset.znav)));
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
@@ -2766,6 +2971,11 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
         renderAll();
         salaoTriageSweep();
       }, (err) => console.error("salaoBookings:", err));
+      if (unsubParcels) unsubParcels();
+      unsubParcels = onSnapshot(collection(db, "encomendas"), (qs) => {
+        parcels = qs.docs.map((d) => d.data());
+        if (activeTabName === "encomendas") renderEncomendas();
+      }, (err) => console.error("encomendas:", err));
       unsubscribeFirestore = onSnapshot(
         DOC_REF,
         async (snap) => {
@@ -2781,6 +2991,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
                 qrLogs: Array.isArray(data.qrLogs) ? data.qrLogs : [],
                 salaoInventory: Array.isArray(data.salaoInventory) && data.salaoInventory.length ? data.salaoInventory : defaultSalaoInventory,
                 salaoBookings: mergeBookings(Array.isArray(data.salaoBookings) ? data.salaoBookings : [], collBookings),
+              residentContacts: Array.isArray(data.residentContacts) ? data.residentContacts : [],
                 evidenceCases: Array.isArray(data.evidenceCases) ? data.evidenceCases : [],
                 triageItems: Array.isArray(data.triageItems) ? data.triageItems : defaultState.triageItems,
                 zeladoria: Array.isArray(data.zeladoria) ? data.zeladoria : defaultState.zeladoria,
@@ -3292,6 +3503,15 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
                 </div>
               </details>
 
+              ${Array.isArray(b.checkoutCleaningPhotos) && b.checkoutCleaningPhotos.length ? `
+                <div class="p-2.5 rounded-xl bg-emerald-950/30 border border-emerald-500/40 space-y-2">
+                  <p class="text-[11px] font-bold text-emerald-300">🧹 Fotos da limpeza (${b.checkoutCleaningPhotos.length})</p>
+                  <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    ${b.checkoutCleaningPhotos.map((ph) => `<img src="${ph.photoData}" alt="Limpeza" class="w-full h-20 object-cover rounded-lg" />`).join("")}
+                  </div>
+                </div>
+              ` : ""}
+
               ${Array.isArray(b.checkoutIncidents) && b.checkoutIncidents.length ? `
                 <div class="p-2.5 rounded-xl bg-rose-950/30 border border-rose-500/40 space-y-2">
                   <p class="text-[11px] font-bold text-rose-300">📸 Intercorrências / Avarias Registradas no Check-out (${b.checkoutIncidents.length})</p>
@@ -3319,7 +3539,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
                       </div>
                       <label class="btn-secondary text-xs px-3 py-1.5 rounded-xl cursor-pointer text-rose-300 border-rose-500/40 shrink-0">
                         📷 Foto Intercorrência
-                        <input type="file" accept="image/*" capture="environment" onchange="handleCheckoutIncidentPhoto('${b.id}', this)" class="hidden" />
+                        <input type="file" accept="image/*" onchange="handleCheckoutIncidentPhoto('${b.id}', this)" class="hidden" />
                       </label>
                     </div>
                     <div id="salao-co-incidents-list-${b.id}" class="space-y-2"></div>
@@ -5197,7 +5417,7 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
   if (seen) { sp.style.display = "none"; }
   else {
     try { sessionStorage.setItem("clSplash", "1"); } catch (e) {}
-    var t = setTimeout(function () { hide(sp); }, 2300);
+    var t = setTimeout(function () { hide(sp); }, 2700);
     sp.addEventListener("click", function () { clearTimeout(t); hide(sp); });
   }
   var q = location.search;

@@ -1,8 +1,8 @@
 // Service worker • CondoLeve (aumente a versão para forçar atualização)
-const VERSION = "v2";
+const VERSION = "v5";
 const SHELL = `gestao-shell-${VERSION}`;
 const RUNTIME = `gestao-runtime-${VERSION}`;
-const SHELL_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo.svg"];
+const SHELL_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-emblema.png", "./logo-nome.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));

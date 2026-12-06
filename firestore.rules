@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Usuário logado com e-mail/senha (síndico, subsíndico, zelador, limpeza)
+    function isStaff() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function isSignedIn() { return request.auth != null; }
+
+    // Dados do condomínio: só equipe autenticada
+    match /condominios/{d} {
+      allow read, write: if isStaff();
+    }
+
+    // Inventário do salão (sem dados pessoais): leitura para o morador
+    match /publico/{d} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // Reserva completa (assinatura, fotos): morador só cria; equipe lê tudo
+    match /salaoBookings/{id} {
+      allow create: if isSignedIn()
+        && request.resource.data.status == 'Aguardando Check-out'
+        && request.resource.data.keys().hasAll(['apartment', 'residentName', 'eventDate', 'items'])
+        && request.resource.data.residentName.size() < 120;
+      allow read, delete: if isStaff();
+      allow update: if isStaff() || (isSignedIn()
+        && resource.data.status == 'Aguardando Check-out'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['status', 'checkoutBy', 'checkoutAt', 'checkoutObs',
+              'checkoutIncidents', 'checkoutItems', 'damageReported', 'checkoutCleaningPhotos']));
+    }
+
+    // Encomendas recebidas pelo zelador: só equipe autenticada
+    match /encomendas/{id} {
+      allow read, write: if isStaff();
+    }
+
+    // Lista enxuta para o check-out sem login (sem assinatura nem fotos)
+    match /salaoPendentes/{id} {
+      allow create, read: if isSignedIn();
+      allow update: if isSignedIn()
+        && resource.data.status == 'Aguardando Check-out'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if isStaff();
+    }
+  }
+}
