@@ -647,6 +647,7 @@ body{background-color:#071425}
         <button data-tab="triagem" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🏢 Aptos, Triagem IA & 5W2H</button>
         <button data-tab="qrcodes" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">📱 Gerar QR & Leitor</button>
         <button data-tab="encomendas" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">📦 Encomendas</button>
+        <button data-tab="moradores" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">👥 Moradores</button>
         <button data-tab="assembleia" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🏛️ Assembleia</button>
       </nav>
     </header>
@@ -1456,6 +1457,7 @@ body{background-color:#071425}
       <button type="button" data-znav="encomendas" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">📦 Encomendas</button>
     </div>
     <section id="tab-encomendas" class="tab-panel hidden space-y-4"><div id="encRoot" class="space-y-4"></div></section>
+    <section id="tab-moradores" class="tab-panel hidden space-y-4"><div id="morRoot" class="space-y-3"></div></section>
 
     <section id="tab-assembleia" class="tab-panel hidden space-y-4 bg-[#0b1120] p-1">
       <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
@@ -1875,6 +1877,7 @@ body{background-color:#071425}
       if (target === "salao") renderSalaoModule();
       if (target === "assembleia") renderAssembleia();
       if (target === "encomendas") renderEncomendas();
+      if (target === "moradores") renderMoradores();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -2819,7 +2822,8 @@ body{background-color:#071425}
           const apt = document.getElementById("ctApt").value.trim(), ph = document.getElementById("ctPhone").value.trim();
           if (!apt || normPhone(ph).length < 12) { alert("Informe o apto e um WhatsApp válido com DDD."); return; }
           const list = (appState.residentContacts || []).filter((c) => !sameApt(c.apartment, apt));
-          list.push({ apartment: apt, name: document.getElementById("ctName").value.trim(), phone: ph });
+          const prevC = (appState.residentContacts || []).find((c) => sameApt(c.apartment, apt)) || {};
+          list.push({ ...prevC, apartment: apt, name: document.getElementById("ctName").value.trim(), phone: ph });
           appState.residentContacts = list.sort((a, b) => String(a.apartment).localeCompare(String(b.apartment), "pt-BR", { numeric: true }));
           ["ctApt", "ctName", "ctPhone"].forEach((id) => { document.getElementById(id).value = ""; });
           renderEncomendas(); await saveState(); return;
@@ -2830,6 +2834,121 @@ body{background-color:#071425}
       } catch (err) { alert("Não foi possível concluir: " + err.message); }
     }
     document.querySelectorAll("[data-znav]").forEach((b) => b.addEventListener("click", () => switchMainTab(b.dataset.znav)));
+
+    // =========================================================================
+    // ABA MORADORES (cadastro completo; usa a mesma lista de contatos das encomendas)
+    // =========================================================================
+    let morEditing = null, morQuery = "";
+    const morEmpty = () => ({ apartment: "", type: "Proprietário", name: "", phone: "", email: "", moveIn: "", others: [], emergency: [{ name: "", phone: "" }, { name: "", phone: "" }], vehicles: [{ plate: "", model: "" }, { plate: "", model: "" }], pets: "", consent: false });
+    const gval = (id) => ((document.getElementById(id) || {}).value || "").trim();
+
+    function morField(id, label, val, type, ph) {
+      return `<div><label class="block text-[10px] text-slate-400 mb-0.5">${label}</label><input id="${id}" type="${type || "text"}" value="${esc(val)}" placeholder="${ph || ""}" class="w-full ${inpCls} py-2" /></div>`;
+    }
+    function morForm(c) {
+      const e = c.emergency || [], v = c.vehicles || [];
+      return `<div class="card p-4 space-y-3 border-emerald-500/40">
+        <h3 class="text-sm font-bold text-white">${c._orig ? "Editar" : "Novo"} cadastro</h3>
+        <div class="grid grid-cols-2 gap-2">${morField("mApt", "Apartamento *", c.apartment)}
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Situação</label><select id="mType" class="w-full ${inpCls} py-2">${["Proprietário", "Inquilino", "Outro"].map((o) => `<option ${o === c.type ? "selected" : ""}>${o}</option>`).join("")}</select></div></div>
+        ${morField("mName", "Morador responsável *", c.name)}
+        <div class="grid grid-cols-2 gap-2">${morField("mPhone", "WhatsApp (com DDD)", c.phone, "tel", "(54) 99999-9999")}${morField("mEmail", "E-mail", c.email, "email")}</div>
+        ${morField("mMoveIn", "Data de entrada", c.moveIn, "date")}
+        <div><label class="block text-[10px] text-slate-400 mb-0.5">Outros moradores (um por linha)</label><textarea id="mOthers" rows="2" class="w-full ${inpCls} py-2">${esc((c.others || []).join("\n"))}</textarea></div>
+        <p class="text-[11px] font-bold text-amber-300">🚨 Contatos de emergência</p>
+        <div class="grid grid-cols-2 gap-2">${[0, 1].map((i) => morField("mEn" + i, "Nome " + (i + 1), (e[i] || {}).name) + morField("mEp" + i, "Telefone " + (i + 1), (e[i] || {}).phone, "tel")).join("")}</div>
+        <p class="text-[11px] font-bold text-sky-300">🚗 Veículos</p>
+        <div class="grid grid-cols-2 gap-2">${[0, 1].map((i) => morField("mVp" + i, "Placa " + (i + 1), (v[i] || {}).plate) + morField("mVm" + i, "Modelo / vaga " + (i + 1), (v[i] || {}).model)).join("")}</div>
+        ${morField("mPets", "Pets (opcional)", c.pets)}
+        <label class="flex gap-2 items-start text-[11px] text-slate-300"><input id="mConsent" type="checkbox" ${c.consent ? "checked" : ""} class="mt-0.5" /> O morador autorizou o uso destes dados pelo condomínio para comunicação, encomendas e emergências (LGPD).</label>
+        <p class="text-[10px] text-slate-500">Não registre dados de saúde ou outros dados sensíveis neste cadastro.</p>
+        <div class="flex gap-2"><button type="button" id="morSave" class="btn-primary flex-1 py-2.5 rounded-xl text-sm">Salvar</button><button type="button" id="morCancel" class="btn-secondary px-4 py-2.5 rounded-xl text-sm">Cancelar</button></div>
+      </div>`;
+    }
+    function morCard(c) {
+      const ph = normPhone(c.phone), wa = ph.length >= 12 ? `https://wa.me/${ph}` : "";
+      const tel = (p) => (normPhone(p).length >= 12 ? `<a class="text-sky-300 underline" href="tel:+${normPhone(p)}">${esc(p)}</a>` : esc(p));
+      const lines = [
+        c.email && `✉️ ${esc(c.email)}`, c.moveIn && `📅 Entrada: ${esc(c.moveIn)}`,
+        (c.others || []).length && `👤 Outros: ${(c.others || []).map(esc).join(", ")}`,
+        (c.emergency || []).filter((x) => x.name || x.phone).map((x) => `🚨 ${esc(x.name)} ${tel(x.phone)}`).join("<br>"),
+        (c.vehicles || []).filter((x) => x.plate || x.model).map((x) => `🚗 ${esc(x.plate)} ${esc(x.model)}`).join("<br>"),
+        c.pets && `🐾 ${esc(c.pets)}`
+      ].filter(Boolean);
+      const k = esc(c.apartment);
+      return `<div class="card p-3 space-y-1.5">
+        <div class="flex justify-between items-start gap-2">
+          <div><p class="text-sm font-bold text-white">Apto ${k} <span class="text-[10px] font-normal text-slate-400">• ${esc(c.type || "")}</span></p>
+            <p class="text-xs text-slate-300">${esc(c.name)}${c.phone ? " • " + esc(c.phone) : ""}</p></div>
+          <div class="flex gap-1.5 shrink-0">${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
+            <button type="button" data-mor-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button>
+            <button type="button" data-mor-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button></div></div>
+        ${lines.length ? `<details class="text-[11px] text-slate-300"><summary class="cursor-pointer text-slate-400">Detalhes</summary><div class="mt-1.5 space-y-1">${lines.map((l) => `<p>${l}</p>`).join("")}</div></details>` : ""}
+        ${c.consent ? "" : '<p class="text-[10px] text-amber-300">⚠ consentimento não registrado</p>'}</div>`;
+    }
+    function morRenderList() {
+      const all = appState.residentContacts || [], q = morQuery.toLowerCase();
+      const list = all.filter((c) => !q || JSON.stringify(c).toLowerCase().includes(q));
+      document.getElementById("morList").innerHTML = list.map(morCard).join("") || '<p class="text-xs text-slate-500 text-center py-4">Nenhum morador encontrado.</p>';
+      const no = all.filter((c) => !c.consent).length;
+      document.getElementById("morCount").textContent = `${all.length} unidade(s) cadastrada(s)${no ? " • " + no + " sem consentimento registrado" : ""}`;
+    }
+    function renderMoradores() {
+      const root = document.getElementById("morRoot");
+      if (!root || !currentUser) return;
+      root.innerHTML = `<div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2"><div><h2 class="text-base font-bold text-white">👥 Moradores</h2><p id="morCount" class="text-[11px] text-slate-400"></p></div>
+            <div class="flex gap-2"><button type="button" id="morNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Novo</button><button type="button" id="morCsv" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬇ CSV</button></div></div>
+          <input id="morSearch" type="search" value="${esc(morQuery)}" placeholder="Buscar por apto, nome ou placa" class="w-full ${inpCls} py-2" />
+        </div>
+        <div id="morFormBox">${morEditing ? morForm(morEditing) : ""}</div><div id="morList" class="space-y-2"></div>`;
+      morRenderList();
+    }
+    function morCsv() {
+      const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const rows = [["Apto", "Situação", "Nome", "WhatsApp", "E-mail", "Entrada", "Outros moradores", "Emergência", "Veículos", "Pets", "Consentimento"]];
+      (appState.residentContacts || []).forEach((c) => rows.push([c.apartment, c.type, c.name, c.phone, c.email, c.moveIn, (c.others || []).join(" | "),
+        (c.emergency || []).filter((x) => x.name || x.phone).map((x) => x.name + " " + x.phone).join(" | "),
+        (c.vehicles || []).filter((x) => x.plate || x.model).map((x) => x.plate + " " + x.model).join(" | "), c.pets, c.consent ? "Sim" : "Não"]));
+      const blob = new Blob(["\ufeff" + rows.map((r) => r.map(q).join(";")).join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "moradores-condoleve.csv"; a.click();
+    }
+    async function morClick(e) {
+      const t = e.target.closest("button"); if (!t) return;
+      const find = (apt) => (appState.residentContacts || []).find((c) => sameApt(c.apartment, apt));
+      const open = (c) => { morEditing = c; document.getElementById("morFormBox").innerHTML = morForm(c); document.getElementById("morFormBox").scrollIntoView({ behavior: "smooth" }); };
+      try {
+        if (t.id === "morNew") return open(morEmpty());
+        if (t.id === "morCsv") return morCsv();
+        if (t.id === "morCancel") { morEditing = null; document.getElementById("morFormBox").innerHTML = ""; return; }
+        if (t.dataset.morEdit !== undefined) { const c = find(t.dataset.morEdit); if (c) open({ ...morEmpty(), ...deepCopy(c), _orig: c.apartment }); return; }
+        if (t.dataset.morDel !== undefined) {
+          if (!confirm("Apagar o cadastro do apto " + t.dataset.morDel + "?")) return;
+          appState.residentContacts = (appState.residentContacts || []).filter((c) => !sameApt(c.apartment, t.dataset.morDel));
+          morRenderList(); await saveState(); return;
+        }
+        if (t.id === "morSave") {
+          const apt = gval("mApt"), name = gval("mName"), phone = gval("mPhone"), consent = document.getElementById("mConsent").checked;
+          if (!apt || !name) { alert("Informe o apartamento e o morador responsável."); return; }
+          if (phone && normPhone(phone).length < 12) { alert("WhatsApp inválido. Use DDD + número."); return; }
+          if (phone && !consent && !confirm("O consentimento não foi marcado. Salvar mesmo assim?")) return;
+          const prev = find(morEditing._orig || apt) || {};
+          const rec = { ...prev, apartment: apt, type: gval("mType"), name, phone, email: gval("mEmail"), moveIn: gval("mMoveIn"),
+            others: gval("mOthers").split("\n").map((x) => x.trim()).filter(Boolean),
+            emergency: [0, 1].map((i) => ({ name: gval("mEn" + i), phone: gval("mEp" + i) })).filter((x) => x.name || x.phone),
+            vehicles: [0, 1].map((i) => ({ plate: gval("mVp" + i).toUpperCase(), model: gval("mVm" + i) })).filter((x) => x.plate || x.model),
+            pets: gval("mPets"), consent, consentAt: consent ? (prev.consentAt || new Date().toISOString()) : "",
+            updatedAt: new Date().toISOString(), updatedBy: (currentUser.email || "").split("@")[0] };
+          const orig = morEditing._orig || apt;
+          const list = (appState.residentContacts || []).filter((c) => !sameApt(c.apartment, orig) && !sameApt(c.apartment, apt));
+          list.push(rec);
+          appState.residentContacts = list.sort((a, b) => String(a.apartment).localeCompare(String(b.apartment), "pt-BR", { numeric: true }));
+          morEditing = null; document.getElementById("morFormBox").innerHTML = ""; morRenderList(); await saveState();
+        }
+      } catch (err) { alert("Não foi possível concluir: " + err.message); }
+    }
+    document.getElementById("morRoot").addEventListener("click", morClick);
+    document.getElementById("morRoot").addEventListener("input", (e) => { if (e.target.id === "morSearch") { morQuery = e.target.value; morRenderList(); } });
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
