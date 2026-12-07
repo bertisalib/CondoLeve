@@ -552,6 +552,14 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     </div>
   </div>
 
+  <!-- FALE COM O SÍNDICO / ENQUETES (PÚBLICO) -->
+  <div id="voicePortal" class="hidden min-h-screen p-4" style="background:#f4f9f2">
+    <div class="max-w-xl mx-auto space-y-3">
+      <div class="flex items-center justify-center gap-3 pt-2"><img src="logo-emblema.png" alt="" style="height:44px;width:auto" /><img src="logo-nome.png" alt="CondoLeve" style="height:26px;width:auto" /></div>
+      <div id="vpBody" class="space-y-3"></div>
+    </div>
+  </div>
+
   <div id="noAccess" class="hidden fixed inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center" style="z-index:9995;background:#071425">
     <img src="logo-emblema.png" alt="" style="width:84px;height:auto;background:#f4f9f2;border-radius:18px;padding:8px" />
     <p class="text-base font-bold text-white">Acesso ainda não liberado</p>
@@ -1499,6 +1507,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     <section id="tab-manutencao" class="tab-panel hidden space-y-4"><div id="mtRoot" class="space-y-3"></div></section>
     <section id="tab-mudancas" class="tab-panel hidden space-y-4"><div id="mvRoot" class="space-y-3"></div></section>
     <section id="tab-config" class="tab-panel hidden space-y-4"><div id="cfgRoot" class="space-y-3"></div></section>
+    <section id="tab-voz" class="tab-panel hidden space-y-4"><div id="vozRoot" class="space-y-3"></div></section>
+    <section id="tab-mural" class="tab-panel hidden space-y-4"><div id="muralRoot" class="space-y-3"></div></section>
 
     <section id="tab-assembleia" class="tab-panel hidden space-y-4 bg-[#0b1120] p-1">
       <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
@@ -1600,6 +1610,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button>
         <button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button>
         <button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button>
+        <button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button>
+        <button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button>
         <button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button>
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
@@ -1950,6 +1962,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (target === "manutencao") renderManutencao();
       if (target === "mudancas") renderMudancas();
       if (target === "config") renderConfig();
+      if (target === "mural") renderMural();
+      if (target === "voz") renderVoz();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -3436,7 +3450,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (!root || !currentUser) return;
       let info = {};
       try { const sn = await getDoc(doc(db, "publico", "condominio")); if (sn.exists()) info = sn.data(); } catch (_) {}
-      const b = cfgBase(), links = [["🎉 Check-in do salão (morador, sem login)", b + "?salao=1"], ["🧹 Check-out do salão (limpeza, sem login)", b + "?salao_checkout=1"], ["👋 Boas-vindas ao morador novo", b + "?boasvindas=1"]];
+      const b = cfgBase(), links = [["🎉 Check-in do salão (morador, sem login)", b + "?salao=1"], ["🧹 Check-out do salão (limpeza, sem login)", b + "?salao_checkout=1"], ["💡 Sugestões e enquetes (morador, sem login)", b + "?voz=1"], ["👋 Boas-vindas ao morador novo", b + "?boasvindas=1"]];
       root.innerHTML = `<div class="card p-4"><h2 class="text-base font-bold text-white">⚙️ Configurações</h2><p class="text-[11px] text-slate-400">Tudo o que você adiciona, edita ou remove no dia a dia fica aqui.</p></div>
         <details class="card p-4"><summary class="text-sm font-bold text-white cursor-pointer">🏢 Contatos do condomínio</summary><div class="mt-3 space-y-3">
           <p class="text-[11px] text-slate-400">Aparecem no guia de boas-vindas do morador.</p>
@@ -3532,6 +3546,363 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       } catch (err) { alert("Não foi possível concluir: " + err.message); }
     });
     document.getElementById("noAccessOut").addEventListener("click", async () => { try { await signOut(auth); } catch (_) {} location.reload(); });
+
+
+    // ============ MURAL DE AVISOS HUMANIZADO ============
+    let muralPeriod = "semana";
+    function muralBuild() {
+      const t0 = todayIso(), days = muralPeriod === "mes" ? 30 : 7, ini = addDays(t0, -days), fim = addDays(t0, days);
+      const mt = Array.isArray(appState.maintItems) ? appState.maintItems : [];
+      const mv = Array.isArray(appState.moves) ? appState.moves : [];
+      const plans = Array.isArray(appState.plans5w2h) ? appState.plans5w2h : [];
+      const mu = appState.mural || {};
+      const inPer = (iso) => iso && iso > ini && iso <= t0;
+      const feitas = mt.filter((m) => inPer(m.lastDone));
+      const prox = mt.filter((m) => m.status !== "Concluída" && m.nextDue && m.nextDue >= t0 && m.nextDue <= fim).sort((a, b) => a.nextDue.localeCompare(b.nextDue));
+      const atras = mt.filter((m) => m.status !== "Concluída" && m.nextDue && m.nextDue < t0);
+      const enc = (parcels || []).filter((p) => inPer((p.receivedAt || "").slice(0, 10)));
+      const encPend = (parcels || []).filter((p) => p.status === "Recebida").length;
+      const movFeitas = mv.filter((m) => m.status === "Concluída" && inPer(m.date)).length;
+      const movProx = mv.filter((m) => m.status === "Agendada" && m.date >= t0 && m.date <= fim).length;
+      const melhor = plans.filter((p) => p.status === "Concluído").length;
+      const andam = plans.filter((p) => p.status === "Em andamento").length;
+      const nm = (m) => m.title + (m.area ? " (" + m.area + ")" : "");
+      const lista = (arr, max) => arr.slice(0, max).map((m) => "• " + nm(m)).join("\n");
+      const per = muralPeriod === "mes" ? "do mês" : "da semana";
+      const L = [];
+      L.push("🏢 *Horizon Residence — Resumo " + per + "*", "");
+      L.push("Olá, vizinhos! Segue um resumo do que aconteceu e do que vem por aí. 💙", "");
+      const bons = [];
+      if (feitas.length) bons.push("🔧 " + feitas.length + " serviço(s) de manutenção realizado(s):\n" + lista(feitas, 6));
+      if (movFeitas) bons.push("🚚 " + movFeitas + " mudança(s) concluída(s) seguindo as regras da Convenção");
+      if (enc.length) bons.push("📦 " + enc.length + " encomenda(s) recebida(s) e organizada(s) pela portaria");
+      if (melhor) bons.push("🌱 " + melhor + " melhoria(s) já concluída(s) no condomínio" + (andam ? " e " + andam + " em andamento" : ""));
+      const sugRes = (typeof vozItems !== "undefined" ? vozItems : []).filter((i) => i.status === "Resolvida" && inPer((i.resolvedAt || "").slice(0, 10))).length;
+      if (sugRes) bons.push("💡 " + sugRes + " solicitação(ões) de moradores resolvida(s)");
+      if (mu.destaque) bons.push("⭐ " + mu.destaque.trim());
+      L.push("🌟 *Boas notícias*");
+      L.push(bons.length ? bons.join("\n") : "Rotina em dia e tudo funcionando. Obrigado pela colaboração de todos!");
+      L.push("");
+      const prox2 = [];
+      if (prox.length) prox2.push("🗓️ Próximos serviços:\n" + lista(prox, 6) + (prox.length > 6 ? "\n… e mais " + (prox.length - 6) : ""));
+      if (movProx) prox2.push("🚚 " + movProx + " mudança(s) agendada(s) — pedimos atenção ao fluxo da garagem nesses dias");
+      if (prox2.length) L.push("➡️ *O que vem por aí*", prox2.join("\n"), "");
+      const aten = [];
+      if (atras.length) aten.push("🔔 " + atras.length + " serviço(s) em reprogramação; estamos cuidando disso");
+      if (encPend > 0) aten.push("📦 " + encPend + " encomenda(s) aguardando retirada na portaria — por favor, retirem quando possível");
+      if (mu.atencao) aten.push("📌 " + mu.atencao.trim());
+      L.push("⚠️ *Pontos de atenção*");
+      L.push(aten.length ? aten.join("\n") : "Nenhum ponto crítico no momento. 👏");
+      L.push("");
+      L.push("📜 Lembrete: silêncio a partir das 22h; mudanças somente com agendamento (24h antes).", "");
+      L.push("Qualquer sugestão, é só falar com a síndico(a)/gestão. Obrigado! 🙏", "_CondoLeve — Rotina garantida, gestão transparente._");
+      return L.join("\n");
+    }
+    function renderMural() {
+      const root = document.getElementById("muralRoot"); if (!root) return;
+      appState.mural = appState.mural || { destaque: "", atencao: "" };
+      const mu = appState.mural;
+      const keepTa = (id) => { const e = document.getElementById(id); return e ? e.value : null; };
+      const d0 = keepTa("muDest"), a0 = keepTa("muAten");
+      if (d0 !== null) mu.destaque = d0; if (a0 !== null) mu.atencao = a0;
+      const txt = muralBuild();
+      root.innerHTML = `
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white">📣 Mural de avisos</h2>
+            <div class="flex gap-1">
+              <button type="button" data-mu-per="semana" class="px-3 py-1.5 rounded-lg text-[11px] ${muralPeriod === "semana" ? "btn-primary" : "btn-secondary"}">Semana</button>
+              <button type="button" data-mu-per="mes" class="px-3 py-1.5 rounded-lg text-[11px] ${muralPeriod === "mes" ? "btn-primary" : "btn-secondary"}">Mês</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">Texto gerado automaticamente com manutenções, encomendas, mudanças e melhorias. Sem nomes de moradores, apartamentos ou valores. Revise e envie no grupo do WhatsApp.</p>
+          <label class="block text-[11px] text-slate-300">⭐ Destaque (opcional)<textarea id="muDest" rows="2" class="${inpCls}" placeholder="Ex.: Jardim renovado, elevador revisado...">${esc(mu.destaque || "")}</textarea></label>
+          <label class="block text-[11px] text-slate-300">📌 Ponto de atenção (opcional)<textarea id="muAten" rows="2" class="${inpCls}" placeholder="Ex.: Manutenção da água na terça das 9h às 11h">${esc(mu.atencao || "")}</textarea></label>
+          <button type="button" id="muRefresh" class="btn-secondary w-full py-2 rounded-xl text-xs">↻ Atualizar texto</button>
+          <textarea id="muText" rows="16" class="${inpCls} font-mono text-[11px]">${esc(txt)}</textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="muCopy" class="btn-secondary py-2.5 rounded-xl text-xs">📋 Copiar</button>
+            <button type="button" id="muWa" class="btn-primary py-2.5 rounded-xl text-xs">💬 WhatsApp</button>
+          </div>
+        </div>`;
+      root.querySelectorAll("[data-mu-per]").forEach((b) => b.addEventListener("click", async () => { muralPeriod = b.dataset.muPer; await saveState(); renderMural(); }));
+      document.getElementById("muRefresh").addEventListener("click", async () => { await saveState(); renderMural(); });
+      document.getElementById("muCopy").addEventListener("click", async () => {
+        const v = document.getElementById("muText").value;
+        try { await navigator.clipboard.writeText(v); alert("Texto copiado! Cole no grupo do WhatsApp."); }
+        catch (_) { const t = document.getElementById("muText"); t.select(); document.execCommand("copy"); alert("Texto copiado!"); }
+      });
+      document.getElementById("muWa").addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(document.getElementById("muText").value), "_blank"));
+    }
+
+
+    // ============ SUGESTÕES, ENQUETES E TRIAGEM ============
+    let vozItems = [], vozPolls = [], vozVotes = [], vozUnsubs = [], vozView = "sug", vozFilter = "abertas", vozBusy = new Set(), vozConvites = [], vozCfg = {};
+    const vozNorm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const VOZ_URG = {
+      alta: ["vazamento", "infiltracao", "curto", "faisca", "incendio", "fumaca", "cheiro de gas", "vazando gas", "elevador parado", "preso no elevador", "entupimento", "esgoto", "risco", "inundacao", "alagamento", "roubo", "furto", "invasao", "sem agua", "sem luz", "portao quebrado", "portao aberto", "queda", "fio exposto", "choque"],
+      media: ["barulho", "goteira", "lampada queimada", "mau cheiro", "lixo", "interfone", "camera", "vaga", "barata", "rato", "infestacao", "portao", "elevador", "torneira", "sujeira", "limpeza", "vazando", "mofo", "pichacao", "animal"],
+      baixa: ["sugiro", "sugestao", "ideia", "seria legal", "melhoria", "pintura", "decoracao", "horta", "evento", "festa", "plantas", "bicicletario", "elogio", "parabens"]
+    };
+    const VOZ_CAT = [
+      ["Hidráulica", ["vazamento", "infiltracao", "esgoto", "entupimento", "torneira", "sem agua", "goteira", "caixa d", "bomba", "inundacao", "alagamento"]],
+      ["Elétrica", ["luz", "lampada", "curto", "faisca", "fio", "choque", "energia", "disjuntor", "tomada"]],
+      ["Elevador", ["elevador"]],
+      ["Segurança", ["roubo", "furto", "invasao", "camera", "portao", "interfone", "cerca", "estranho", "incendio", "fumaca"]],
+      ["Convivência", ["barulho", "som alto", "festa", "vizinho", "silencio", "cachorro", "animal", "fumo", "cigarro"]],
+      ["Limpeza", ["lixo", "limpeza", "sujeira", "mau cheiro", "barata", "rato", "infestacao", "mofo"]],
+      ["Garagem", ["garagem", "vaga", "box", "carro", "moto", "bicicleta", "mudanca"]],
+      ["Áreas de lazer", ["piscina", "salao", "playground", "kids", "academia", "bosque", "churrasqueira", "sinuca", "quadra"]],
+      ["Administrativo", ["boleto", "taxa", "assembleia", "multa", "regimento", "convencao", "cobranca", "reuniao", "ata"]]
+    ];
+    const VOZ_PRAZO = { alta: 2, media: 7, baixa: 30 };
+    function vozTriage(txt, tipo) {
+      const t = vozNorm(txt);
+      const has = (arr) => arr.some((k) => t.includes(k));
+      let urg = has(VOZ_URG.alta) ? "alta" : has(VOZ_URG.media) ? "media" : "baixa";
+      if (tipo === "Elogio") urg = "baixa";
+      if (tipo === "Sugestão" && urg === "media") urg = "baixa";
+      let cat = "Outros";
+      for (const [c, ks] of VOZ_CAT) { if (has(ks)) { cat = c; break; } }
+      return { cat, urg };
+    }
+    const vozUrgLbl = { alta: "🔴 Urgente", media: "🟠 Média", baixa: "🟢 Baixa" };
+    function vozSubscribe() {
+      vozUnsubs.forEach((u) => { try { u(); } catch (_) {} }); vozUnsubs = [];
+      if (isAnyStaffRestricted()) return;
+      const on = (name, fn) => vozUnsubs.push(onSnapshot(collection(db, name), (qs) => { fn(qs.docs.map((d) => d.data())); vozSweep(); renderAlerts(); if (activeTabName === "voz") renderVoz(); }, (e) => console.error(name + ":", e)));
+      on("sugestoes", (a) => { vozItems = a; });
+      on("enquetes", (a) => { vozPolls = a; });
+      on("votos", (a) => { vozVotes = a; });
+      on("convites", (a) => { vozConvites = a; });
+      vozUnsubs.push(onSnapshot(doc(db, "publico", "voz"), (sn) => { vozCfg = sn.exists() ? sn.data() : {}; if (activeTabName === "voz") renderVoz(); }, () => {}));
+    }
+    async function vozSweep() {
+      for (const it of vozItems) {
+        if (it.cat || vozBusy.has(it.id)) continue;
+        vozBusy.add(it.id);
+        const tr = vozTriage((it.assunto || "") + " " + (it.texto || ""), it.tipo);
+        const prazo = addDays((it.createdAt || new Date().toISOString()).slice(0, 10), VOZ_PRAZO[tr.urg]);
+        try { await updateDoc(doc(db, "sugestoes", it.id), { cat: tr.cat, urg: tr.urg, prazo, updatedAt: new Date().toISOString() }); } catch (e) { console.error(e); }
+      }
+    }
+    function vozAlerts() {
+      if (isAnyStaffRestricted()) return [];
+      const out = [], t0 = todayIso();
+      vozItems.forEach((it) => {
+        if (it.status === "Resolvida" || !it.cat) return;
+        if (!it.verified && !(it.status === "Nova" && it.urg === "alta")) return;
+        const d = it.prazo ? daysTo(it.prazo) : 99;
+        const age = Math.floor((Date.now() - new Date(it.updatedAt || it.createdAt).getTime()) / 86400000);
+        const ttl = esc(it.assunto || (it.texto || "").slice(0, 40));
+        if (it.status === "Nova" && it.urg === "alta") out.push({ tab: "voz", id: it.id, text: `🔴 [Sugestão urgente] "${ttl}" (${it.cat}) — ${d < 0 ? "prazo vencido há " + (-d) + " dia(s)" : d === 0 ? "prazo hoje" : "prazo em " + d + " dia(s)"}.` });
+        else if (d <= 0) out.push({ tab: "voz", id: it.id, text: `💡 [Solicitação] "${ttl}" (${it.cat}) — ${d < 0 ? "prazo vencido há " + (-d) + " dia(s)" : "verificar hoje"}.` });
+        else if (age >= 15) out.push({ tab: "voz", id: it.id, text: `💡 [Sem retorno há ${age} dias] "${ttl}" (${it.cat}) — atualize o status.` });
+      });
+      return out;
+    }
+    const vozOpen = (it) => it.status !== "Resolvida" && it.status !== "Arquivada";
+    function vozKpis() {
+      const ab = vozItems.filter(vozOpen), urg = ab.filter((i) => i.urg === "alta").length, venc = ab.filter((i) => i.prazo && daysTo(i.prazo) <= 0).length, pauta = ab.filter((i) => i.pauta).length;
+      const k = (l, v, c) => `<div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2 text-center"><p class="text-lg font-extrabold ${c}">${v}</p><p class="text-[10px] text-slate-400">${l}</p></div>`;
+      return `<div class="grid grid-cols-4 gap-2">${k("Abertas", ab.length, "text-sky-300")}${k("Urgentes", urg, urg ? "text-rose-400" : "text-emerald-300")}${k("Vencidas", venc, venc ? "text-amber-300" : "text-emerald-300")}${k("Assembleia", pauta, "text-violet-300")}</div>`;
+    }
+    function vozCard(it) {
+      const d = it.prazo ? daysTo(it.prazo) : null;
+      const stOpts = ["Nova", "Em análise", "Em execução", "Resolvida", "Arquivada"].map((x) => `<option ${it.status === x ? "selected" : ""}>${x}</option>`).join("");
+      const who = [it.apt ? "Apto " + esc(it.apt) : "", it.name ? esc(it.name) : ""].filter(Boolean).join(" • ") || "Anônimo";
+      return `<div data-card-id="${esc(it.id)}" class="card p-3 space-y-2" style="border-left:4px solid ${it.urg === "alta" ? "#f43f5e" : it.urg === "media" ? "#f59e0b" : "#10b981"}">
+        <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-white">${esc(it.assunto || it.tipo)}</p>
+          <p class="text-[10px] text-slate-400">${esc(it.tipo)} • ${esc(it.cat || "classificando…")} • ${who} • ${it.verified ? "✅ verificado" : "⚠️ não verificado"} • ${brDate((it.createdAt || "").slice(0, 10))}</p></div>
+          <span class="text-[10px] whitespace-nowrap">${vozUrgLbl[it.urg] || ""}</span></div>
+        <p class="text-[11px] text-slate-300 whitespace-pre-line">${esc(it.texto)}</p>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-[10px] text-slate-400">Status<select data-vz-f="status" data-vz-id="${esc(it.id)}" class="${inpCls}">${stOpts}</select></label>
+          <label class="text-[10px] text-slate-400">Prazo ${d !== null && vozOpen(it) ? (d < 0 ? "<b class='text-rose-400'>(vencido)</b>" : d === 0 ? "<b class='text-amber-300'>(hoje)</b>" : "") : ""}<input type="date" data-vz-f="prazo" data-vz-id="${esc(it.id)}" value="${esc(it.prazo || "")}" class="${inpCls}" /></label>
+        </div>
+        <label class="text-[10px] text-slate-400">Urgência<select data-vz-f="urg" data-vz-id="${esc(it.id)}" class="${inpCls}">${["alta", "media", "baixa"].map((u) => `<option value="${u}" ${it.urg === u ? "selected" : ""}>${vozUrgLbl[u]}</option>`).join("")}</select></label>
+        <textarea data-vz-f="nota" data-vz-id="${esc(it.id)}" rows="2" class="${inpCls}" placeholder="Anotação interna (não aparece para o morador)">${esc(it.nota || "")}</textarea>
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-[11px] text-violet-300 flex items-center gap-1"><input type="checkbox" data-vz-f="pauta" data-vz-id="${esc(it.id)}" ${it.pauta ? "checked" : ""} /> Pautar na assembleia</label>
+          <button type="button" data-vz-del="${esc(it.id)}" class="text-[11px] text-rose-400">Apagar</button></div></div>`;
+    }
+    function vozPollCard(pl) {
+      const votes = vozVotes.filter((v) => v.pollId === pl.id), tot = votes.length, closed = pl.status !== "Aberta";
+      const bars = (pl.options || []).map((o, i) => { const n = votes.filter((v) => v.opt === i).length, pc = tot ? Math.round((n / tot) * 100) : 0; return `<div><div class="flex justify-between text-[11px] text-slate-200"><span>${esc(o)}</span><span>${n} (${pc}%)</span></div><div class="h-2 rounded bg-slate-800 overflow-hidden"><div style="width:${pc}%;background:#12a077;height:100%"></div></div></div>`; }).join("");
+      return `<div data-card-id="${esc(pl.id)}" class="card p-3 space-y-2"><div class="flex justify-between gap-2"><p class="text-xs font-bold text-white">${esc(pl.q)}</p><span class="text-[10px] ${closed ? "text-slate-400" : "text-emerald-300"}">${closed ? "Encerrada" : "Aberta até " + brDate(pl.closesAt)}</span></div>
+        ${bars}<p class="text-[10px] text-slate-400">${tot} voto(s) • 1 por apartamento</p>
+        <div class="flex gap-2"><button type="button" data-vp-toggle="${esc(pl.id)}" class="btn-secondary flex-1 py-1.5 rounded-lg text-[11px]">${closed ? "Reabrir" : "Encerrar"}</button><button type="button" data-vp-del="${esc(pl.id)}" class="btn-secondary flex-1 py-1.5 rounded-lg text-[11px] text-rose-300">Apagar</button></div></div>`;
+    }
+    function vozPauta() {
+      const L = ["📋 PAUTA SUGERIDA PARA A ASSEMBLEIA (dados anonimizados)", ""];
+      const its = vozItems.filter((i) => i.pauta), g = {};
+      its.forEach((i) => { const c = i.cat || "Outros"; (g[c] = g[c] || []).push(i); });
+      Object.keys(g).forEach((c) => { L.push("• " + c + " — " + g[c].length + " solicitação(ões):"); g[c].forEach((i) => L.push("   - " + (i.assunto || i.tipo))); });
+      if (!its.length) L.push("(nenhuma sugestão marcada para a assembleia)");
+      const enc = vozPolls.filter((p) => p.status !== "Aberta");
+      if (enc.length) { L.push("", "📊 ENQUETES ENCERRADAS"); enc.forEach((p) => { const v = vozVotes.filter((x) => x.pollId === p.id); L.push("• " + p.q + " (" + v.length + " votos)"); (p.options || []).forEach((o, i) => L.push("   - " + o + ": " + v.filter((x) => x.opt === i).length)); }); }
+      return L.join("\n");
+    }
+    const vozAptKey = (a) => String(a || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const vozLatest = (aptKey) => vozConvites.filter((c) => c.aptKey === aptKey).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+    async function vozSendInvite(apt) {
+      const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt)); if (!c) return;
+      const ph = normPhone(c.phone); if (ph.length < 12) return alert("Cadastre o celular deste morador na aba Moradores.");
+      const key = vozAptKey(c.apartment); if (!key) return alert("Apartamento inválido.");
+      const old = vozConvites.filter((x) => x.aptKey === key && x.status === "ativo");
+      if (old.length && !confirm("Já existe um acesso ativo. Gerar um novo link cancela o anterior (use para trocar de celular). Continuar?")) return;
+      const w = window.open("", "_blank");
+      const token = Array.from(crypto.getRandomValues(new Uint8Array(16))).map((b) => b.toString(16).padStart(2, "0")).join("");
+      try {
+        for (const o of old) await updateDoc(doc(db, "convites", o.token), { status: "revogado" });
+        await setDoc(doc(db, "convites", token), { token, apt: c.apartment, aptKey: key, name: c.name || "", status: "ativo", claimedBy: null, claimedAt: null, createdAt: new Date().toISOString() });
+      } catch (e) { if (w) w.close(); return alert("Não foi possível gerar o acesso: " + e.message); }
+      const link = location.origin + location.pathname + "?voz=1&k=" + token;
+      const msg = `Olá${c.name ? ", " + c.name : ""}! Aqui é a gestão do Horizon Residence. Este é o seu link pessoal para enviar sugestões e solicitações e votar nas enquetes do condomínio: ${link}\n\nÉ de uso individual, vale para o seu celular e não deve ser encaminhado. 🔐`;
+      const url = "https://wa.me/" + ph + "?text=" + encodeURIComponent(msg);
+      if (w) w.location = url; else location.href = url;
+    }
+    function vozAccView() {
+      const mor = appState.residentContacts || [];
+      const st = (c) => { const v = vozLatest(vozAptKey(c.apartment)); if (!v || v.status !== "ativo") return v && v.status === "revogado" ? ["Revogado", "text-slate-400"] : ["Sem acesso", "text-slate-400"]; return v.claimedBy ? ["✅ Ativo", "text-emerald-300"] : ["⏳ Enviado (aguarda 1º uso)", "text-amber-300"]; };
+      const ativos = mor.filter((c) => st(c)[0] === "✅ Ativo").length;
+      return `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">🔑 Acesso verificado dos moradores</p>
+        <p class="text-[11px] text-slate-300">Cada morador recebe, no WhatsApp cadastrado, um link pessoal de uso único. Ao abrir, ele fica preso àquele celular e as mensagens e votos saem identificados (apartamento e nome vindos do cadastro). Link encaminhado não funciona. Para trocar de celular, gere um novo.</p>
+        <p class="text-[11px] text-sky-300">${ativos} de ${mor.length} morador(es) com acesso ativo</p>
+        <label class="flex items-start gap-2 text-[11px] text-slate-300"><input id="acNV" type="checkbox" ${vozCfg.aceitaNV ? "checked" : ""} class="mt-0.5" /> Aceitar também mensagens sem link pessoal (somente sugestão e elogio, marcadas como "não verificado")</label></div>
+        ${mor.map((c) => { const [lbl, cl] = st(c), ph = normPhone(c.phone).length >= 12, has = vozLatest(vozAptKey(c.apartment)); return `<div class="card p-3 flex items-center justify-between gap-2"><div><p class="text-xs font-bold text-white">Apto ${esc(c.apartment)} • ${esc(c.name || "sem nome")}</p><p class="text-[10px] ${cl}">${lbl}${ph ? "" : " • sem celular"}</p></div><div class="flex gap-1"><button type="button" data-ac-send="${esc(c.apartment)}" ${ph ? "" : "disabled"} class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px] ${ph ? "" : "opacity-40"}">${has && has.status === "ativo" ? "Novo link" : "Enviar"}</button>${has && has.status === "ativo" ? `<button type="button" data-ac-revoke="${esc(vozAptKey(c.apartment))}" class="btn-secondary px-2 py-1.5 rounded-lg text-[11px] text-rose-300">Revogar</button>` : ""}</div></div>`; }).join("") || '<p class="text-xs text-slate-400 text-center py-6">Cadastre moradores (com celular) na aba Moradores.</p>'}`;
+    }
+    function renderVoz() {
+      const root = document.getElementById("vozRoot"); if (!root) return;
+      const link = location.origin + location.pathname + "?voz=1";
+      let body = "";
+      if (vozView === "sug") {
+        const f = vozFilter;
+        let list = [...vozItems];
+        if (f === "abertas") list = list.filter(vozOpen); else if (f === "urgentes") list = list.filter((i) => vozOpen(i) && i.urg === "alta"); else if (f === "resolvidas") list = list.filter((i) => i.status === "Resolvida"); else if (f === "pauta") list = list.filter((i) => i.pauta);
+        const ord = { alta: 0, media: 1, baixa: 2 };
+        list.sort((a, b) => (ord[a.urg] ?? 3) - (ord[b.urg] ?? 3) || String(b.createdAt).localeCompare(String(a.createdAt)));
+        const fb = (k, l) => `<button type="button" data-vz-filter="${k}" class="px-2.5 py-1 rounded-lg text-[11px] ${f === k ? "btn-primary" : "btn-secondary"}">${l}</button>`;
+        body = `${vozKpis()}<div class="flex flex-wrap gap-1">${fb("abertas", "Abertas")}${fb("urgentes", "🔴 Urgentes")}${fb("resolvidas", "Resolvidas")}${fb("pauta", "🏛️ Assembleia")}${fb("todas", "Todas")}</div>
+          ${list.map(vozCard).join("") || '<p class="text-xs text-slate-400 text-center py-6">Nenhuma solicitação neste filtro.</p>'}`;
+      } else if (vozView === "acc") {
+        body = vozAccView();
+      } else {
+        body = `<details class="card p-3"><summary class="text-xs font-bold text-white cursor-pointer">➕ Nova enquete</summary><div class="space-y-2 mt-2">
+          <input id="vpQ" class="${inpCls}" placeholder="Pergunta (ex.: Reformar o bosque este ano?)" />
+          <textarea id="vpOpts" rows="4" class="${inpCls}" placeholder="Uma opção por linha&#10;Sim&#10;Não&#10;Prefiro discutir na assembleia"></textarea>
+          <label class="text-[10px] text-slate-400">Encerra em<input id="vpEnd" type="date" value="${addDays(todayIso(), 7)}" class="${inpCls}" /></label>
+          <button type="button" id="vpCreate" class="btn-primary w-full py-2 rounded-xl text-xs">Publicar enquete</button></div></details>
+          ${vozPolls.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(vozPollCard).join("") || '<p class="text-xs text-slate-400 text-center py-6">Nenhuma enquete criada.</p>'}`;
+      }
+      root.innerHTML = `<div class="card p-3 space-y-2"><div class="flex items-center justify-between"><h2 class="text-sm font-bold text-white">💡 Sugestões e enquetes</h2>
+          <div class="flex gap-1"><button type="button" data-vz-view="sug" class="px-3 py-1.5 rounded-lg text-[11px] ${vozView === "sug" ? "btn-primary" : "btn-secondary"}">Sugestões</button><button type="button" data-vz-view="enq" class="px-3 py-1.5 rounded-lg text-[11px] ${vozView === "enq" ? "btn-primary" : "btn-secondary"}">Enquetes</button><button type="button" data-vz-view="acc" class="px-3 py-1.5 rounded-lg text-[11px] ${vozView === "acc" ? "btn-primary" : "btn-secondary"}">🔑 Acessos</button></div></div>
+          <p class="text-[10px] text-slate-400">Link para os moradores (sem login): <span class="text-emerald-300 break-all">${esc(link)}</span></p>
+          <div class="grid grid-cols-3 gap-2"><button type="button" id="vzCopyLink" class="btn-secondary py-1.5 rounded-lg text-[11px]">Copiar link</button><button type="button" id="vzWaLink" class="btn-secondary py-1.5 rounded-lg text-[11px]">WhatsApp</button><button type="button" id="vzPauta" class="btn-secondary py-1.5 rounded-lg text-[11px]">Copiar pauta</button></div></div>${body}`;
+    }
+    async function vozUpdate(id, patch) {
+      patch.updatedAt = new Date().toISOString();
+      if (patch.status === "Resolvida") patch.resolvedAt = patch.updatedAt;
+      try { await updateDoc(doc(db, "sugestoes", id), patch); } catch (e) { alert("Não foi possível salvar: " + e.message); }
+    }
+    document.getElementById("vozRoot").addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.id === "acNV") { setDoc(doc(db, "publico", "voz"), { aceitaNV: !!t.checked }, { merge: true }).catch((er) => alert(er.message)); return; }
+      const f = t.dataset.vzF, id = t.dataset.vzId; if (!f || !id) return;
+      const val = t.type === "checkbox" ? t.checked : t.value;
+      vozUpdate(id, { [f]: val });
+    });
+    document.getElementById("vozRoot").addEventListener("click", async (e) => {
+      const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+      if (d.vzView) { vozView = d.vzView; return renderVoz(); }
+      if (d.vzFilter) { vozFilter = d.vzFilter; return renderVoz(); }
+      if (t.id === "vzCopyLink") { try { await navigator.clipboard.writeText(location.origin + location.pathname + "?voz=1"); alert("Link copiado!"); } catch (_) { alert(location.origin + location.pathname + "?voz=1"); } return; }
+      if (t.id === "vzWaLink") return window.open("https://wa.me/?text=" + encodeURIComponent("💡 Tem uma sugestão, solicitação ou quer votar nas enquetes do condomínio? Acesse: " + location.origin + location.pathname + "?voz=1"), "_blank");
+      if (t.id === "vzPauta") { const tx = vozPauta(); try { await navigator.clipboard.writeText(tx); alert("Pauta copiada!"); } catch (_) { prompt("Copie:", tx); } return; }
+      if (d.acSend) return vozSendInvite(d.acSend);
+      if (d.acRevoke) { if (!confirm("Revogar o acesso deste apartamento?")) return; for (const c of vozConvites.filter((x) => x.aptKey === d.acRevoke && x.status === "ativo")) { try { await updateDoc(doc(db, "convites", c.token), { status: "revogado" }); } catch (er) { alert(er.message); } } return; }
+      if (d.vzDel) { if (!confirm("Apagar esta solicitação?")) return; try { await deleteDoc(doc(db, "sugestoes", d.vzDel)); } catch (er) { alert(er.message); } return; }
+      if (t.id === "vpCreate") {
+        const q = (document.getElementById("vpQ").value || "").trim(), opts = (document.getElementById("vpOpts").value || "").split("\n").map((x) => x.trim()).filter(Boolean), end = document.getElementById("vpEnd").value;
+        if (!q || opts.length < 2 || opts.length > 8 || !end) return alert("Informe a pergunta, de 2 a 8 opções (uma por linha) e a data de encerramento.");
+        const id = "enq_" + Date.now();
+        try { await setDoc(doc(db, "enquetes", id), { id, q, options: opts, closesAt: end, status: "Aberta", createdAt: new Date().toISOString() }); } catch (er) { alert(er.message); }
+        return;
+      }
+      if (d.vpToggle) { const pl = vozPolls.find((x) => x.id === d.vpToggle); if (pl) { try { await updateDoc(doc(db, "enquetes", pl.id), { status: pl.status === "Aberta" ? "Encerrada" : "Aberta" }); } catch (er) { alert(er.message); } } return; }
+      if (d.vpDel) { if (!confirm("Apagar a enquete e seus votos?")) return; try { for (const v of vozVotes.filter((x) => x.pollId === d.vpDel)) await deleteDoc(doc(db, "votos", v.pollId + "_" + v.apt)); await deleteDoc(doc(db, "enquetes", d.vpDel)); } catch (er) { alert(er.message); } }
+    });
+
+    // ----- Portal público do morador -----
+    async function openVoicePortal() {
+      isResidentMode = true;
+      authGate.classList.add("hidden"); appShell.classList.add("hidden");
+      document.getElementById("bottomNavBar").classList.add("hidden");
+      const vp = document.getElementById("voicePortal"); vp.classList.remove("hidden");
+      const body = document.getElementById("vpBody");
+      const fld = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800";
+      body.innerHTML = '<p class="text-center text-sm text-slate-500 py-8">Carregando...</p>';
+      try { await auth.authStateReady(); } catch (_) {}
+      await ensureResidentAuth();
+      const uid = auth.currentUser ? auth.currentUser.uid : "";
+      let cfg = {}, polls = [], me = null, msg = "", tok = _qs.get("k") || "";
+      const fromUrl = !!tok;
+      if (!tok) { try { tok = localStorage.getItem("clConvite") || ""; } catch (_) {} }
+      try { const g = await getDoc(doc(db, "publico", "voz")); if (g.exists()) cfg = g.data(); } catch (_) {}
+      if (tok) {
+        try {
+          const g = await getDoc(doc(db, "convites", tok));
+          if (!g.exists() || g.data().status !== "ativo") { msg = "Este link não é mais válido. Peça um novo à gestão."; try { localStorage.removeItem("clConvite"); } catch (_) {} }
+          else {
+            const c = g.data();
+            if (!c.claimedBy) { await updateDoc(doc(db, "convites", tok), { claimedBy: uid, claimedAt: new Date().toISOString() }); me = c; }
+            else if (c.claimedBy === uid) me = c;
+            else msg = "Este link já foi usado em outro aparelho. Peça um novo à gestão.";
+            if (me) { try { localStorage.setItem("clConvite", tok); } catch (_) {} if (fromUrl) history.replaceState(null, "", location.pathname + "?voz=1"); }
+          }
+        } catch (e) { msg = "Não foi possível validar seu acesso agora. Tente novamente."; }
+      }
+      try { const q = await getDocs(collection(db, "enquetes")); polls = q.docs.map((d) => d.data()).filter((p) => p.status === "Aberta" && p.closesAt >= todayIso()); } catch (_) {}
+      let voted = {}; try { voted = JSON.parse(localStorage.getItem("clVoted") || "{}"); } catch (_) {}
+      const canForm = !!me || !!cfg.aceitaNV;
+      const tipos = me ? ["Solicitação", "Reclamação", "Sugestão", "Elogio"] : ["Sugestão", "Elogio"];
+      body.innerHTML = `
+        <div class="rounded-2xl p-5 text-white" style="background:linear-gradient(135deg,#0f2a4b,#0a805c)"><h1 class="text-xl font-extrabold">Fale com a gestão</h1><p class="text-sm opacity-90 mt-1">${me ? "✅ Olá, " + esc(me.name || "morador(a)") + " • Apto " + esc(me.apt) : "Sua opinião ajuda a cuidar melhor do condomínio. 💙"}</p></div>
+        ${msg ? `<div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-sm text-amber-900">${esc(msg)}</div>` : ""}
+        ${!me && !msg ? `<div class="rounded-2xl bg-white border border-slate-200 p-4 text-sm text-slate-700">🔐 Para enviar solicitações, reclamações e votar, use o <b>seu link pessoal</b>, enviado pela gestão no seu WhatsApp. Ainda não recebeu? Fale com a administração.</div>` : ""}
+        ${me && polls.length ? `<div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-4"><p class="text-base font-bold text-slate-800">📊 Enquetes abertas</p><p class="text-[11px] text-slate-500">Consulta informal: não substitui a votação em assembleia.</p>${polls.map((pl) => `<div class="space-y-2" data-poll="${esc(pl.id)}"><p class="text-sm font-semibold text-slate-800">${esc(pl.q)}</p>
+          ${voted[pl.id] ? '<p class="text-sm" style="color:#0a805c">✅ Voto registrado. Obrigado!</p>' : `${(pl.options || []).map((o, i) => `<label class="flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="pl_${esc(pl.id)}" value="${i}" /> ${esc(o)}</label>`).join("")}<button type="button" data-vote="${esc(pl.id)}" class="w-full rounded-xl py-2.5 text-sm font-bold text-white" style="background:#0a805c">Votar</button>`}</div>`).join("")}</div>` : ""}
+        ${canForm ? `<div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3" id="vpForm"><p class="text-base font-bold text-slate-800">✉️ Enviar ${me ? "sugestão ou solicitação" : "sugestão ou elogio"}</p>
+          ${me ? "" : '<p class="text-[11px] text-slate-500">Esta mensagem será recebida como não verificada. Para solicitações e reclamações, use seu link pessoal.</p>'}
+          <select id="vpTipo" class="${fld}">${tipos.map((t) => `<option>${t}</option>`).join("")}</select>
+          <input id="vpAssunto" class="${fld}" placeholder="Assunto (ex.: Lâmpada queimada no hall)" maxlength="80" />
+          <textarea id="vpTexto" rows="5" class="${fld}" placeholder="Descreva com o máximo de detalhes (local, horário...)" maxlength="1200"></textarea>
+          ${me ? "" : `<input id="vpNome" class="${fld}" placeholder="Nome (opcional)" maxlength="60" />`}
+          <label class="flex items-start gap-2 text-xs text-slate-600"><input id="vpOk" type="checkbox" class="mt-0.5" /> Autorizo o uso destas informações pela gestão do condomínio apenas para tratar este assunto (LGPD).</label>
+          <button type="button" id="vpSend" class="w-full rounded-xl py-3 text-sm font-bold text-white" style="background:#0f2a4b">Enviar</button>
+          <p class="text-[11px] text-slate-500">Emergência (vazamento, incêndio, elevador com pessoa presa)? Ligue também para a portaria ou 193/190.</p></div>` : ""}`;
+      body.querySelectorAll("[data-vote]").forEach((b) => b.addEventListener("click", async () => {
+        const box = b.closest("[data-poll]"), pid = b.dataset.vote, ch = box.querySelector("input[type=radio]:checked");
+        if (!ch) return alert("Escolha uma opção.");
+        b.disabled = true;
+        try { await setDoc(doc(db, "votos", pid + "_" + me.aptKey), { pollId: pid, apt: me.aptKey, opt: Number(ch.value), at: new Date().toISOString(), token: tok }); voted[pid] = 1; try { localStorage.setItem("clVoted", JSON.stringify(voted)); } catch (_) {} box.querySelectorAll("input,button").forEach((x) => x.remove()); box.insertAdjacentHTML("beforeend", '<p class="text-sm" style="color:#0a805c">✅ Voto registrado. Obrigado!</p>'); }
+        catch (e) { b.disabled = false; alert("Não foi possível votar. Seu apartamento já pode ter votado, ou a enquete foi encerrada."); }
+      }));
+      const send = document.getElementById("vpSend");
+      if (send) send.addEventListener("click", async () => {
+        const g = (id) => ((document.getElementById(id) || {}).value || "").trim(), texto = g("vpTexto");
+        if (texto.length < 10) return alert("Descreva um pouco mais (mínimo 10 caracteres).");
+        if (!document.getElementById("vpOk").checked) return alert("Marque a autorização para continuar.");
+        send.disabled = true; send.textContent = "Enviando...";
+        const id = "sg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const data = { id, tipo: g("vpTipo"), assunto: g("vpAssunto"), texto, createdAt: new Date().toISOString(), status: "Nova", consent: true };
+        if (me) Object.assign(data, { apt: me.apt, name: me.name || "", token: tok, verified: true }); else { data.name = g("vpNome"); data.verified = false; }
+        try {
+          await setDoc(doc(db, "sugestoes", id), data);
+          document.getElementById("vpForm").innerHTML = `<p class="text-center text-base font-bold" style="color:#0a805c">✅ Recebemos sua mensagem!</p><p class="text-center text-sm text-slate-600">Protocolo: <b>${id.slice(-6).toUpperCase()}</b>. A gestão vai analisar e dar andamento.</p>`;
+        } catch (e) { send.disabled = false; send.textContent = "Enviar"; alert("Não foi possível enviar agora: " + e.message); }
+      });
+    }
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
@@ -3698,6 +4069,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       openResidentSalaoPortal();
     } else if (_qs.get("boasvindas") === "1") {
       openWelcomePortal();
+    } else if (_qs.get("voz") === "1") {
+      openVoicePortal();
     } else if (isStaffCheckoutPublic) {
       openStaffCheckoutPortal();
     } else if (isSalaoCheckoutQrMode) {
@@ -3804,6 +4177,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         parcels = qs.docs.map((d) => d.data());
         if (activeTabName === "encomendas") renderEncomendas();
       }, (err) => console.error("encomendas:", err));
+      vozSubscribe();
       unsubscribeFirestore = onSnapshot(
         DOC_REF,
         async (snap) => {
@@ -6022,6 +6396,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         }
         if (m.damage && !m.damageAck) alerts.push({ tab: "mudancas", id: m.id, text: `⚠ [Dano em mudança] Apto ${m.apt}: ${m.damage}` });
       });
+      vozAlerts().forEach((a) => alerts.push(a));
       renderOvExtras();
 
       if (!alerts.length) {
@@ -6299,7 +6674,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     sp.addEventListener("click", function () { clearTimeout(t); hide(sp); });
   }
   var q = location.search;
-  var pub = /[?&]salao=1/.test(q) || /[?&]boasvindas=1/.test(q) || (/[?&]salao_checkout=1/.test(q) && !/login=1/.test(q));
+  var pub = /[?&]salao=1/.test(q) || /[?&]boasvindas=1/.test(q) || /[?&]voz=1/.test(q) || (/[?&]salao_checkout=1/.test(q) && !/login=1/.test(q));
   var wasShown = !gate.classList.contains("hidden");
   new MutationObserver(function () {
     if (!gate.classList.contains("hidden")) { wasShown = true; return; }
