@@ -369,6 +369,23 @@ body{background-color:#071425}
 @keyframes clRing{from{transform:scale(.55);opacity:.9}to{transform:scale(2.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.cl-emb img{clip-path:none;animation:none}.cl-scan,.cl-ring,#clSplash::before,#clWelcome::before{display:none}.cl-name,.cl-pop,.cl-rise{animation:none}.cl-slogan{clip-path:none;animation:none}.cl-bar i{animation:none;width:100%}}
 </style>
+<style>
+#mainNavTabs{display:none!important}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+#bottomNavBar{background:rgba(7,20,37,.93);border-top:1px solid #173250;padding-bottom:calc(.4rem + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+.bottom-nav-btn{position:relative;color:#8fa6c4;background:transparent!important;border:0!important;transition:color .2s,transform .15s}
+.bottom-nav-btn:active{transform:scale(.93)}
+.bottom-nav-btn>span:first-child{font-size:1.3rem;transition:transform .2s}
+.bottom-nav-btn.active{color:#6ee7b7}
+.bottom-nav-btn.active>span:first-child{transform:translateY(-2px) scale(1.12)}
+.bottom-nav-btn.active::before{content:"";position:absolute;top:-9px;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#0a805c,#12a077);box-shadow:0 2px 10px rgba(18,160,119,.7)}
+#moreSheet .more-panel{background:#0b1c33;border-top:1px solid #21426b;animation:clSheet .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes clSheet{from{transform:translateY(100%)}to{transform:none}}
+.more-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:16px;background:#12294a;border:1px solid #21426b;color:#e2e8f0;font-size:12px}
+.more-tile>span:first-child{font-size:1.6rem}
+.more-tile.active{border-color:#12a077;background:rgba(18,160,119,.18);color:#6ee7b7}
+@media (prefers-reduced-motion:reduce){#moreSheet .more-panel{animation:none}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="clg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><symbol id="cl-logo" viewBox="0 0 64 64"><rect x="18" y="26" width="28" height="32" rx="5" fill="url(#clg)"/>
@@ -1523,30 +1540,45 @@ body{background-color:#071425}
   </div>
 
   <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA (ESTILO APP MOBILE) -->
-  <nav id="bottomNavBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b1120]/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 no-print">
+  <nav id="bottomNavBar" class="hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-md px-2 pt-2 no-print">
     <div id="bottomNavContainer" class="max-w-2xl mx-auto grid grid-cols-5 gap-1">
+      <button type="button" data-btab="overview" class="bottom-nav-btn active flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px]">
+        <span class="leading-none mb-1">📊</span>
+        <span>Painel</span>
+      </button>
       <button type="button" data-btab="zeladoria" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px]">
-        <span class="text-base leading-none mb-1">✅</span>
+        <span class="leading-none mb-1">✅</span>
         <span>Rotina</span>
       </button>
       <button type="button" data-btab="salao" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px]">
-        <span class="text-base leading-none mb-1">🎉</span>
+        <span class="leading-none mb-1">🎉</span>
         <span>Salão</span>
       </button>
       <button type="button" data-btab="triagem" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px]">
-        <span class="text-base leading-none mb-1">🏢</span>
-        <span>Aptos</span>
+        <span class="leading-none mb-1">🏢</span>
+        <span>Aptos/5W2H</span>
       </button>
-      <button type="button" data-btab="qrcodes" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px]">
-        <span class="text-base leading-none mb-1">📱</span>
-        <span>Gerar QR</span>
-      </button>
-      <button type="button" data-btab="overview" class="bottom-nav-btn active flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px]">
-        <span class="text-base leading-none mb-1">📊</span>
-        <span>Painel/5W2H</span>
+      <button type="button" data-more="1" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px]">
+        <span class="leading-none mb-1">☰</span>
+        <span>Mais</span>
       </button>
     </div>
   </nav>
+  <div id="moreSheet" class="hidden fixed inset-0 z-50 no-print">
+    <div id="moreBackdrop" class="absolute inset-0 bg-black/60"></div>
+    <div class="more-panel absolute bottom-0 inset-x-0 max-w-2xl mx-auto rounded-t-3xl p-4" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
+      <div class="w-10 h-1 rounded bg-slate-600 mx-auto mb-3"></div>
+      <p class="text-xs text-slate-400 mb-3">Mais opções</p>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button>
+        <button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button>
+        <button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button>
+        <button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button>
+        <button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button>
+        <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -1871,6 +1903,11 @@ body{background-color:#071425}
       document.querySelectorAll(".tab-panel").forEach((panel) => {
         panel.classList.toggle("hidden", panel.id !== `tab-${target}`);
       });
+      const moreBtn = document.querySelector("[data-more]");
+      if (moreBtn) moreBtn.classList.toggle("active", !["overview", "zeladoria", "salao", "triagem"].includes(target));
+      document.querySelectorAll("[data-sheet]").forEach((b) => b.classList.toggle("active", b.dataset.sheet === target));
+      closeMoreSheet();
+      window.scrollTo({ top: 0 });
 
       if (target === "overview") renderCharts();
       if (target === "qrcodes") renderQrCards();
@@ -3184,6 +3221,8 @@ body{background-color:#071425}
 
     document.querySelectorAll(".bottom-nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (navigator.vibrate) navigator.vibrate(8);
+        if (btn.dataset.more !== undefined) { openMoreSheet(); return; }
         const target = btn.dataset.btab;
         if (target === "zeladoria" && isLimpezaRestricted()) {
           switchMainTab("limpeza");
@@ -3191,6 +3230,16 @@ body{background-color:#071425}
           switchMainTab(target);
         }
       });
+    });
+
+    function openMoreSheet() { document.getElementById("moreSheet").classList.remove("hidden"); }
+    function closeMoreSheet() { const m = document.getElementById("moreSheet"); if (m) m.classList.add("hidden"); }
+    document.getElementById("moreBackdrop").addEventListener("click", closeMoreSheet);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMoreSheet(); });
+    document.querySelectorAll("[data-sheet]").forEach((b) => b.addEventListener("click", () => { if (navigator.vibrate) navigator.vibrate(8); switchMainTab(b.dataset.sheet); }));
+    document.querySelector("[data-sheet-reload]").addEventListener("click", async () => {
+      try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map((r) => r.update())); } catch (_) {}
+      location.reload();
     });
 
     async function updateStaffNames() {
