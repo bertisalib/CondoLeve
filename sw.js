@@ -1,5 +1,5 @@
 // Service worker • CondoLeve (aumente a versão para forçar atualização)
-const VERSION = "v8";
+const VERSION = "v12";
 const SHELL = `gestao-shell-${VERSION}`;
 const RUNTIME = `gestao-runtime-${VERSION}`;
 const SHELL_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-emblema.png", "./logo-nome.png"];

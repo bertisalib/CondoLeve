@@ -384,7 +384,9 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .more-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:16px;background:#12294a;border:1px solid #21426b;color:#e2e8f0;font-size:12px}
 .more-tile>span:first-child{font-size:1.6rem}
 .more-tile.active{border-color:#12a077;background:rgba(18,160,119,.18);color:#6ee7b7}
-@media (prefers-reduced-motion:reduce){#moreSheet .more-panel{animation:none}}
+.cl-flash{animation:clFlash 2.4s ease}
+@keyframes clFlash{0%,65%{box-shadow:0 0 0 2px #12a077,0 0 24px rgba(18,160,119,.6)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){#moreSheet .more-panel{animation:none}.cl-flash{animation:none;box-shadow:0 0 0 2px #12a077}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -539,6 +541,14 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <p class="text-xs text-slate-400">Check-out de devolução (equipe de limpeza)</p>
       </div>
       <div id="staffCoBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- GUIA DE BOAS-VINDAS DO MORADOR (PÚBLICO) -->
+  <div id="welcomePortal" class="hidden min-h-screen p-4" style="background:#f4f9f2">
+    <div class="max-w-xl mx-auto space-y-3">
+      <div class="flex items-center justify-center gap-3 pt-2"><img src="logo-emblema.png" alt="" style="height:44px;width:auto" /><img src="logo-nome.png" alt="CondoLeve" style="height:26px;width:auto" /></div>
+      <div id="wpBody" class="space-y-3"></div>
     </div>
   </div>
 
@@ -1475,6 +1485,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     </div>
     <section id="tab-encomendas" class="tab-panel hidden space-y-4"><div id="encRoot" class="space-y-4"></div></section>
     <section id="tab-moradores" class="tab-panel hidden space-y-4"><div id="morRoot" class="space-y-3"></div></section>
+    <section id="tab-manutencao" class="tab-panel hidden space-y-4"><div id="mtRoot" class="space-y-3"></div></section>
+    <section id="tab-config" class="tab-panel hidden space-y-4"><div id="cfgRoot" class="space-y-3"></div></section>
 
     <section id="tab-assembleia" class="tab-panel hidden space-y-4 bg-[#0b1120] p-1">
       <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
@@ -1573,8 +1585,10 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button>
         <button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button>
         <button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button>
+        <button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button>
         <button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button>
         <button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button>
+        <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
     </div>
@@ -1915,6 +1929,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (target === "assembleia") renderAssembleia();
       if (target === "encomendas") renderEncomendas();
       if (target === "moradores") renderMoradores();
+      if (target === "manutencao") renderManutencao();
+      if (target === "config") renderConfig();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -2913,11 +2929,14 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         c.pets && `🐾 ${esc(c.pets)}`
       ].filter(Boolean);
       const k = esc(c.apartment);
+      const wUrl = welcomeBase() + "&apto=" + encodeURIComponent(c.apartment);
+      const waW = ph.length >= 12 ? `https://wa.me/${ph}?text=${encodeURIComponent(`Olá${c.name ? ", " + c.name : ""}! Seja bem-vindo(a) ao Horizon Residence 🏡 Preparamos um guia rápido com as principais regras e contatos. Leia e confirme por aqui: ${wUrl}`)}` : "";
       return `<div class="card p-3 space-y-1.5">
         <div class="flex justify-between items-start gap-2">
           <div><p class="text-sm font-bold text-white">Apto ${k} <span class="text-[10px] font-normal text-slate-400">• ${esc(c.type || "")}</span></p>
             <p class="text-xs text-slate-300">${esc(c.name)}${c.phone ? " • " + esc(c.phone) : ""}</p></div>
           <div class="flex gap-1.5 shrink-0">${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
+            ${waW ? `<a href="${waW}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]" title="Enviar boas-vindas">📩</a>` : ""}
             <button type="button" data-mor-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button>
             <button type="button" data-mor-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button></div></div>
         ${lines.length ? `<details class="text-[11px] text-slate-300"><summary class="cursor-pointer text-slate-400">Detalhes</summary><div class="mt-1.5 space-y-1">${lines.map((l) => `<p>${l}</p>`).join("")}</div></details>` : ""}
@@ -2938,8 +2957,25 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
             <div class="flex gap-2"><button type="button" id="morNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Novo</button><button type="button" id="morCsv" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬇ CSV</button></div></div>
           <input id="morSearch" type="search" value="${esc(morQuery)}" placeholder="Buscar por apto, nome ou placa" class="w-full ${inpCls} py-2" />
         </div>
-        <div id="morFormBox">${morEditing ? morForm(morEditing) : ""}</div><div id="morList" class="space-y-2"></div>`;
-      morRenderList();
+        <div id="morExtra"></div><div id="morFormBox">${morEditing ? morForm(morEditing) : ""}</div><div id="morList" class="space-y-2"></div>`;
+      morRenderList(); morLoadExtra();
+    }
+    const welcomeBase = () => location.origin + location.pathname + "?boasvindas=1";
+    async function morLoadExtra() {
+      const box = document.getElementById("morExtra"); if (!box) return;
+      let info = {}, ac = [];
+      try { const sn = await getDoc(doc(db, "publico", "condominio")); if (sn.exists()) info = sn.data(); } catch (_) {}
+      try { const q = await getDocs(collection(db, "aceites")); ac = q.docs.map((d) => d.data()).sort((a, b) => String(b.acceptedAt).localeCompare(String(a.acceptedAt))); } catch (_) {}
+      const f = (id, l, v, t) => morField(id, l, v, t);
+      box.innerHTML = `<details class="card p-4"><summary class="text-sm font-bold text-white cursor-pointer">👋 Boas-vindas e dados do condomínio</summary><div class="mt-3 space-y-3">
+        <p class="text-[11px] text-slate-400">Link do guia para o morador novo (use o 📩 do cartão para enviar já com o apartamento):</p>
+        <div class="flex gap-2"><input readonly value="${esc(welcomeBase())}" class="flex-1 ${inpCls} py-2" /><button type="button" id="morCopyLink" class="btn-secondary px-3 rounded-xl text-xs">Copiar</button></div>
+        <div class="grid grid-cols-2 gap-2">${f("ciSyn", "Síndico (nome)", info.syndicName)}${f("ciSynP", "WhatsApp do síndico", info.syndicPhone, "tel")}${f("ciSub", "Subsíndico (nome)", info.subName)}${f("ciSubP", "WhatsApp do subsíndico", info.subPhone, "tel")}</div>
+        ${f("ciMail", "E-mail do condomínio", info.email, "email")}${f("ciHours", "Horário de atendimento", info.hours)}
+        <button type="button" id="morInfoSave" class="btn-primary w-full py-2.5 rounded-xl text-sm">Salvar dados</button>
+        <p class="text-[11px] font-bold text-slate-300 pt-1">✅ Confirmações de leitura (${ac.length})</p>
+        ${ac.slice(0, 30).map((a) => `<p class="text-[11px] text-slate-300">Apto ${esc(a.apartment)} • ${esc(a.name)} • ${esc(new Date(a.acceptedAt).toLocaleString("pt-BR"))}</p>`).join("") || '<p class="text-[11px] text-slate-500">Nenhuma confirmação ainda.</p>'}
+      </div></details>`;
     }
     function morCsv() {
       const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
@@ -2955,6 +2991,11 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       const find = (apt) => (appState.residentContacts || []).find((c) => sameApt(c.apartment, apt));
       const open = (c) => { morEditing = c; document.getElementById("morFormBox").innerHTML = morForm(c); document.getElementById("morFormBox").scrollIntoView({ behavior: "smooth" }); };
       try {
+        if (t.id === "morCopyLink") { try { await navigator.clipboard.writeText(welcomeBase()); alert("Link copiado."); } catch (_) { alert(welcomeBase()); } return; }
+        if (t.id === "morInfoSave") {
+          await setDoc(doc(db, "publico", "condominio"), { syndicName: gval("ciSyn"), syndicPhone: gval("ciSynP"), subName: gval("ciSub"), subPhone: gval("ciSubP"), email: gval("ciMail"), hours: gval("ciHours"), updatedAt: new Date().toISOString() }, { merge: true });
+          alert("Dados salvos."); return;
+        }
         if (t.id === "morNew") return open(morEmpty());
         if (t.id === "morCsv") return morCsv();
         if (t.id === "morCancel") { morEditing = null; document.getElementById("morFormBox").innerHTML = ""; return; }
@@ -2986,6 +3027,222 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     }
     document.getElementById("morRoot").addEventListener("click", morClick);
     document.getElementById("morRoot").addEventListener("input", (e) => { if (e.target.id === "morSearch") { morQuery = e.target.value; morRenderList(); } });
+
+    // =========================================================================
+    // MANUTENÇÃO (preventiva/corretiva) + FORNECEDORES + AGENDA DE ALERTAS
+    // =========================================================================
+    const MT_CATS = ["Elevadores", "Extintores / Incêndio", "Caixa d'água", "Dedetização", "Bombas", "Portões / Garagem", "Elétrica", "Hidráulica", "Jardim / Piscina", "Limpeza", "Outros"];
+    const MT_REC = [[0, "Única (corretiva)"], [7, "Semanal"], [15, "Quinzenal"], [30, "Mensal"], [60, "Bimestral"], [90, "Trimestral"], [180, "Semestral"], [365, "Anual"]];
+    const MT_PRESETS = [["Verificar nível dos reservatórios, torneiras de boia e chave de boia", "Caixa d'água", 7],["Testar a iluminação de emergência por 1 hora", "Elétrica", 7],["Verificar o fechamento das portas corta-fogo", "Extintores / Incêndio", 7],["Verificar o funcionamento dos interfones", "Elétrica", 7],["Verificar o circuito fechado de TV (CFTV)", "Elétrica", 30],["Manutenção do jardim", "Jardim / Piscina", 30],["Verificar a integridade dos brinquedos do playground", "Jardim / Piscina", 30],["Limpar ralos, grelhas e calhas das águas pluviais (mensal ou em chuva intensa)", "Hidráulica", 30],["Lubrificar dobradiças e maçanetas das portas corta-fogo e testar abertura", "Extintores / Incêndio", 30],["Revisão dos elevadores (contrato de manutenção)", "Elevadores", 30],["Limpar reservatórios de água não potável e revisar o revestimento permeável", "Caixa d'água", 90],["Limpeza geral das esquadrias de alumínio", "Limpeza", 90],["Inspeção das mangueiras de incêndio (desenrolar e reacomodar sem vincos)", "Extintores / Incêndio", 120],["Testar o disjuntor DR (botão de teste)", "Elétrica", 180],["Cobertura: verificar calhas e telhas, limpar e reparar", "Hidráulica", 180],["Limpar os reservatórios de água potável e emitir atestado de potabilidade", "Caixa d'água", 180],["Manutenção das bombas de recalque e do sistema de pressurização", "Bombas", 180],["Limpar filtros e revisar as válvulas redutoras de pressão", "Hidráulica", 180],["Verificar a estanqueidade e manobrar os registros (subsolo e cobertura)", "Hidráulica", 180],["Verificar pontos de oxidação nas esquadrias de ferro e aço", "Outros", 180],["Combate a incêndio: estanqueidade dos registros e manutenção das bombas de incêndio", "Extintores / Incêndio", 180],["Iluminação de emergência: testar o sistema e recarregar as baterias", "Elétrica", 180],["Cerca elétrica: verificar a integridade dos componentes", "Elétrica", 180],["Tubulações de água potável: obstruções, estanqueidade, fixação e vedantes", "Hidráulica", 365],["Tubulações do jardim: verificar raízes que entopem a captação", "Jardim / Piscina", 365],["Inspecionar o SPDA (para-raios)", "Elétrica", 365],["Instalações elétricas: isolamento dos fios, reaperto do quadro e contatos", "Elétrica", 365],["Impermeabilização: integridade, camada drenante do jardim e proteção mecânica", "Hidráulica", 365],["Esquadrias de ferro e aço: pintura, vedação dos vidros, drenos e regulagem", "Outros", 365],["Revestimento cerâmico e rejuntes: verificar e reconstruir", "Outros", 365],["Esquadrias de alumínio e PVC: fissuras, vedação e fixação dos caixilhos", "Outros", 365],["Repintar forros de banheiros e áreas úmidas", "Outros", 365],["Cobertura: integridade estrutural, vedações e fixações", "Outros", 365],["Piso de concreto: juntas de dilatação (mastique ou junta elastomérica)", "Outros", 365],["Dedetização do edifício (anual)", "Dedetização", 365],["Recarga e vistoria dos extintores", "Extintores / Incêndio", 365],["Conferir a validade do PPCI / alvará de prevenção contra incêndio", "Extintores / Incêndio", 365]];
+    let mtView = "agenda", mtFilter = "abertas", mtEditing = null, spEditing = null;
+    const isoDay = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const todayIso = () => isoDay(new Date());
+    const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoDay(d); };
+    const daysTo = (iso) => Math.round((new Date(iso + "T12:00:00") - new Date(todayIso() + "T12:00:00")) / 86400000);
+    const brDate = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+    const mtDueText = (m) => { const d = daysTo(m.nextDue); return d < 0 ? `Atrasada há ${-d} dia(s)` : d === 0 ? "Hoje" : d === 1 ? "Amanhã" : `em ${d} dias (${brDate(m.nextDue).slice(0, 5)})`; };
+    const mtSelect = (id, label, opts, val) => `<div><label class="block text-[10px] text-slate-400 mb-0.5">${label}</label><select id="${id}" class="w-full ${inpCls} py-2">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
+
+    function mtCard(m) {
+      const sp = (appState.suppliers || []).find((s) => s.id === m.supplierId), done = m.status === "Concluída", d = done ? 99 : daysTo(m.nextDue);
+      const border = done ? "#173250" : d < 0 ? "rgba(244,63,94,.6)" : d === 0 ? "rgba(245,158,11,.6)" : "#173250";
+      const msg = `Olá${sp && sp.name ? ", " + sp.name : ""}! Aqui é o síndico do Horizon Residence. Sobre: ${m.title}${m.area ? " (" + m.area + ")" : ""}. Podemos agendar? Data prevista: ${brDate(m.nextDue)}.`;
+      const wa = sp && normPhone(sp.phone).length >= 12 ? `https://wa.me/${normPhone(sp.phone)}?text=${encodeURIComponent(msg)}` : "";
+      const hist = (m.history || []).slice(0, 3).map((h) => `<p>✔ ${brDate(h.date)} • ${esc(h.by || "")}${h.note ? " — " + esc(h.note) : ""}</p>`).join("");
+      const k = esc(m.id);
+      return `<div data-card-id="${k}" class="card p-3 space-y-1.5" style="border-color:${border}">
+        <div class="flex justify-between items-start gap-2">
+          <div><p class="text-sm font-bold text-white">${esc(m.title)}</p>
+            <p class="text-[11px] text-slate-400">${m.type === "Corretiva" ? "🛠 Corretiva" : "🔁 Preventiva"} • ${esc(m.category || "")}${m.area ? " • " + esc(m.area) : ""}${m.priority === "Urgente" ? ' • <span class="text-rose-300 font-bold">URGENTE</span>' : ""}</p>
+            <p class="text-xs ${d < 0 ? "text-rose-300" : d === 0 ? "text-amber-300" : "text-emerald-300"} font-semibold">${done ? "✅ Concluída" : "📅 " + mtDueText(m)}${!done && m.recurrenceDays ? " • repete a cada " + m.recurrenceDays + " dias" : ""}</p>
+            ${sp ? `<p class="text-[11px] text-slate-300">👷 ${esc(sp.name)}${sp.service ? " • " + esc(sp.service) : ""}</p>` : ""}</div>
+          <div class="flex gap-1.5 shrink-0">${done ? "" : `<button type="button" data-mt-done="${k}" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px]">✅</button>`}
+            ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
+            <button type="button" data-mt-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button>
+            <button type="button" data-mt-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button></div></div>
+        ${m.notes ? `<p class="text-[11px] text-slate-400">📝 ${esc(m.notes)}</p>` : ""}
+        ${hist ? `<details class="text-[11px] text-slate-400"><summary class="cursor-pointer">Histórico</summary><div class="mt-1 space-y-0.5">${hist}</div></details>` : ""}</div>`;
+    }
+    function mtForm(m) {
+      const sup = [["", "— sem fornecedor —"], ...(appState.suppliers || []).map((s) => [s.id, s.name])];
+      return `<div class="card p-4 space-y-3 border-emerald-500/40"><h3 class="text-sm font-bold text-white">${m._new ? "Nova" : "Editar"} manutenção</h3>
+        ${morField("mtTitle", "O que precisa ser feito *", m.title)}
+        <div class="grid grid-cols-2 gap-2">${mtSelect("mtType", "Tipo", [["Preventiva", "🔁 Preventiva"], ["Corretiva", "🛠 Corretiva"]], m.type)}${mtSelect("mtCat", "Categoria", MT_CATS.map((c) => [c, c]), m.category)}</div>
+        <div class="grid grid-cols-2 gap-2">${morField("mtArea", "Local (opcional)", m.area)}${mtSelect("mtSup", "Fornecedor", sup, m.supplierId)}</div>
+        <div class="grid grid-cols-2 gap-2">${morField("mtDue", "Próxima data *", m.nextDue, "date")}${mtSelect("mtRec", "Repetição", MT_REC, m.recurrenceDays || 0)}</div>
+        ${mtSelect("mtPri", "Prioridade", [["Normal", "Normal"], ["Urgente", "🚨 Urgente"]], m.priority)}
+        <div><label class="block text-[10px] text-slate-400 mb-0.5">Observações</label><textarea id="mtNotes" rows="2" class="w-full ${inpCls} py-2">${esc(m.notes || "")}</textarea></div>
+        <div class="flex gap-2"><button type="button" id="mtSave" class="btn-primary flex-1 py-2.5 rounded-xl text-sm">Salvar</button><button type="button" id="mtCancel" class="btn-secondary px-4 py-2.5 rounded-xl text-sm">Cancelar</button></div></div>`;
+    }
+    function spForm(c) {
+      return `<div class="card p-4 space-y-3 border-emerald-500/40"><h3 class="text-sm font-bold text-white">${c._new ? "Novo" : "Editar"} fornecedor</h3>
+        ${morField("spName", "Nome / empresa *", c.name)}${morField("spService", "Serviço (ex.: elevadores, dedetização)", c.service)}
+        <div class="grid grid-cols-2 gap-2">${morField("spPhone", "WhatsApp / telefone", c.phone, "tel", "(54) 99999-9999")}${morField("spEmail", "E-mail", c.email, "email")}</div>
+        <div><label class="block text-[10px] text-slate-400 mb-0.5">Observações (contrato, validade, responsável)</label><textarea id="spNotes" rows="2" class="w-full ${inpCls} py-2">${esc(c.notes || "")}</textarea></div>
+        <div class="flex gap-2"><button type="button" id="spSave" class="btn-primary flex-1 py-2.5 rounded-xl text-sm">Salvar</button><button type="button" id="spCancel" class="btn-secondary px-4 py-2.5 rounded-xl text-sm">Cancelar</button></div></div>`;
+    }
+    function spCard(c) {
+      const ph = normPhone(c.phone), k = esc(c.id);
+      return `<div class="card p-3 flex justify-between items-start gap-2"><div><p class="text-sm font-bold text-white">${esc(c.name)}</p>
+        <p class="text-[11px] text-slate-400">${esc(c.service || "")}${c.phone ? " • " + esc(c.phone) : ""}${c.email ? " • " + esc(c.email) : ""}</p>${c.notes ? `<p class="text-[11px] text-slate-500">${esc(c.notes)}</p>` : ""}</div>
+        <div class="flex gap-1.5 shrink-0">${ph.length >= 12 ? `<a href="https://wa.me/${ph}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
+          <button type="button" data-sp-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button><button type="button" data-sp-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button></div></div>`;
+    }
+    function renderManutencao() {
+      const root = document.getElementById("mtRoot");
+      if (!root || !currentUser) return;
+      const items = appState.maintItems || [], seg = (v, t) => `<button type="button" data-mt-view="${v}" class="px-3 py-1.5 rounded-xl text-xs ${mtView === v ? "btn-primary" : "btn-secondary"}">${t}</button>`;
+      let body = "";
+      if (mtView === "fornecedores") {
+        body = `<div class="flex justify-end"><button type="button" id="spNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Fornecedor</button></div>${spEditing ? spForm(spEditing) : ""}
+          <div class="space-y-2">${(appState.suppliers || []).map(spCard).join("") || '<p class="text-xs text-slate-500 text-center py-4">Nenhum fornecedor cadastrado.</p>'}</div>`;
+      } else {
+        const open = items.filter((m) => m.status !== "Concluída" && (mtFilter === "abertas" || (mtFilter === "prev" && m.type !== "Corretiva") || (mtFilter === "corr" && m.type === "Corretiva")));
+        const doneL = items.filter((m) => m.status === "Concluída");
+        const grp = (t, l) => (l.length ? `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 pt-1">${t} (${l.length})</p>${l.map(mtCard).join("")}` : "");
+        const sorted = [...open].sort((a, b) => String(a.nextDue).localeCompare(String(b.nextDue)));
+        const chip = (v, t) => `<button type="button" data-mt-filter="${v}" class="px-2.5 py-1 rounded-full text-[11px] ${mtFilter === v ? "btn-primary" : "btn-secondary"}">${t}</button>`;
+        body = `<div class="flex flex-wrap gap-2 items-center justify-between"><div class="flex gap-1.5">${chip("abertas", "Todas")}${chip("prev", "Preventivas")}${chip("corr", "Corretivas")}${chip("feitas", "Concluídas")}</div>
+          <div class="flex gap-1.5"><button type="button" id="mtPreset" class="btn-secondary text-xs px-3 py-2 rounded-xl">📋 Modelo</button><button type="button" id="mtNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Nova</button></div></div>
+          ${mtEditing ? mtForm(mtEditing) : ""}
+          ${mtFilter === "feitas" ? grp("Concluídas", doneL) || '<p class="text-xs text-slate-500 text-center py-4">Nenhuma concluída.</p>' : (grp("⚠ Atrasadas", sorted.filter((m) => daysTo(m.nextDue) < 0)) + grp("📌 Hoje", sorted.filter((m) => daysTo(m.nextDue) === 0)) + grp("🗓 Próximos 7 dias", sorted.filter((m) => daysTo(m.nextDue) > 0 && daysTo(m.nextDue) <= 7)) + grp("Mais adiante", sorted.filter((m) => daysTo(m.nextDue) > 7)) || '<p class="text-xs text-slate-500 text-center py-4">Nada pendente. Toque em "📋 Modelo" para carregar uma lista padrão ou em "+ Nova".</p>')}`;
+      }
+      root.innerHTML = `<div class="card p-4 space-y-3"><div><h2 class="text-base font-bold text-white">🔧 Manutenção</h2><p class="text-[11px] text-slate-400">Preventivas, corretivas e fornecedores. Os vencimentos aparecem nos alertas do topo.</p></div>
+        <div class="flex gap-2">${seg("agenda", "📅 Agenda")}${seg("fornecedores", "👷 Fornecedores")}</div></div>${body}`;
+    }
+    async function mtClick(e) {
+      const t = e.target.closest("button"); if (!t) return;
+      const items = () => (appState.maintItems = appState.maintItems || []), sups = () => (appState.suppliers = appState.suppliers || []);
+      const d = t.dataset, by = (currentUser.email || "").split("@")[0];
+      try {
+        if (d.mtView) { mtView = d.mtView; mtEditing = spEditing = null; return renderManutencao(); }
+        if (d.mtFilter) { mtFilter = d.mtFilter; return renderManutencao(); }
+        if (t.id === "mtNew") { mtEditing = { _new: true, type: "Preventiva", category: MT_CATS[0], priority: "Normal", recurrenceDays: 30, nextDue: addDays(todayIso(), 7) }; return renderManutencao(); }
+        if (t.id === "mtCancel") { mtEditing = null; return renderManutencao(); }
+        if (t.id === "spNew") { spEditing = { _new: true }; return renderManutencao(); }
+        if (t.id === "spCancel") { spEditing = null; return renderManutencao(); }
+        if (t.id === "mtPreset") {
+          const have = items().map((m) => m.title);
+          const add = MT_PRESETS.filter((p) => !have.includes(p[0]));
+          if (!add.length) { alert("O modelo padrão já foi carregado."); return; }
+          if (!confirm(`Adicionar ${add.length} itens do modelo padrão? Depois ajuste a data de cada um.`)) return;
+          add.forEach((p, i) => items().push({ id: "mt_" + Date.now() + "_" + i, title: p[0], type: "Preventiva", category: p[1], area: "", supplierId: "", recurrenceDays: p[2], nextDue: addDays(todayIso(), 7 + i * 2), priority: "Normal", status: "Aberta", notes: "Fonte: Manual do Condomínio (programa de manutenção preventiva). Ajustar a data conforme a última execução.", history: [] }));
+          renderManutencao(); return await saveState();
+        }
+        if (t.id === "mtSave") {
+          const title = gval("mtTitle"), due = gval("mtDue");
+          if (!title || !due) { alert("Informe o que precisa ser feito e a próxima data."); return; }
+          const rec = { ...(mtEditing._new ? { id: "mt_" + Date.now(), history: [], status: "Aberta" } : mtEditing), title, type: gval("mtType"), category: gval("mtCat"), area: gval("mtArea"), supplierId: gval("mtSup"),
+            nextDue: due, recurrenceDays: parseInt(gval("mtRec"), 10) || 0, priority: gval("mtPri"), notes: gval("mtNotes") };
+          delete rec._new;
+          appState.maintItems = items().filter((m) => m.id !== rec.id).concat(rec);
+          mtEditing = null; renderManutencao(); renderAlerts(); return await saveState();
+        }
+        if (t.id === "spSave") {
+          const name = gval("spName");
+          if (!name) { alert("Informe o nome do fornecedor."); return; }
+          if (gval("spPhone") && normPhone(gval("spPhone")).length < 12) { alert("Telefone inválido. Use DDD + número."); return; }
+          const rec = { ...(spEditing._new ? { id: "sp_" + Date.now() } : spEditing), name, service: gval("spService"), phone: gval("spPhone"), email: gval("spEmail"), notes: gval("spNotes") };
+          delete rec._new;
+          appState.suppliers = sups().filter((s) => s.id !== rec.id).concat(rec).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+          spEditing = null; renderManutencao(); return await saveState();
+        }
+        if (d.mtEdit) { const m = items().find((x) => x.id === d.mtEdit); if (m) { mtEditing = deepCopy(m); renderManutencao(); } return; }
+        if (d.spEdit) { const s = sups().find((x) => x.id === d.spEdit); if (s) { spEditing = deepCopy(s); renderManutencao(); } return; }
+        if (d.mtDel) { if (!confirm("Apagar esta manutenção?")) return; appState.maintItems = items().filter((m) => m.id !== d.mtDel); renderManutencao(); renderAlerts(); return await saveState(); }
+        if (d.spDel) { if (!confirm("Apagar este fornecedor?")) return; appState.suppliers = sups().filter((s) => s.id !== d.spDel); renderManutencao(); return await saveState(); }
+        if (d.mtDone) {
+          const m = items().find((x) => x.id === d.mtDone); if (!m) return;
+          const note = prompt("Observação do serviço (opcional):", ""); if (note === null) return;
+          m.history = [{ date: todayIso(), by, note: note.trim() }, ...(m.history || [])];
+          m.lastDone = todayIso();
+          if (m.recurrenceDays > 0) m.nextDue = addDays(todayIso(), m.recurrenceDays); else m.status = "Concluída";
+          renderManutencao(); renderAlerts(); return await saveState();
+        }
+      } catch (err) { alert("Não foi possível concluir: " + err.message); }
+    }
+    document.getElementById("mtRoot").addEventListener("click", mtClick);
+
+    // =========================================================================
+    // CONFIGURAÇÕES (tarefas do zelador e da limpeza, itens do salão, contatos, links)
+    // =========================================================================
+    const CFG_DAYS = [["Todos", "Todos os dias (Seg-Sex)"], ["1", "Segunda-feira"], ["2", "Terça-feira"], ["3", "Quarta-feira"], ["4", "Quinta-feira"], ["5", "Sexta-feira"], ["6", "Sábado"], ["0", "Domingo"]];
+    const CFG_LISTS = { zeladoria: { ic: "✅", t: "Tarefas do zelador", kind: "task", pre: "z" }, limpeza: { ic: "🧹", t: "Tarefas da limpeza", kind: "task", pre: "l" }, salaoInventory: { ic: "🎉", t: "Itens do salão de festas", kind: "item", pre: "si_" } };
+    let cfgEdit = null;
+    const cfgBase = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+
+    function cfgForm(list, it) {
+      const save = `<div class="flex gap-2"><button type="button" data-cfg-save="${list}" class="btn-primary flex-1 py-2 rounded-xl text-xs">Salvar</button><button type="button" data-cfg-cancel="1" class="btn-secondary px-4 py-2 rounded-xl text-xs">Cancelar</button></div>`;
+      if (CFG_LISTS[list].kind === "task") {
+        const areas = (appState.areasQr || []).map((a) => [a.id, a.name]);
+        return `<div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-3 space-y-2">${morField("cfT", "Tarefa *", it.title || "")}
+          <div class="grid grid-cols-2 gap-2">${mtSelect("cfA", "Área", areas.length ? areas : [["", "—"]], it.areaId)}${mtSelect("cfD", "Dia", CFG_DAYS, it.dayOfWeek || "Todos")}</div>${save}</div>`;
+      }
+      return `<div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-3 space-y-2">${morField("cfN", "Item *", it.name || "")}
+        <div class="grid grid-cols-2 gap-2">${morField("cfC", "Categoria", it.category || "")}${morField("cfQ", "Quantidade", it.qty ?? 1, "number")}</div>${save}</div>`;
+    }
+    function cfgSection(list) {
+      const L = CFG_LISTS[list], arr = appState[list] || [], open = cfgEdit && cfgEdit.list === list;
+      const rows = arr.map((it) => {
+        const label = L.kind === "task" ? it.title : it.name, meta = L.kind === "task" ? `${it.areaName || ""} • ${(CFG_DAYS.find((d) => d[0] === String(it.dayOfWeek)) || CFG_DAYS[0])[1]}` : `${it.category || ""} • ${it.qty} un.`;
+        return `<div class="flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800"><div><p class="text-xs text-white">${esc(label)}</p><p class="text-[10px] text-slate-400">${esc(meta)}</p></div>
+          <div class="flex gap-1.5 shrink-0"><button type="button" data-cfg-edit="${list}|${esc(it.id)}" class="btn-secondary px-2 py-1 rounded-lg text-[11px]">✏️</button><button type="button" data-cfg-del="${list}|${esc(it.id)}" class="btn-secondary px-2 py-1 rounded-lg text-[11px] text-rose-300">🗑</button></div></div>`;
+      }).join("");
+      return `<details class="card p-4" ${open ? "open" : ""}><summary class="text-sm font-bold text-white cursor-pointer">${L.ic} ${L.t} (${arr.length})</summary>
+        <div class="mt-3 space-y-2"><button type="button" data-cfg-new="${list}" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Adicionar</button>${open ? cfgForm(list, cfgEdit.item) : ""}${rows || '<p class="text-xs text-slate-500">Nenhum item.</p>'}</div></details>`;
+    }
+    async function renderConfig() {
+      const root = document.getElementById("cfgRoot");
+      if (!root || !currentUser) return;
+      let info = {};
+      try { const sn = await getDoc(doc(db, "publico", "condominio")); if (sn.exists()) info = sn.data(); } catch (_) {}
+      const b = cfgBase(), links = [["🎉 Check-in do salão (morador, sem login)", b + "?salao=1"], ["🧹 Check-out do salão (limpeza, sem login)", b + "?salao_checkout=1"], ["👋 Boas-vindas ao morador novo", b + "?boasvindas=1"]];
+      root.innerHTML = `<div class="card p-4"><h2 class="text-base font-bold text-white">⚙️ Configurações</h2><p class="text-[11px] text-slate-400">Tudo o que você adiciona, edita ou remove no dia a dia fica aqui.</p></div>
+        <details class="card p-4"><summary class="text-sm font-bold text-white cursor-pointer">🏢 Contatos do condomínio</summary><div class="mt-3 space-y-3">
+          <p class="text-[11px] text-slate-400">Aparecem no guia de boas-vindas do morador.</p>
+          <div class="grid grid-cols-2 gap-2">${morField("cfSyn", "Síndico (nome)", info.syndicName || "")}${morField("cfSynP", "WhatsApp do síndico", info.syndicPhone || "", "tel")}${morField("cfSub", "Subsíndico (nome)", info.subName || "")}${morField("cfSubP", "WhatsApp do subsíndico", info.subPhone || "", "tel")}</div>
+          ${morField("cfMail", "E-mail do condomínio", info.email || "", "email")}${morField("cfHours", "Horário de atendimento", info.hours || "")}
+          <button type="button" id="cfgInfoSave" class="btn-primary w-full py-2.5 rounded-xl text-sm">Salvar contatos</button></div></details>
+        ${cfgSection("zeladoria")}${cfgSection("limpeza")}${cfgSection("salaoInventory")}
+        <details class="card p-4"><summary class="text-sm font-bold text-white cursor-pointer">🔗 Links públicos (sem login)</summary><div class="mt-3 space-y-2">
+          ${links.map(([l, u]) => `<div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 space-y-1"><p class="text-xs font-semibold text-white">${l}</p><p class="text-[11px] text-sky-300 break-all">${esc(u)}</p>
+            <button type="button" data-cfg-copy="${esc(u)}" class="btn-secondary px-3 py-1.5 rounded-lg text-[11px]">📋 Copiar link</button></div>`).join("")}</div></details>
+        <div class="card p-4"><p class="text-[12px] text-slate-400">🧩 Em breve aqui: áreas e QR Codes, usuários e perfis, e a troca entre condomínios.</p></div>`;
+    }
+    document.getElementById("cfgRoot").addEventListener("click", async (e) => {
+      const t = e.target.closest("button"); if (!t) return;
+      const d = t.dataset, redraw = () => renderConfig();
+      try {
+        if (d.cfgCopy) { try { await navigator.clipboard.writeText(d.cfgCopy); alert("Link copiado!"); } catch (_) { prompt("Copie o link:", d.cfgCopy); } return; }
+        if (t.id === "cfgInfoSave") {
+          const ph = [gval("cfSynP"), gval("cfSubP")].filter(Boolean);
+          if (ph.some((p) => normPhone(p).length < 12)) { alert("WhatsApp inválido. Use DDD + número."); return; }
+          await setDoc(doc(db, "publico", "condominio"), { syndicName: gval("cfSyn"), syndicPhone: gval("cfSynP"), subName: gval("cfSub"), subPhone: gval("cfSubP"), email: gval("cfMail"), hours: gval("cfHours"), updatedAt: new Date().toISOString() }, { merge: true });
+          alert("Contatos salvos."); return;
+        }
+        if (d.cfgNew) { cfgEdit = { list: d.cfgNew, item: {} }; return redraw(); }
+        if (d.cfgCancel) { cfgEdit = null; return redraw(); }
+        if (d.cfgEdit) { const [l, id] = d.cfgEdit.split("|"), it = (appState[l] || []).find((x) => x.id === id); if (it) { cfgEdit = { list: l, item: deepCopy(it) }; redraw(); } return; }
+        if (d.cfgDel) {
+          const [l, id] = d.cfgDel.split("|"), it = (appState[l] || []).find((x) => x.id === id); if (!it) return;
+          if (!confirm("Remover \"" + (it.title || it.name) + "\" da lista? O que já foi registrado não é apagado.")) return;
+          appState[l] = appState[l].filter((x) => x.id !== id); redraw(); renderAll(); await saveState(); return;
+        }
+        if (d.cfgSave) {
+          const l = d.cfgSave, L = CFG_LISTS[l], base = cfgEdit.item, isNew = !base.id; let rec;
+          if (L.kind === "task") {
+            const title = gval("cfT"); if (!title) { alert("Informe a tarefa."); return; }
+            const aId = gval("cfA"), area = (appState.areasQr || []).find((a) => a.id === aId);
+            rec = { done: false, updatedAt: "", ...base, id: base.id || L.pre + Date.now(), title, areaId: aId, areaName: area ? area.name : base.areaName || "", dayOfWeek: gval("cfD") };
+          } else {
+            const name = gval("cfN"); if (!name) { alert("Informe o item."); return; }
+            rec = { ...base, id: base.id || L.pre + Date.now(), name, category: gval("cfC") || "Outros", qty: Math.max(0, parseInt(gval("cfQ"), 10) || 0) };
+          }
+          appState[l] = isNew ? [...(appState[l] || []), rec] : appState[l].map((x) => (x.id === rec.id ? rec : x));
+          cfgEdit = null; redraw(); renderAll(); await saveState();
+        }
+      } catch (err) { alert("Não foi possível concluir: " + err.message); }
+    });
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
@@ -3044,9 +3301,114 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (changed) { renderAll(); await saveState(); }
     }
 
+    // =========================================================================
+    // GUIA DE BOAS-VINDAS DO MORADOR NOVO (página pública, sem login) + ACEITE
+    // =========================================================================
+    const WG_VERSION = "v1 • Convenção de 04/06/2024";
+    const WG = [
+      { i: "🚚", t: "Mudanças e obras", c: "#0a805c", items: [
+        "Agende a mudança na portaria com pelo menos 24 horas de antecedência. (Art. 36)",
+        "Horários: segunda a sábado, das 8h às 11h30 e das 13h às 17h30. (Art. 36)",
+        "Use sempre o elevador protegido para móveis e cargas. (Art. 110)",
+        "Montagem de móveis só dentro do apartamento, nunca em áreas comuns ou boxes. (Art. 37)",
+        "O entulho sai do condomínio na hora, sem deixar sujeira em halls, elevadores e garagem. (Arts. 117 e 159)",
+        "Obras e reformas: avise a portaria antes, de segunda a sábado (exceto feriados), das 8h às 11h30 e das 13h às 18h. (Art. 38)",
+        "Depois das 18h não ficam prestadores no prédio, salvo emergência autorizada pelo síndico. (Art. 40)"] },
+      { i: "🚗", t: "Garagem", c: "#0f2a4b", items: [
+        "A garagem é só para carros, motos e bicicletas dos moradores, dentro dos limites da vaga. (Art. 41)",
+        "Velocidade moderada (10 km/h), farol baixo e sem buzina. (Arts. 43 e 46)",
+        "Proibido lavar carros, fazer reparos, montar móveis ou guardar objetos nos boxes. (Arts. 47, 50, 51 e 52)",
+        "Nunca guarde inflamáveis, explosivos ou botijões de gás. (Art. 53)",
+        "Motos e bicicletas ficam apenas no próprio box. (Art. 156)",
+        "Visitantes estacionam na rua, salvo autorização do morador. Mantenha seus veículos cadastrados na portaria. (Arts. 60 e 62)",
+        "Crianças desacompanhadas, bicicletas e brincadeiras não são permitidas na garagem. (Art. 44)"] },
+      { i: "🎉", t: "Salão de festas", c: "#7c3aed", items: [
+        "Reserve com pelo menos 2 dias de antecedência. Só maiores de 18 anos e com o condomínio em dia. (Arts. 64 e 66)",
+        "Almoço das 9h às 16h. Jantar a partir das 18h, com silêncio após as 22h. (Art. 66)",
+        "Entregue a lista de convidados e prestadores com 1 dia de antecedência. (Art. 67)",
+        "Confira os utensílios ao pegar a chave e avise sobre diferenças em até 20 minutos. (Art. 75)",
+        "Devolva o salão limpo e organizado. Caso contrário, há multa de R$ 150,00. (Art. 70)",
+        "Não use fita adesiva nem cola quente nas paredes e no teto. (Art. 74)",
+        "Descumprir o silêncio após as 22h gera multa no valor da taxa condominial. (Art. 72)",
+        "No CondoLeve, o check-in e o check-out do salão são feitos pelo aplicativo."] },
+      { i: "🏊", t: "Áreas de lazer", c: "#0e7490", items: [
+        "Terraço: uso livre, sem reserva, e compartilhado com todos. (Arts. 89 e 90)",
+        "Playground: das 8h às 20h, até 12 anos. Menores de 5 anos com responsável. Animais não entram. (Arts. 104, 106 e 107)",
+        "Lavanderia: das 8h às 22h, acesso por tag e cobrança por uso no boleto. (Arts. 95 a 97)",
+        "Bike garage: três espaços para 8 bicicletas cada, de uso compartilhado. (Arts. 98 e 100)",
+        "Não é permitido fumar nas áreas comuns nem usar churrasqueiras portáteis. (Arts. 160 e 154)"] },
+      { i: "🤝", t: "Boa convivência", c: "#be185d", items: [
+        "Sossego em primeiro lugar: evite som alto que incomode os vizinhos. (Art. 3º, i)",
+        "Lixo sempre em saco fechado, na lixeira certa, separando orgânico e reciclável. (Arts. 2º, d e 116)",
+        "Não estenda roupas nem sacuda tapetes em locais visíveis de fora do prédio. (Art. 3º, g e h)",
+        "Vazamentos na sua unidade devem ser consertados em até 48 horas. (Art. 3º, p)",
+        "Use trajes adequados nas áreas comuns. (Art. 158)",
+        "Não altere fachadas nem instale toldos, antenas ou ar-condicionado fora dos locais previstos. (Art. 3º, a, n, x e y)"] },
+      { i: "🐾", t: "Animais de estimação", c: "#b45309", items: [
+        "São bem-vindos animais domésticos e dóceis. (Art. 118)",
+        "Nas áreas comuns, na guia ou no colo. No colo em halls, elevadores e garagem. (Art. 119)",
+        "Não entram no playground, no salão de festas e nas áreas comuns do térreo. (Art. 120)",
+        "Mantenha vacinas em dia e higiene. Se sujar ou danificar algo, a limpeza e o reparo são seus. (Arts. 121 e 122)"] },
+      { i: "📦", t: "Portaria, visitas e encomendas", c: "#0a805c", items: [
+        "Visitantes se identificam e aguardam a sua autorização. (Art. 125)",
+        "Prestadores: avise a portaria o nome da empresa, o serviço e a duração. Eles usam crachá e documento com foto. (Arts. 130 e 131)",
+        "Encomendas recebidas na sua ausência devem ser retiradas logo: a portaria não é depósito. (Art. 139)",
+        "Se alugar o apartamento, o contrato deve exigir o cumprimento da Convenção, e o síndico precisa ser avisado por escrito em 10 dias. (Art. 153)"] },
+      { i: "⚖️", t: "Advertências e multas", c: "#b91c1c", items: [
+        "Descumprir as regras gera advertência por escrito. Se não for atendida no prazo, vira multa de 50% da taxa de condomínio. (Art. 143)",
+        "Na reincidência, a multa sobe 100% a cada vez, podendo chegar a dez vezes a taxa. (Art. 143, §1º)",
+        "Danos às áreas comuns são pagos por quem causou. (Art. 5º)",
+        "Atraso na taxa: juros de 1% ao mês e multa de 2%. (Art. 145)"] }
+    ];
+    const wp = document.getElementById("welcomePortal");
+    const wpGet = (id) => ((document.getElementById(id) || {}).value || "").trim();
+
+    async function openWelcomePortal() {
+      isResidentMode = true;
+      authGate.classList.add("hidden");
+      appShell.classList.add("hidden");
+      document.getElementById("bottomNavBar").classList.add("hidden");
+      wp.classList.remove("hidden");
+      let info = {};
+      try { await ensureResidentAuth(); const s = await getDoc(doc(db, "publico", "condominio")); if (s.exists()) info = s.data(); } catch (_) {}
+      const apto = new URLSearchParams(location.search).get("apto") || "";
+      const wa = (n, p, lbl) => { const d = String(p || "").replace(/\D/g, ""); const num = d.length >= 12 ? d : d.length >= 10 ? "55" + d : ""; return n ? `<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-emerald-200"><div><p class="text-sm font-bold text-slate-800">${esc(n)}</p><p class="text-[11px] text-slate-500">${lbl}</p></div>${num ? `<a href="https://wa.me/${num}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl text-xs font-bold text-white" style="background:#0a805c">💬 WhatsApp</a>` : ""}</div>` : ""; };
+      document.getElementById("wpBody").innerHTML = `
+        <div class="rounded-2xl p-5 text-white" style="background:linear-gradient(135deg,#0f2a4b,#0a805c)">
+          <p class="text-xs opacity-80">Bem-vindo(a) ao</p><h1 class="text-2xl font-extrabold">Horizon Residence</h1>
+          <p class="text-sm opacity-90 mt-1">Um resumo das regras para você viver bem e em paz com os vizinhos. 🏡</p></div>
+        ${WG.map((s) => `<details class="rounded-2xl bg-white shadow-sm border border-slate-200 overflow-hidden" style="border-left:5px solid ${s.c}">
+          <summary class="cursor-pointer p-4 flex items-center gap-3 text-base font-bold text-slate-800"><span class="text-2xl">${s.i}</span>${s.t}</summary>
+          <ul class="px-4 pb-4 space-y-2 text-sm text-slate-700 list-disc list-inside">${s.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}
+        <div class="rounded-2xl bg-white shadow-sm border border-slate-200 p-4 space-y-2"><p class="text-base font-bold text-slate-800">📞 Fale com a gestão</p>
+          ${wa(info.syndicName, info.syndicPhone, "Síndico")}${wa(info.subName, info.subPhone, "Subsíndico")}
+          ${info.email ? `<p class="text-xs text-slate-600">✉️ ${esc(info.email)}</p>` : ""}${info.hours ? `<p class="text-xs text-slate-600">🕒 ${esc(info.hours)}</p>` : ""}
+          <p class="text-xs text-slate-600 pt-1">🚨 Emergências: Bombeiros <b>193</b> • SAMU <b>192</b> • Brigada Militar <b>190</b></p></div>
+        <div id="wpAccept" class="rounded-2xl bg-white shadow-sm border-2 p-4 space-y-3" style="border-color:#0a805c">
+          <p class="text-base font-bold text-slate-800">✅ Confirmação de leitura</p>
+          <input id="wpApt" type="text" value="${esc(apto)}" placeholder="Seu apartamento" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-800 bg-white" />
+          <input id="wpName" type="text" placeholder="Seu nome completo" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-800 bg-white" />
+          <label class="flex gap-2 items-start text-xs text-slate-700"><input id="wpOk" type="checkbox" class="mt-0.5" /> Li o guia e estou ciente das principais regras. Sei que o texto completo da Convenção e do Regimento Interno é o que vale.</label>
+          <button type="button" id="wpSend" class="w-full py-3 rounded-xl text-sm font-bold text-white" style="background:linear-gradient(135deg,#12a077,#0a805c)">Confirmar que li</button></div>
+        <p class="text-[11px] text-center text-slate-500">Resumo informativo. Versão ${WG_VERSION}.</p>`;
+      document.getElementById("wpSend").addEventListener("click", async () => {
+        const apt = wpGet("wpApt"), name = wpGet("wpName");
+        if (!apt || !name) { alert("Informe o apartamento e o seu nome."); return; }
+        if (!document.getElementById("wpOk").checked) { alert("Marque a confirmação de leitura."); return; }
+        const btn = document.getElementById("wpSend"); btn.disabled = true; btn.textContent = "Enviando...";
+        try {
+          await ensureResidentAuth();
+          await setDoc(doc(db, "aceites", "ac_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)), { apartment: apt, name, version: WG_VERSION, acceptedAt: new Date().toISOString() });
+          document.getElementById("wpAccept").innerHTML = '<p class="text-center text-base font-bold" style="color:#0a805c">✅ Obrigado! Sua confirmação foi registrada. Seja muito bem-vindo(a)!</p>';
+        } catch (e) { alert("Não foi possível registrar agora: " + e.message); btn.disabled = false; btn.textContent = "Confirmar que li"; }
+      });
+    }
+
     // ROTEAMENTO DE ENTRADA (após as declarações; antes rodava antes de authGate existir)
     if (_qs.get("salao") === "1") {
       openResidentSalaoPortal();
+    } else if (_qs.get("boasvindas") === "1") {
+      openWelcomePortal();
     } else if (isStaffCheckoutPublic) {
       openStaffCheckoutPortal();
     } else if (isSalaoCheckoutQrMode) {
@@ -3168,6 +3530,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
                 salaoInventory: Array.isArray(data.salaoInventory) && data.salaoInventory.length ? data.salaoInventory : defaultSalaoInventory,
                 salaoBookings: mergeBookings(Array.isArray(data.salaoBookings) ? data.salaoBookings : [], collBookings),
               residentContacts: Array.isArray(data.residentContacts) ? data.residentContacts : [],
+                maintItems: Array.isArray(data.maintItems) ? data.maintItems : [],
+                suppliers: Array.isArray(data.suppliers) ? data.suppliers : [],
                 evidenceCases: Array.isArray(data.evidenceCases) ? data.evidenceCases : [],
                 triageItems: Array.isArray(data.triageItems) ? data.triageItems : defaultState.triageItems,
                 zeladoria: Array.isArray(data.zeladoria) ? data.zeladoria : defaultState.zeladoria,
@@ -3230,6 +3594,21 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
           switchMainTab(target);
         }
       });
+    });
+
+    let alertsExpanded = false;
+    document.getElementById("alertsListContainer").addEventListener("click", (e) => {
+      if (e.target.closest("#alertsMoreBtn")) { alertsExpanded = !alertsExpanded; renderAlerts(); return; }
+      const b = e.target.closest("[data-alert-tab]");
+      if (!b) return;
+      if (navigator.vibrate) navigator.vibrate(8);
+      switchMainTab(b.dataset.alertTab);
+      setTimeout(() => {
+        const card = Array.from(document.querySelectorAll("[data-card-id]")).find((c) => c.dataset.cardId === b.dataset.alertId && c.offsetParent !== null);
+        if (!card) return;
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.remove("cl-flash"); void card.offsetWidth; card.classList.add("cl-flash");
+      }, 200);
     });
 
     function openMoreSheet() { document.getElementById("moreSheet").classList.remove("hidden"); }
@@ -3666,7 +4045,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
           }).join("");
 
           return `
-            <div class="p-4 rounded-xl bg-slate-900 border ${isPendingCheckout ? "border-amber-500/40" : "border-slate-800"} space-y-3 text-xs">
+            <div data-card-id="${b.id}" class="p-4 rounded-xl bg-slate-900 border ${isPendingCheckout ? "border-amber-500/40" : "border-slate-800"} space-y-3 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold">${b.apartment}</span>
@@ -5211,7 +5590,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
             : "";
 
           return `
-            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5 text-xs">
+            <div data-card-id="${t.id}" class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="badge-status border ${catBadge}">${t.category}</span>
@@ -5314,7 +5693,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 
       (appState.salaoBookings || []).forEach((b) => {
         if (b.status === "Aguardando Check-out") {
-          alerts.push(`🎉 [Salão de Festas] Check-in concluído pelo morador do ${b.apartment} (${b.residentName} • Evento: ${b.eventDate}) — Aguardando check-out obrigatório.`);
+          alerts.push({ tab: "salao", id: b.id, text: `🎉 [Salão de Festas] Check-in concluído pelo morador do ${b.apartment} (${b.residentName} • Evento: ${b.eventDate}) — Aguardando check-out obrigatório.` });
         }
       });
 
@@ -5322,7 +5701,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         if (t.status === "Concluído") return;
         const aptPrefix = t.apartment && t.apartment !== "Área Comum (Sem Apto)" ? `${t.apartment} • ` : "";
         if (t.status === "Pendente Síndico") {
-          alerts.push(`🔔 [${t.category}] ${aptPrefix}"${t.draft}" (${t.area}) aguardando ação.`);
+          alerts.push({ tab: "triagem", id: t.id, text: `🔔 [${t.category}] ${aptPrefix}"${t.draft}" (${t.area}) aguardando ação.` });
         }
       });
 
@@ -5330,10 +5709,16 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         if (p.status === "Concluído") return;
         const info = computeDeadlineInfo(p);
         if (p.status === "Pendente Síndico") {
-          alerts.push(`📋 [5W2H • Análise Síndico] "${p.what}" (${p.where}) aguardando decisão.`);
+          alerts.push({ tab: "triagem", id: p.id, text: `📋 [5W2H • Análise Síndico] "${p.what}" (${p.where}) aguardando decisão.` });
         } else if (info.overdue || info.urgent) {
-          alerts.push(`⏰ [Prazo 5W2H] "${p.what}" — ${info.text} (Resp: ${p.who}).`);
+          alerts.push({ tab: "triagem", id: p.id, text: `⏰ [Prazo 5W2H] "${p.what}" — ${info.text} (Resp: ${p.who}).` });
         }
+      });
+
+      (appState.maintItems || []).forEach((m) => {
+        if (m.status === "Concluída") return;
+        const d = daysTo(m.nextDue);
+        if (d <= 2) alerts.push({ tab: "manutencao", id: m.id, text: `🔧 [${m.type === "Corretiva" ? "Corretiva" : "Preventiva"}] ${m.title} — ${d < 0 ? "atrasada há " + (-d) + " dia(s)" : d === 0 ? "vence hoje" : d === 1 ? "vence amanhã" : "vence em 2 dias"}.` });
       });
 
       if (!alerts.length) {
@@ -5343,7 +5728,9 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 
       banner.classList.remove("hidden");
       badge.textContent = alerts.length;
-      listEl.innerHTML = alerts.map((a) => `<div class="bg-slate-950/60 border border-amber-500/20 rounded-lg px-2.5 py-1.5">${a}</div>`).join("");
+      const LIMIT = 3;
+      listEl.innerHTML = alerts.map((a, i) => `<button type="button" data-alert-tab="${a.tab}" data-alert-id="${esc(a.id)}" class="${i >= LIMIT && !alertsExpanded ? "hidden " : ""}w-full flex items-start justify-between gap-2 text-left bg-slate-950/60 border border-amber-500/20 rounded-lg px-2.5 py-2 active:scale-[.99]"><span>${esc(a.text)}</span><span class="text-amber-300 shrink-0">›</span></button>`).join("")
+        + (alerts.length > LIMIT ? `<button type="button" id="alertsMoreBtn" class="w-full text-center text-[11px] text-amber-300 py-1">${alertsExpanded ? "Mostrar menos" : "Ver todos (" + alerts.length + ")"}</button>` : "");
     }
 
     function renderAll() {
@@ -5456,7 +5843,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
           const hasApt = p.apartment && p.apartment !== "Área Comum (Sem Apto)";
 
           return `
-            <div class="p-4 rounded-xl bg-slate-900 border ${info.overdue ? "border-rose-500/50" : "border-slate-800"} space-y-2 text-xs">
+            <div data-card-id="${p.id}" class="p-4 rounded-xl bg-slate-900 border ${info.overdue ? "border-rose-500/50" : "border-slate-800"} space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${hasApt ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold">${p.apartment}</span>` : ""}
@@ -5609,7 +5996,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     sp.addEventListener("click", function () { clearTimeout(t); hide(sp); });
   }
   var q = location.search;
-  var pub = /[?&]salao=1/.test(q) || (/[?&]salao_checkout=1/.test(q) && !/login=1/.test(q));
+  var pub = /[?&]salao=1/.test(q) || /[?&]boasvindas=1/.test(q) || (/[?&]salao_checkout=1/.test(q) && !/login=1/.test(q));
   var wasShown = !gate.classList.contains("hidden");
   new MutationObserver(function () {
     if (!gate.classList.contains("hidden")) { wasShown = true; return; }
