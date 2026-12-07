@@ -1508,6 +1508,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     <section id="tab-mudancas" class="tab-panel hidden space-y-4"><div id="mvRoot" class="space-y-3"></div></section>
     <section id="tab-config" class="tab-panel hidden space-y-4"><div id="cfgRoot" class="space-y-3"></div></section>
     <section id="tab-voz" class="tab-panel hidden space-y-4"><div id="vozRoot" class="space-y-3"></div></section>
+    <section id="tab-ia" class="tab-panel hidden space-y-4"><div id="iaRoot" class="space-y-3"></div></section>
     <section id="tab-mural" class="tab-panel hidden space-y-4"><div id="muralRoot" class="space-y-3"></div></section>
 
     <section id="tab-assembleia" class="tab-panel hidden space-y-4 bg-[#0b1120] p-1">
@@ -1610,6 +1611,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button>
         <button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button>
         <button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button>
+        <button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button>
         <button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button>
         <button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button>
         <button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button>
@@ -1964,6 +1966,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (target === "config") renderConfig();
       if (target === "mural") renderMural();
       if (target === "voz") renderVoz();
+      if (target === "ia") renderIa();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -3550,62 +3553,70 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 
     // ============ MURAL DE AVISOS HUMANIZADO ============
     let muralPeriod = "semana";
-    function muralBuild() {
+    const muLines = (t) => String(t || "").split("\n").map((x) => x.trim().replace(/^[•\-\*]\s*/, "")).filter(Boolean);
+    const MU_CAT2WG = { "Garagem": "Garagem", "Convivência": "Boa convivência", "Áreas de lazer": "Áreas de lazer", "Limpeza": "Boa convivência", "Segurança": "Portaria, visitas e encomendas" };
+    function muralStats() {
       const t0 = todayIso(), days = muralPeriod === "mes" ? 30 : 7, ini = addDays(t0, -days), fim = addDays(t0, days);
+      const inPer = (iso) => iso && iso > ini && iso <= t0;
       const mt = Array.isArray(appState.maintItems) ? appState.maintItems : [];
       const mv = Array.isArray(appState.moves) ? appState.moves : [];
       const plans = Array.isArray(appState.plans5w2h) ? appState.plans5w2h : [];
-      const mu = appState.mural || {};
-      const inPer = (iso) => iso && iso > ini && iso <= t0;
-      const feitas = mt.filter((m) => inPer(m.lastDone));
-      const prox = mt.filter((m) => m.status !== "Concluída" && m.nextDue && m.nextDue >= t0 && m.nextDue <= fim).sort((a, b) => a.nextDue.localeCompare(b.nextDue));
-      const atras = mt.filter((m) => m.status !== "Concluída" && m.nextDue && m.nextDue < t0);
-      const enc = (parcels || []).filter((p) => inPer((p.receivedAt || "").slice(0, 10)));
-      const encPend = (parcels || []).filter((p) => p.status === "Recebida").length;
-      const movFeitas = mv.filter((m) => m.status === "Concluída" && inPer(m.date)).length;
-      const movProx = mv.filter((m) => m.status === "Agendada" && m.date >= t0 && m.date <= fim).length;
-      const melhor = plans.filter((p) => p.status === "Concluído").length;
-      const andam = plans.filter((p) => p.status === "Em andamento").length;
-      const nm = (m) => m.title + (m.area ? " (" + m.area + ")" : "");
-      const lista = (arr, max) => arr.slice(0, max).map((m) => "• " + nm(m)).join("\n");
-      const per = muralPeriod === "mes" ? "do mês" : "da semana";
-      const L = [];
-      L.push("🏢 *Horizon Residence — Resumo " + per + "*", "");
-      L.push("Olá, vizinhos! Segue um resumo do que aconteceu e do que vem por aí. 💙", "");
+      const vi = typeof vozItems !== "undefined" ? vozItems : [];
+      const abertas = mt.filter((m) => m.status !== "Concluída" && m.nextDue);
+      const atras = abertas.filter((m) => m.nextDue < t0).length;
+      const occ = {};
+      vi.filter((i) => inPer((i.createdAt || "").slice(0, 10)) && i.cat).forEach((i) => { const w = MU_CAT2WG[i.cat]; if (w) occ[w] = (occ[w] || 0) + 1; });
+      return {
+        feitas: mt.filter((m) => inPer(m.lastDone)).length,
+        emDia: abertas.length ? Math.round(((abertas.length - atras) / abertas.length) * 100) : 100,
+        enc: (parcels || []).filter((p) => inPer((p.receivedAt || "").slice(0, 10))).length,
+        encPend: (parcels || []).filter((p) => p.status === "Recebida").length,
+        movFeitas: mv.filter((m) => m.status === "Concluída" && inPer(m.date)).length,
+        movProx: mv.filter((m) => m.status === "Agendada" && m.date >= t0 && m.date <= fim).length,
+        melhor: plans.filter((p) => p.status === "Concluído").length,
+        andam: plans.filter((p) => p.status === "Em andamento").length,
+        sugRes: vi.filter((i) => i.status === "Resolvida" && inPer((i.resolvedAt || "").slice(0, 10))).length,
+        occ
+      };
+    }
+    function muralBuild() {
+      const mu = appState.mural || {}, st = muralStats(), per = muralPeriod === "mes" ? "do mês" : "da semana", L = [];
+      L.push("🏢 *Horizon Residence — Resumo " + per + "*", "", "Olá, vizinhos! Segue um resumo leve do que está acontecendo por aqui. 💙", "");
       const bons = [];
-      if (feitas.length) bons.push("🔧 " + feitas.length + " serviço(s) de manutenção realizado(s):\n" + lista(feitas, 6));
-      if (movFeitas) bons.push("🚚 " + movFeitas + " mudança(s) concluída(s) seguindo as regras da Convenção");
-      if (enc.length) bons.push("📦 " + enc.length + " encomenda(s) recebida(s) e organizada(s) pela portaria");
-      if (melhor) bons.push("🌱 " + melhor + " melhoria(s) já concluída(s) no condomínio" + (andam ? " e " + andam + " em andamento" : ""));
-      const sugRes = (typeof vozItems !== "undefined" ? vozItems : []).filter((i) => i.status === "Resolvida" && inPer((i.resolvedAt || "").slice(0, 10))).length;
-      if (sugRes) bons.push("💡 " + sugRes + " solicitação(ões) de moradores resolvida(s)");
-      if (mu.destaque) bons.push("⭐ " + mu.destaque.trim());
-      L.push("🌟 *Boas notícias*");
+      if (st.feitas) bons.push("🔧 Manutenções em dia: " + st.feitas + " serviço(s) concluído(s) " + (muralPeriod === "mes" ? "no mês" : "na semana") + (st.emDia >= 90 ? " e a rotina preventiva segue organizada" : ""));
+      if (st.movFeitas) bons.push("🚚 " + st.movFeitas + " mudança(s) realizada(s) seguindo as regras. Obrigado!");
+      if (st.enc) bons.push("📦 " + st.enc + " encomenda(s) recebida(s) e organizada(s) pela portaria");
+      if (st.sugRes) bons.push("💡 " + st.sugRes + " solicitação(ões) de moradores resolvida(s)");
+      if (st.melhor) bons.push("🌱 " + st.melhor + " melhoria(s) já entregue(s) no condomínio" + (st.andam ? " e " + st.andam + " em andamento" : ""));
+      muLines(mu.destaque).forEach((x) => bons.push("⭐ " + x));
+      L.push("🌟 *O que está indo bem*");
       L.push(bons.length ? bons.join("\n") : "Rotina em dia e tudo funcionando. Obrigado pela colaboração de todos!");
       L.push("");
-      const prox2 = [];
-      if (prox.length) prox2.push("🗓️ Próximos serviços:\n" + lista(prox, 6) + (prox.length > 6 ? "\n… e mais " + (prox.length - 6) : ""));
-      if (movProx) prox2.push("🚚 " + movProx + " mudança(s) agendada(s) — pedimos atenção ao fluxo da garagem nesses dias");
-      if (prox2.length) L.push("➡️ *O que vem por aí*", prox2.join("\n"), "");
+      const sem = muLines(mu.semana);
+      if (sem.length) L.push("🗓️ *Nesta semana*", sem.map((x) => "• " + x).join("\n"), "");
+      const trat = muLines(mu.tratando);
+      if (trat.length) L.push("🤝 *Estamos tratando*", trat.map((x) => "• " + x).join("\n"), "");
       const aten = [];
-      if (atras.length) aten.push("🔔 " + atras.length + " serviço(s) em reprogramação; estamos cuidando disso");
-      if (encPend > 0) aten.push("📦 " + encPend + " encomenda(s) aguardando retirada na portaria — por favor, retirem quando possível");
-      if (mu.atencao) aten.push("📌 " + mu.atencao.trim());
-      L.push("⚠️ *Pontos de atenção*");
-      L.push(aten.length ? aten.join("\n") : "Nenhum ponto crítico no momento. 👏");
-      L.push("");
-      L.push("📜 Lembrete: silêncio a partir das 22h; mudanças somente com agendamento (24h antes).", "");
-      L.push("Qualquer sugestão, é só falar com a síndico(a)/gestão. Obrigado! 🙏", "_CondoLeve — Rotina garantida, gestão transparente._");
+      if (st.encPend > 0) aten.push("📦 " + st.encPend + " encomenda(s) aguardando retirada na portaria. Retirem quando possível, por favor.");
+      if (st.movProx) aten.push("🚚 " + st.movProx + " mudança(s) agendada(s) nos próximos dias; atenção ao fluxo na garagem e nos elevadores.");
+      muLines(mu.atencao).forEach((x) => aten.push("📌 " + x));
+      if (aten.length) L.push("⚠️ *Pontos de atenção*", aten.join("\n"), "");
+      const sel = new Set(mu.regras || []), grp = [];
+      WG.forEach((sec, ti) => { const its = sec.items.map((x, ii) => [x, ti + "." + ii]).filter((x) => sel.has(x[1])); if (its.length) grp.push(sec.i + " *" + sec.t + "*\n" + its.map((x) => "• " + x[0]).join("\n")); });
+      if (grp.length) L.push("📜 *Vale relembrar a Convenção*", "Para a boa convivência de todos:", "", grp.join("\n\n"), "");
+      L.push("Sugestões e solicitações: use o seu link pessoal ou fale com a gestão. Obrigado por cuidarem do nosso condomínio! 🙏", "_CondoLeve — Rotina garantida, gestão transparente._");
       return L.join("\n");
+    }
+    function muCollect() {
+      const g = (id) => { const e = document.getElementById(id); return e ? e.value : ""; };
+      appState.mural = { destaque: g("muDest"), semana: g("muSem"), tratando: g("muTrat"), atencao: g("muAten"), regras: Array.from(document.querySelectorAll("[data-mu-rule]:checked")).map((x) => x.dataset.muRule) };
     }
     function renderMural() {
       const root = document.getElementById("muralRoot"); if (!root) return;
-      appState.mural = appState.mural || { destaque: "", atencao: "" };
-      const mu = appState.mural;
-      const keepTa = (id) => { const e = document.getElementById(id); return e ? e.value : null; };
-      const d0 = keepTa("muDest"), a0 = keepTa("muAten");
-      if (d0 !== null) mu.destaque = d0; if (a0 !== null) mu.atencao = a0;
-      const txt = muralBuild();
+      const mu = appState.mural = appState.mural || { destaque: "", semana: "", tratando: "", atencao: "", regras: [] };
+      const sel = new Set(mu.regras || []), st = muralStats();
+      const hints = Object.keys(st.occ).map((w) => `<button type="button" data-mu-hint="${esc(w)}" class="px-2.5 py-1.5 rounded-lg text-[11px] btn-secondary">💡 ${st.occ[w]} ocorrência(s) em ${esc(w)} → incluir regras</button>`).join("");
+      const ta = (id, lbl, ph, v) => `<label class="block text-[11px] text-slate-300">${lbl}<textarea id="${id}" rows="3" class="${inpCls}" placeholder="${ph}">${esc(v || "")}</textarea></label>`;
       root.innerHTML = `
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -3615,18 +3626,31 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
               <button type="button" data-mu-per="mes" class="px-3 py-1.5 rounded-lg text-[11px] ${muralPeriod === "mes" ? "btn-primary" : "btn-secondary"}">Mês</button>
             </div>
           </div>
-          <p class="text-[11px] text-slate-400">Texto gerado automaticamente com manutenções, encomendas, mudanças e melhorias. Sem nomes de moradores, apartamentos ou valores. Revise e envie no grupo do WhatsApp.</p>
-          <label class="block text-[11px] text-slate-300">⭐ Destaque (opcional)<textarea id="muDest" rows="2" class="${inpCls}" placeholder="Ex.: Jardim renovado, elevador revisado...">${esc(mu.destaque || "")}</textarea></label>
-          <label class="block text-[11px] text-slate-300">📌 Ponto de atenção (opcional)<textarea id="muAten" rows="2" class="${inpCls}" placeholder="Ex.: Manutenção da água na terça das 9h às 11h">${esc(mu.atencao || "")}</textarea></label>
-          <button type="button" id="muRefresh" class="btn-secondary w-full py-2 rounded-xl text-xs">↻ Atualizar texto</button>
-          <textarea id="muText" rows="16" class="${inpCls} font-mono text-[11px]">${esc(txt)}</textarea>
+          <p class="text-[11px] text-slate-400">Texto leve para o grupo dos moradores: o que está indo bem (calculado pelo app), o que você quiser contar e regras da Convenção para relembrar. Sem lista de serviços, nomes, apartamentos ou valores. Escreva um item por linha.</p>
+          ${ta("muDest", "⭐ Destaques (o que está indo bem)", "Ex.: Jardim renovado&#10;Elevador revisado", mu.destaque)}
+          ${ta("muSem", "🗓️ Nesta semana", "Ex.: O hall será pintado a partir de terça", mu.semana)}
+          ${ta("muTrat", "🤝 Estamos tratando", "Ex.: Pendências de entrega com a construtora&#10;Orçamento do portão da garagem", mu.tratando)}
+          ${ta("muAten", "📌 Pontos de atenção", "Ex.: Água desligada terça das 9h às 11h", mu.atencao)}
+          <div class="space-y-2"><p class="text-[11px] text-slate-300">📜 Relembrar a Convenção</p>
+            ${hints ? `<div class="flex flex-wrap gap-1">${hints}</div>` : ""}
+            ${WG.map((sec, ti) => `<details class="rounded-xl bg-slate-900/60 border border-slate-800"><summary class="cursor-pointer px-3 py-2 text-xs text-white">${sec.i} ${esc(sec.t)}</summary><div class="px-3 pb-3 space-y-1.5">${sec.items.map((x, ii) => `<label class="flex items-start gap-2 text-[11px] text-slate-300"><input type="checkbox" data-mu-rule="${ti}.${ii}" ${sel.has(ti + "." + ii) ? "checked" : ""} class="mt-0.5" /><span>${esc(x)}</span></label>`).join("")}</div></details>`).join("")}</div>
+          <textarea id="muText" rows="18" class="${inpCls} font-mono text-[11px]">${esc(muralBuild())}</textarea>
+          <p class="text-[10px] text-slate-500">O texto acima atualiza sozinho ao mexer nos campos. Se editar o texto à mão, não altere os campos depois.</p>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="muCopy" class="btn-secondary py-2.5 rounded-xl text-xs">📋 Copiar</button>
             <button type="button" id="muWa" class="btn-primary py-2.5 rounded-xl text-xs">💬 WhatsApp</button>
           </div>
         </div>`;
-      root.querySelectorAll("[data-mu-per]").forEach((b) => b.addEventListener("click", async () => { muralPeriod = b.dataset.muPer; await saveState(); renderMural(); }));
-      document.getElementById("muRefresh").addEventListener("click", async () => { await saveState(); renderMural(); });
+      let tm = null;
+      const sync = () => { muCollect(); document.getElementById("muText").value = muralBuild(); clearTimeout(tm); tm = setTimeout(() => saveState(), 1200); };
+      root.querySelectorAll("textarea:not(#muText)").forEach((x) => x.addEventListener("input", sync));
+      root.querySelectorAll("[data-mu-rule]").forEach((x) => x.addEventListener("change", sync));
+      root.querySelectorAll("[data-mu-per]").forEach((b) => b.addEventListener("click", () => { muralPeriod = b.dataset.muPer; renderMural(); }));
+      root.querySelectorAll("[data-mu-hint]").forEach((b) => b.addEventListener("click", () => {
+        const ti = WG.findIndex((w) => w.t === b.dataset.muHint); if (ti < 0) return;
+        WG[ti].items.slice(0, 3).forEach((_, ii) => { const c = root.querySelector(`[data-mu-rule="${ti}.${ii}"]`); if (c) c.checked = true; });
+        sync(); b.remove();
+      }));
       document.getElementById("muCopy").addEventListener("click", async () => {
         const v = document.getElementById("muText").value;
         try { await navigator.clipboard.writeText(v); alert("Texto copiado! Cole no grupo do WhatsApp."); }
@@ -3634,7 +3658,6 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       });
       document.getElementById("muWa").addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(document.getElementById("muText").value), "_blank"));
     }
-
 
     // ============ SUGESTÕES, ENQUETES E TRIAGEM ============
     let vozItems = [], vozPolls = [], vozVotes = [], vozUnsubs = [], vozView = "sug", vozFilter = "abertas", vozBusy = new Set(), vozConvites = [], vozCfg = {};
@@ -3902,6 +3925,66 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
           document.getElementById("vpForm").innerHTML = `<p class="text-center text-base font-bold" style="color:#0a805c">✅ Recebemos sua mensagem!</p><p class="text-center text-sm text-slate-600">Protocolo: <b>${id.slice(-6).toUpperCase()}</b>. A gestão vai analisar e dar andamento.</p>`;
         } catch (e) { send.disabled = false; send.textContent = "Enviar"; alert("Não foi possível enviar agora: " + e.message); }
       });
+    }
+
+
+    // ============ ASSISTENTE (prepara o pedido para o Gemini, sem chave e sem custo) ============
+    let iaMode = "mensal", iaMask = true;
+    function iaData() {
+      const t0 = todayIso(), ini = addDays(t0, -30);
+      const mt = Array.isArray(appState.maintItems) ? appState.maintItems : [], plans = Array.isArray(appState.plans5w2h) ? appState.plans5w2h : [], mv = Array.isArray(appState.moves) ? appState.moves : [];
+      const vi = typeof vozItems !== "undefined" ? vozItems : [], vp = typeof vozPolls !== "undefined" ? vozPolls : [], vv = typeof vozVotes !== "undefined" ? vozVotes : [];
+      const op = mt.filter((m) => m.status !== "Concluída" && m.nextDue), atr = op.filter((m) => m.nextDue < t0).sort((a, b) => a.nextDue.localeCompare(b.nextDue));
+      const prox = op.filter((m) => m.nextDue >= t0 && m.nextDue <= addDays(t0, 30));
+      const byCat = {}; op.forEach((m) => { const c = m.category || "Outros"; byCat[c] = byCat[c] || { n: 0, atr: 0 }; byCat[c].n++; if (m.nextDue < t0) byCat[c].atr++; });
+      const st = {}; plans.forEach((x) => { st[x.status] = (st[x.status] || 0) + 1; });
+      const planAtr = plans.filter((x) => x.status !== "Concluído" && x.dueDate && x.dueDate.slice(0, 10) < t0);
+      const sug = vi.filter(vozOpen), sc = {}, su = { alta: 0, media: 0, baixa: 0 };
+      sug.forEach((i) => { sc[i.cat || "Sem categoria"] = (sc[i.cat || "Sem categoria"] || 0) + 1; if (su[i.urg] !== undefined) su[i.urg]++; });
+      const sugVenc = sug.filter((i) => i.prazo && i.prazo < t0).length, sug30 = vi.filter((i) => (i.createdAt || "").slice(0, 10) > ini).length;
+      const enc = (typeof parcels !== "undefined" ? parcels : []);
+      return { t0, mt, op, atr, prox, byCat, st, planAtr, plans, sug, sc, su, sugVenc, sug30, vp, vv, mv,
+        encMes: enc.filter((p) => (p.receivedAt || "").slice(0, 10) > ini).length, encPend: enc.filter((p) => p.status === "Recebida").length,
+        mvMes: mv.filter((m) => m.date > ini && m.date <= t0).length, mvDano: mv.filter((m) => m.damage).length,
+        gastoManut: mt.reduce((t, m) => t + (m.history || []).filter((h) => String(h.date) > ini).reduce((a, h) => a + (Number(h.cost) || 0), 0), 0) };
+    }
+    const iaLines = (obj, f) => Object.keys(obj).map((k) => "- " + f(k, obj[k])).join("\n") || "- (nada)";
+    function iaPrompt() {
+      const d = iaData(), f = appState.financeiro || {}, n = (x) => (x ? x : "não informado");
+      const fin = `FINANCEIRO (informado pelo síndico, mês ${n(f.mes)}):\n- Receita prevista: R$ ${n(f.prevista)}\n- Arrecadado: R$ ${n(f.arrecadada)}\n- Despesas do mês: R$ ${n(f.despesas)}\n- Inadimplência: ${n(f.inad)}%\n- Fundo de reserva: R$ ${n(f.reserva)}\n- Maiores despesas: ${n((f.maiores || "").replace(/\n/g, "; "))}\n- Observações: ${n(f.obs)}`;
+      const ops = `OPERAÇÃO (últimos 30 dias, gerado pelo app CondoLeve em ${brDate(d.t0)}):\n- Manutenção: ${d.op.length} itens abertos; ${d.atr.length} atrasados; ${d.prox.length} vencem nos próximos 30 dias; gasto registrado no período: ${brl2(d.gastoManut)}\n  Atrasados por categoria:\n${iaLines(d.byCat, (k, v) => k + ": " + v.n + " abertos, " + v.atr + " atrasados")}\n  Itens mais atrasados: ${d.atr.slice(0, 8).map((m) => m.title + " (" + (-daysTo(m.nextDue)) + " dias)").join("; ") || "nenhum"}\n- Melhorias 5W2H: ${iaLines(d.st, (k, v) => k + ": " + v)}\n  Com prazo vencido: ${d.planAtr.slice(0, 8).map((x) => x.what).join("; ") || "nenhuma"}\n- Solicitações dos moradores: ${d.sug.length} abertas (${d.su.alta} urgentes, ${d.su.media} médias, ${d.su.baixa} baixas); ${d.sugVenc} com prazo vencido; ${d.sug30} recebidas nos últimos 30 dias\n  Por categoria:\n${iaLines(d.sc, (k, v) => k + ": " + v)}${iaMask ? "" : "\n  Assuntos abertos: " + d.sug.slice(0, 15).map((i) => i.assunto || i.tipo).join("; ")}\n- Enquetes: ${d.vp.length} (${d.vv.length} votos no total)\n- Encomendas: ${d.encMes} recebidas no mês; ${d.encPend} aguardando retirada\n- Mudanças: ${d.mvMes} no mês; ${d.mvDano} com registro de dano`;
+      const intro = "Você é um consultor experiente em gestão condominial no Brasil (Código Civil, Lei 4.591/64 e boas práticas de síndico profissional). Analise os dados ANONIMIZADOS do condomínio Horizon Residence (100 apartamentos, Caxias do Sul/RS) e responda em português, de forma objetiva e prática, para o síndico. Não invente números que não estão nos dados; quando faltar informação, diga o que preciso levantar.";
+      const asks = {
+        mensal: "TAREFA: faça o RELATÓRIO MENSAL do síndico com: 1) resumo geral em 5 linhas; 2) saúde financeira (está positivo? o que merece cuidado?); 3) o que está indo bem; 4) pontos de atenção por ordem de risco; 5) 5 ações para o próximo mês; 6) um texto curto e leve para o grupo dos moradores.",
+        sugestoes: "TAREFA: revise as SOLICITAÇÕES e SUGESTÕES dos moradores: agrupe por tema, aponte o que é urgente, o que pode virar pauta de assembleia, o que posso responder rápido, quais dependem de orçamento e proponha uma ordem de prioridade com prazo sugerido. Aponte padrões (ex.: o mesmo problema se repetindo).",
+        plano: "TAREFA: monte um PLANEJAMENTO para os próximos 90 dias: identifique os gargalos (onde estamos atrasados ou concentrando risco), o que exige atenção imediata, o que posso delegar ao zelador, ao fornecedor ou à administradora, estimativa de impacto no caixa e um cronograma de 30/60/90 dias. Indique também o que levar para a próxima assembleia."
+      };
+      return intro + "\n\n" + fin + "\n\n" + ops + "\n\n" + asks[iaMode];
+    }
+    function renderIa() {
+      const root = document.getElementById("iaRoot"); if (!root) return;
+      const f = appState.financeiro = appState.financeiro || {};
+      const fl = (id, l, v, ph) => `<label class="text-[10px] text-slate-400">${l}<input data-ia-f="${id}" value="${esc(v || "")}" placeholder="${ph || ""}" class="${inpCls}" /></label>`;
+      const mb = (k, l) => `<button type="button" data-ia-mode="${k}" class="px-3 py-1.5 rounded-lg text-[11px] ${iaMode === k ? "btn-primary" : "btn-secondary"}">${l}</button>`;
+      root.innerHTML = `<div class="card p-4 space-y-3"><h2 class="text-sm font-bold text-white">🧠 Assistente de gestão</h2>
+        <p class="text-[11px] text-slate-400">O app reúne os números do condomínio (sem nomes nem apartamentos) e monta o pedido pronto. Você cola no seu Gemini e recebe a análise. Sem chave, sem custo e sem enviar nada automaticamente.</p>
+        <details class="rounded-xl bg-slate-900/60 border border-slate-800"><summary class="cursor-pointer px-3 py-2 text-xs text-white">💰 Financeiro do mês (você preenche)</summary><div class="px-3 pb-3 space-y-2">
+          <div class="grid grid-cols-2 gap-2">${fl("mes", "Mês (ex.: 11/2026)", f.mes)}${fl("inad", "Inadimplência %", f.inad)}${fl("prevista", "Receita prevista R$", f.prevista)}${fl("arrecadada", "Arrecadado R$", f.arrecadada)}${fl("despesas", "Despesas R$", f.despesas)}${fl("reserva", "Fundo de reserva R$", f.reserva)}</div>
+          <label class="text-[10px] text-slate-400">Maiores despesas (uma por linha)<textarea data-ia-f="maiores" rows="3" class="${inpCls}">${esc(f.maiores || "")}</textarea></label>
+          <label class="text-[10px] text-slate-400">Observações<textarea data-ia-f="obs" rows="2" class="${inpCls}">${esc(f.obs || "")}</textarea></label>
+          <p class="text-[10px] text-slate-500">Depois, a importação do Excel da administradora preencherá isto sozinha.</p></div></details>
+        <div class="flex flex-wrap gap-1">${mb("mensal", "📅 Relatório mensal")}${mb("sugestoes", "💡 Revisar sugestões")}${mb("plano", "🧭 Planejamento e gargalos")}</div>
+        <label class="flex items-start gap-2 text-[11px] text-slate-300"><input id="iaMask" type="checkbox" ${iaMask ? "checked" : ""} class="mt-0.5" /> Não incluir os assuntos das solicitações (só contagens)</label>
+        <textarea id="iaText" rows="16" class="${inpCls} font-mono text-[11px]">${esc(iaPrompt())}</textarea>
+        <p class="text-[10px] text-slate-500">Revise o texto antes de enviar. Evite incluir nomes ou dados pessoais. Em contas gratuitas, o Google pode usar as conversas para melhorar seus produtos.</p>
+        <div class="grid grid-cols-2 gap-2"><button type="button" id="iaCopy" class="btn-secondary py-2.5 rounded-xl text-xs">📋 Copiar pedido</button><button type="button" id="iaOpen" class="btn-primary py-2.5 rounded-xl text-xs">✨ Copiar e abrir Gemini</button></div></div>`;
+      let tm = null;
+      root.querySelectorAll("[data-ia-f]").forEach((x) => x.addEventListener("input", () => { appState.financeiro[x.dataset.iaF] = x.value; document.getElementById("iaText").value = iaPrompt(); clearTimeout(tm); tm = setTimeout(() => saveState(), 1200); }));
+      root.querySelectorAll("[data-ia-mode]").forEach((b) => b.addEventListener("click", () => { iaMode = b.dataset.iaMode; renderIa(); }));
+      document.getElementById("iaMask").addEventListener("change", (e) => { iaMask = e.target.checked; document.getElementById("iaText").value = iaPrompt(); });
+      const copy = async () => { const v = document.getElementById("iaText").value; try { await navigator.clipboard.writeText(v); return true; } catch (_) { const t = document.getElementById("iaText"); t.select(); document.execCommand("copy"); return true; } };
+      document.getElementById("iaCopy").addEventListener("click", async () => { await copy(); alert("Pedido copiado! Cole no Gemini."); });
+      document.getElementById("iaOpen").addEventListener("click", async () => { await copy(); window.open("https://gemini.google.com/app", "_blank"); });
     }
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
