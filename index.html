@@ -552,6 +552,13 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     </div>
   </div>
 
+  <div id="noAccess" class="hidden fixed inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center" style="z-index:9995;background:#071425">
+    <img src="logo-emblema.png" alt="" style="width:84px;height:auto;background:#f4f9f2;border-radius:18px;padding:8px" />
+    <p class="text-base font-bold text-white">Acesso ainda não liberado</p>
+    <p class="text-sm text-slate-300 max-w-xs">O e-mail <b id="noAccessEmail"></b> não está autorizado neste condomínio. Peça ao síndico para cadastrá-lo em Configurações → Usuários e perfis.</p>
+    <button type="button" id="noAccessOut" class="btn-primary px-6 py-2.5 rounded-xl text-sm">Sair</button>
+  </div>
+
   <!-- TELA DE BLOQUEIO (LOGIN INDIVIDUAL FIREBASE AUTH) -->
   <div id="authGate" class="fixed inset-0 z-50 bg-[#0b1120] flex items-center justify-center p-4 overflow-y-auto">
     <div class="card cl-rise w-full max-w-md p-6 shadow-2xl border-emerald-500/30 my-auto">
@@ -573,7 +580,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       </div>
 
       <form id="loginForm" class="space-y-4">
-        <div>
+        <div class="hidden">
           <label class="block text-xs font-medium text-slate-300 mb-1">Perfil Operacional (CBO / Gestão)</label>
           <select id="loginProfileHint" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
             <option value="sindico">👑 Síndico — Samuel</option>
@@ -583,6 +590,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
             <option value="conferente">📋 Conferente / Terceiro (Check-out Salão via QR)</option>
           </select>
         </div>
+        <p class="text-[11px] text-slate-400">Entre com o seu e-mail. O CondoLeve abre direto no seu condomínio e no seu perfil.</p>
 
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">E-mail cadastrado no Firebase</label>
@@ -1862,6 +1870,11 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (!user) return "sindico";
       if (isSalaoCheckoutQrMode) return "conferente";
       const email = (user.email || "").toLowerCase().trim();
+      const dir = Array.isArray(appState.users) ? appState.users : [];
+      if (dir.length) {
+        const u = dir.find((x) => String(x.email || "").toLowerCase().trim() === email);
+        return u && ["sindico", "subsindico", "zeladoria", "limpeza", "conferente"].includes(u.role) ? u.role : "sem_acesso";
+      }
       const savedZeladorEmail = (appState.roleEmails && appState.roleEmails.zeladoria || "").toLowerCase().trim();
       const savedLimpezaEmail = (appState.roleEmails && appState.roleEmails.limpeza || "").toLowerCase().trim();
 
@@ -1936,6 +1949,20 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 
     function applyRoleAccessControl() {
       activeUserRole = resolveUserRole(currentUser);
+      const noAccessEl = document.getElementById("noAccess");
+      if (!stateLoaded) {
+        appShell.classList.add("hidden");
+        document.getElementById("bottomNavBar").classList.add("hidden");
+        return;
+      }
+      if (activeUserRole === "sem_acesso") {
+        appShell.classList.add("hidden");
+        document.getElementById("bottomNavBar").classList.add("hidden");
+        document.getElementById("noAccessEmail").textContent = (currentUser && currentUser.email) || "";
+        noAccessEl.classList.remove("hidden");
+        return;
+      }
+      noAccessEl.classList.add("hidden");
       const restrictedZelador = isZeladorRestricted();
       const restrictedLimpeza = isLimpezaRestricted();
       const restrictedConferente = isConferenteRestricted();
@@ -3203,7 +3230,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
           <div class="grid grid-cols-2 gap-2">${morField("cfSyn", "Síndico (nome)", info.syndicName || "")}${morField("cfSynP", "WhatsApp do síndico", info.syndicPhone || "", "tel")}${morField("cfSub", "Subsíndico (nome)", info.subName || "")}${morField("cfSubP", "WhatsApp do subsíndico", info.subPhone || "", "tel")}</div>
           ${morField("cfMail", "E-mail do condomínio", info.email || "", "email")}${morField("cfHours", "Horário de atendimento", info.hours || "")}
           <button type="button" id="cfgInfoSave" class="btn-primary w-full py-2.5 rounded-xl text-sm">Salvar contatos</button></div></details>
-        ${cfgSection("zeladoria")}${cfgSection("limpeza")}${cfgSection("salaoInventory")}
+        ${cfgUsersSection()}${cfgSection("zeladoria")}${cfgSection("limpeza")}${cfgSection("salaoInventory")}
         <details class="card p-4"><summary class="text-sm font-bold text-white cursor-pointer">🔗 Links públicos (sem login)</summary><div class="mt-3 space-y-2">
           ${links.map(([l, u]) => `<div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 space-y-1"><p class="text-xs font-semibold text-white">${l}</p><p class="text-[11px] text-sky-300 break-all">${esc(u)}</p>
             <button type="button" data-cfg-copy="${esc(u)}" class="btn-secondary px-3 py-1.5 rounded-lg text-[11px]">📋 Copiar link</button></div>`).join("")}</div></details>
@@ -3243,6 +3270,55 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         }
       } catch (err) { alert("Não foi possível concluir: " + err.message); }
     });
+
+    // =========================================================================
+    // USUÁRIOS E PERFIS (login por e-mail, sem escolher perfil)
+    // =========================================================================
+    let stateLoaded = false, usrEdit = null;
+    const ROLE_LABELS = { sindico: "👑 Síndico", subsindico: "🛡️ Subsíndico", zeladoria: "🔧 Zelador", limpeza: "🧹 Limpeza", conferente: "📋 Conferente / terceiro" };
+    const normMail = (v) => String(v || "").toLowerCase().trim();
+
+    function cfgUsersSection() {
+      const list = appState.users || [], isSind = activeUserRole === "sindico", me = normMail(currentUser && currentUser.email);
+      const warn = list.length ? "" : `<div class="rounded-xl bg-amber-500/10 border border-amber-500/40 p-2.5 text-[11px] text-amber-200">⚠ Nenhum usuário cadastrado. Enquanto a lista estiver vazia, qualquer login novo entra como síndico. <b>Cadastre a equipe antes de distribuir o app.</b></div>`;
+      const rows = list.map((u) => `<div class="flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800"><div><p class="text-xs text-white">${esc(u.name || u.email)}${normMail(u.email) === me ? ' <span class="text-[10px] text-emerald-300">(você)</span>' : ""}</p><p class="text-[10px] text-slate-400">${esc(u.email)} • ${ROLE_LABELS[u.role] || esc(u.role)}</p></div>
+        ${isSind ? `<div class="flex gap-1.5 shrink-0"><button type="button" data-usr-edit="${esc(u.email)}" class="btn-secondary px-2 py-1 rounded-lg text-[11px]">✏️</button><button type="button" data-usr-del="${esc(u.email)}" class="btn-secondary px-2 py-1 rounded-lg text-[11px] text-rose-300">🗑</button></div>` : ""}</div>`).join("");
+      const form = usrEdit ? `<div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-3 space-y-2">${morField("usName", "Nome", usrEdit.name || "")}${morField("usMail", "E-mail do login *", usrEdit.email || "", "email")}
+        ${mtSelect("usRole", "Perfil", Object.entries(ROLE_LABELS), usrEdit.role || "zeladoria")}
+        <div class="flex gap-2"><button type="button" data-usr-save="1" class="btn-primary flex-1 py-2 rounded-xl text-xs">Salvar</button><button type="button" data-usr-cancel="1" class="btn-secondary px-4 py-2 rounded-xl text-xs">Cancelar</button></div></div>` : "";
+      return `<details class="card p-4" ${usrEdit || !list.length ? "open" : ""}><summary class="text-sm font-bold text-white cursor-pointer">👤 Usuários e perfis (${list.length})</summary><div class="mt-3 space-y-2">${warn}
+        <p class="text-[11px] text-slate-400">Crie o e-mail e a senha em Firebase → Authentication → Users → Add user e cadastre o mesmo e-mail aqui, com o perfil. No login, o app abre direto no perfil certo.</p>
+        ${isSind ? '<button type="button" data-usr-new="1" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Adicionar usuário</button>' : '<p class="text-[11px] text-slate-500">Só o síndico altera usuários.</p>'}${form}${rows}</div></details>`;
+    }
+    document.getElementById("cfgRoot").addEventListener("click", async (e) => {
+      const t = e.target.closest("button"); if (!t) return;
+      const d = t.dataset;
+      if (!(d.usrNew || d.usrEdit || d.usrDel || d.usrSave || d.usrCancel)) return;
+      const me = normMail(currentUser && currentUser.email), list = () => (appState.users = appState.users || []);
+      try {
+        if (activeUserRole !== "sindico") { alert("Só o síndico altera usuários."); return; }
+        if (d.usrNew) { usrEdit = { role: "zeladoria" }; return renderConfig(); }
+        if (d.usrCancel) { usrEdit = null; return renderConfig(); }
+        if (d.usrEdit) { const u = list().find((x) => normMail(x.email) === normMail(d.usrEdit)); if (u) { usrEdit = { ...u, _orig: u.email }; renderConfig(); } return; }
+        if (d.usrDel) {
+          const u = list().find((x) => normMail(x.email) === normMail(d.usrDel)); if (!u) return;
+          if (normMail(u.email) === me) { alert("Você não pode remover o seu próprio acesso."); return; }
+          if (!confirm("Remover o acesso de " + (u.name || u.email) + "?")) return;
+          appState.users = list().filter((x) => normMail(x.email) !== normMail(d.usrDel)); renderConfig(); await saveState(); return;
+        }
+        if (d.usrSave) {
+          const name = gval("usName"), email = normMail(gval("usMail")), role = gval("usRole");
+          if (!email || !email.includes("@")) { alert("Informe um e-mail válido."); return; }
+          if (email === me && role !== "sindico") { alert("O seu próprio perfil deve continuar como Síndico."); return; }
+          let arr = list().filter((x) => normMail(x.email) !== normMail(usrEdit._orig || email) && normMail(x.email) !== email);
+          if (!arr.some((x) => normMail(x.email) === me) && email !== me) arr.push({ email: me, role: "sindico", name: (appState.staffNames || {}).sindico || "Síndico" });
+          arr.push({ email, role, name });
+          appState.users = arr.sort((a, b) => String(a.name || a.email).localeCompare(String(b.name || b.email), "pt-BR"));
+          usrEdit = null; renderConfig(); await saveState();
+        }
+      } catch (err) { alert("Não foi possível concluir: " + err.message); }
+    });
+    document.getElementById("noAccessOut").addEventListener("click", async () => { try { await signOut(auth); } catch (_) {} location.reload(); });
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
@@ -3455,7 +3531,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       try {
         const cred = await signInWithEmailAndPassword(auth, email, password);
         currentUser = cred.user;
-        localStorage.setItem(`hr_role_${cred.user.uid}`, selectedHint);
+        /* o perfil vem da lista de usuários (Configurações), não de uma escolha na tela */
         loggedUserEmail.textContent = cred.user.email || cred.user.uid;
         authGate.classList.add("hidden");
         appShell.classList.remove("hidden");
@@ -3489,6 +3565,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 
     function startFirestoreSync() {
       if (!currentUser) return;
+      stateLoaded = false; window.__clReady = false;
       if (unsubscribeFirestore) unsubscribeFirestore();
 
       syncBadge.textContent = "🔄 Sincronizando...";
@@ -3530,6 +3607,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
                 salaoInventory: Array.isArray(data.salaoInventory) && data.salaoInventory.length ? data.salaoInventory : defaultSalaoInventory,
                 salaoBookings: mergeBookings(Array.isArray(data.salaoBookings) ? data.salaoBookings : [], collBookings),
               residentContacts: Array.isArray(data.residentContacts) ? data.residentContacts : [],
+                users: Array.isArray(data.users) ? data.users : [],
                 maintItems: Array.isArray(data.maintItems) ? data.maintItems : [],
                 suppliers: Array.isArray(data.suppliers) ? data.suppliers : [],
                 evidenceCases: Array.isArray(data.evidenceCases) ? data.evidenceCases : [],
@@ -3542,6 +3620,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
             } else {
               await setDoc(DOC_REF, appState);
             }
+            stateLoaded = true; window.__clReady = true;
+            appShell.classList.remove("hidden");
             mirrorInventory();
             applyRoleAccessControl();
             syncBadge.textContent = "🟢 Sincronizado";
@@ -6002,7 +6082,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     if (!gate.classList.contains("hidden")) { wasShown = true; return; }
     if (wasShown && !pub) {
       wasShown = false; wel.style.display = "flex"; wel.classList.remove("out");
-      setTimeout(function () { hide(wel, 500); }, 1500);
+      var t0 = Date.now(); (function w() { if ((Date.now() - t0 > 1400 && window.__clReady) || Date.now() - t0 > 12000) hide(wel, 500); else setTimeout(w, 150); })();
     }
   }).observe(gate, { attributes: true, attributeFilter: ["class"] });
 })();
