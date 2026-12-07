@@ -709,6 +709,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 
     <!-- ABA 1: VISÃO GERAL & GRÁFICOS -->
     <main id="tab-overview" class="tab-panel space-y-4">
+      <div id="ovExtras" class="space-y-2"></div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="card p-4">
           <p class="text-[11px] uppercase tracking-wider text-slate-400">Zelador (Evandro)</p>
@@ -1487,13 +1488,16 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     </section>
 
     <!-- ABA 5: QR CODES & LEITOR -->
-    <div id="zelNav" class="hidden flex gap-2">
+    <div id="zelNav" class="hidden grid grid-cols-2 gap-2">
       <button type="button" data-znav="zeladoria" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🔧 Minha rotina</button>
       <button type="button" data-znav="encomendas" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">📦 Encomendas</button>
+      <button type="button" data-znav="manutencao" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🔧 Manutenção</button>
+      <button type="button" data-znav="mudancas" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🚚 Mudanças</button>
     </div>
     <section id="tab-encomendas" class="tab-panel hidden space-y-4"><div id="encRoot" class="space-y-4"></div></section>
     <section id="tab-moradores" class="tab-panel hidden space-y-4"><div id="morRoot" class="space-y-3"></div></section>
     <section id="tab-manutencao" class="tab-panel hidden space-y-4"><div id="mtRoot" class="space-y-3"></div></section>
+    <section id="tab-mudancas" class="tab-panel hidden space-y-4"><div id="mvRoot" class="space-y-3"></div></section>
     <section id="tab-config" class="tab-panel hidden space-y-4"><div id="cfgRoot" class="space-y-3"></div></section>
 
     <section id="tab-assembleia" class="tab-panel hidden space-y-4 bg-[#0b1120] p-1">
@@ -1594,6 +1598,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button>
         <button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button>
         <button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button>
+        <button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button>
         <button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button>
         <button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button>
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
@@ -1913,7 +1918,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     function switchMainTab(target) {
       if (!currentUser) return;
       if (isZeladorRestricted()) {
-        if (target !== "encomendas") target = "zeladoria";
+        if (!["encomendas", "manutencao", "mudancas"].includes(target)) target = "zeladoria";
       } else if (isLimpezaRestricted()) {
         target = "limpeza";
       } else if (isConferenteRestricted()) {
@@ -1943,6 +1948,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (target === "encomendas") renderEncomendas();
       if (target === "moradores") renderMoradores();
       if (target === "manutencao") renderManutencao();
+      if (target === "mudancas") renderMudancas();
       if (target === "config") renderConfig();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
@@ -3056,37 +3062,71 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     document.getElementById("morRoot").addEventListener("input", (e) => { if (e.target.id === "morSearch") { morQuery = e.target.value; morRenderList(); } });
 
     // =========================================================================
-    // MANUTENÇÃO (preventiva/corretiva) + FORNECEDORES + AGENDA DE ALERTAS
+    // MANUTENÇÃO (preventiva/corretiva) + FORNECEDORES + CRONOGRAMA E INDICADORES
     // =========================================================================
-    const MT_CATS = ["Elevadores", "Extintores / Incêndio", "Caixa d'água", "Dedetização", "Bombas", "Portões / Garagem", "Elétrica", "Hidráulica", "Jardim / Piscina", "Limpeza", "Outros"];
-    const MT_REC = [[0, "Única (corretiva)"], [7, "Semanal"], [15, "Quinzenal"], [30, "Mensal"], [60, "Bimestral"], [90, "Trimestral"], [180, "Semestral"], [365, "Anual"]];
-    const MT_PRESETS = [["Verificar nível dos reservatórios, torneiras de boia e chave de boia", "Caixa d'água", 7],["Testar a iluminação de emergência por 1 hora", "Elétrica", 7],["Verificar o fechamento das portas corta-fogo", "Extintores / Incêndio", 7],["Verificar o funcionamento dos interfones", "Elétrica", 7],["Verificar o circuito fechado de TV (CFTV)", "Elétrica", 30],["Manutenção do jardim", "Jardim / Piscina", 30],["Verificar a integridade dos brinquedos do playground", "Jardim / Piscina", 30],["Limpar ralos, grelhas e calhas das águas pluviais (mensal ou em chuva intensa)", "Hidráulica", 30],["Lubrificar dobradiças e maçanetas das portas corta-fogo e testar abertura", "Extintores / Incêndio", 30],["Revisão dos elevadores (contrato de manutenção)", "Elevadores", 30],["Limpar reservatórios de água não potável e revisar o revestimento permeável", "Caixa d'água", 90],["Limpeza geral das esquadrias de alumínio", "Limpeza", 90],["Inspeção das mangueiras de incêndio (desenrolar e reacomodar sem vincos)", "Extintores / Incêndio", 120],["Testar o disjuntor DR (botão de teste)", "Elétrica", 180],["Cobertura: verificar calhas e telhas, limpar e reparar", "Hidráulica", 180],["Limpar os reservatórios de água potável e emitir atestado de potabilidade", "Caixa d'água", 180],["Manutenção das bombas de recalque e do sistema de pressurização", "Bombas", 180],["Limpar filtros e revisar as válvulas redutoras de pressão", "Hidráulica", 180],["Verificar a estanqueidade e manobrar os registros (subsolo e cobertura)", "Hidráulica", 180],["Verificar pontos de oxidação nas esquadrias de ferro e aço", "Outros", 180],["Combate a incêndio: estanqueidade dos registros e manutenção das bombas de incêndio", "Extintores / Incêndio", 180],["Iluminação de emergência: testar o sistema e recarregar as baterias", "Elétrica", 180],["Cerca elétrica: verificar a integridade dos componentes", "Elétrica", 180],["Tubulações de água potável: obstruções, estanqueidade, fixação e vedantes", "Hidráulica", 365],["Tubulações do jardim: verificar raízes que entopem a captação", "Jardim / Piscina", 365],["Inspecionar o SPDA (para-raios)", "Elétrica", 365],["Instalações elétricas: isolamento dos fios, reaperto do quadro e contatos", "Elétrica", 365],["Impermeabilização: integridade, camada drenante do jardim e proteção mecânica", "Hidráulica", 365],["Esquadrias de ferro e aço: pintura, vedação dos vidros, drenos e regulagem", "Outros", 365],["Revestimento cerâmico e rejuntes: verificar e reconstruir", "Outros", 365],["Esquadrias de alumínio e PVC: fissuras, vedação e fixação dos caixilhos", "Outros", 365],["Repintar forros de banheiros e áreas úmidas", "Outros", 365],["Cobertura: integridade estrutural, vedações e fixações", "Outros", 365],["Piso de concreto: juntas de dilatação (mastique ou junta elastomérica)", "Outros", 365],["Dedetização do edifício (anual)", "Dedetização", 365],["Recarga e vistoria dos extintores", "Extintores / Incêndio", 365],["Conferir a validade do PPCI / alvará de prevenção contra incêndio", "Extintores / Incêndio", 365]];
+    const MT_CATS = ["Elevadores", "Extintores / Incêndio", "Caixa d'água", "Dedetização", "Bombas", "Portões / Garagem", "Elétrica", "Hidráulica", "Cobertura / Impermeabilização", "Esquadrias / Revestimentos", "Segurança / CFTV / Interfone", "Jardim / Piscina", "Limpeza", "Outros"];
+    const MT_REC = [[0, "Única (corretiva)"], [7, "Semanal"], [15, "Quinzenal"], [30, "Mensal"], [60, "Bimestral"], [90, "Trimestral"], [120, "A cada 4 meses"], [180, "Semestral"], [365, "Anual"]];
+    const MT_OWNERS = [["zelador", "🔧 Zelador"], ["terceiro", "👷 Terceiro / fornecedor"], ["sindico", "👑 Síndico / gestão"]];
+    const M_ = "Manual do Síndico, p. 73-75.", L_ = "Obrigação legal / boa prática: confirme a periodicidade com a empresa contratada e o Corpo de Bombeiros.";
+    const MT_PRESETS = [
+      ["Verificar nível dos reservatórios, torneiras de boia e chave de boia", "Caixa d'água", 7, "zelador", M_], ["Testar a iluminação de emergência por 1 hora", "Elétrica", 7, "zelador", M_],
+      ["Verificar o fechamento das portas corta-fogo", "Extintores / Incêndio", 7, "zelador", M_], ["Verificar o funcionamento dos interfones", "Segurança / CFTV / Interfone", 7, "zelador", M_],
+      ["Tratamento e limpeza da piscina (cloro, pH e filtro)", "Jardim / Piscina", 7, "zelador", "Ajuste a frequência conforme o uso."],
+      ["Verificar o circuito fechado de TV (CFTV)", "Segurança / CFTV / Interfone", 30, "zelador", M_], ["Manutenção do jardim", "Jardim / Piscina", 30, "zelador", M_],
+      ["Verificar a integridade dos brinquedos do playground", "Jardim / Piscina", 30, "zelador", M_], ["Limpar ralos, grelhas e calhas das águas pluviais (mensal ou em chuva intensa)", "Hidráulica", 30, "zelador", M_],
+      ["Lubrificar dobradiças e maçanetas das portas corta-fogo e testar abertura", "Extintores / Incêndio", 30, "zelador", M_], ["Conferência das bombas (ruídos, vazamentos e pressão)", "Bombas", 30, "zelador", "Conferência visual de rotina. A manutenção das bombas é um item separado."],
+      ["Revisão mensal dos elevadores", "Elevadores", 30, "terceiro", L_],
+      ["Limpeza da caixa de gordura", "Hidráulica", 90, "zelador", "Ajuste conforme o uso. Se for por sucção, troque o responsável para Terceiro."],
+      ["Limpar reservatórios de água não potável e revestimento permeável", "Caixa d'água", 90, "terceiro", M_], ["Limpeza geral das esquadrias de alumínio", "Esquadrias / Revestimentos", 90, "terceiro", M_],
+      ["Manutenção dos portões da garagem", "Portões / Garagem", 90, "terceiro", "Boa prática."], ["Manutenção da máquina e casa de máquinas da piscina", "Jardim / Piscina", 90, "terceiro", "Boa prática."],
+      ["Mangueiras de incêndio: desenrolar, inspecionar e enrolar sem vincos", "Extintores / Incêndio", 120, "zelador", M_],
+      ["Testar o disjuntor DR (apertar o botão de teste)", "Elétrica", 180, "zelador", M_], ["Cobertura: calhas e telhas (limpeza e reparos)", "Cobertura / Impermeabilização", 180, "terceiro", M_],
+      ["Manutenção das bombas de recalque, caixas acopladas e registros", "Bombas", 180, "terceiro", M_], ["Esquadrias de ferro e aço: pontos de oxidação", "Esquadrias / Revestimentos", 180, "terceiro", M_],
+      ["Pressurização e registros (subsolo e cobertura)", "Hidráulica", 180, "terceiro", M_], ["Limpeza dos reservatórios de água potável e atestado de potabilidade", "Caixa d'água", 180, "terceiro", M_ + " Guarde o atestado."],
+      ["Filtros e válvulas redutoras de pressão", "Hidráulica", 180, "terceiro", M_], ["Bombas de incêndio e registros do combate a incêndio", "Extintores / Incêndio", 180, "terceiro", M_],
+      ["Iluminação de emergência: teste e recarga das baterias", "Elétrica", 180, "terceiro", M_], ["Cerca elétrica: integridade dos componentes", "Segurança / CFTV / Interfone", 180, "terceiro", M_],
+      ["Dedetização e desratização", "Dedetização", 180, "terceiro", "Boa prática. Guarde o certificado."],
+      ["Tubulações de água potável e vedantes de torneiras e registros", "Hidráulica", 365, "terceiro", M_], ["Captação de água do jardim (raízes e entupimentos)", "Jardim / Piscina", 365, "terceiro", M_],
+      ["SPDA (para-raios): inspeção de integridade", "Elétrica", 365, "terceiro", M_], ["Instalações elétricas: isolamento, reaperto do quadro e contatos", "Elétrica", 365, "terceiro", M_],
+      ["Impermeabilização e camada drenante do jardim", "Cobertura / Impermeabilização", 365, "terceiro", M_], ["Revestimento cerâmico, rejuntes e juntas (interno e externo)", "Esquadrias / Revestimentos", 365, "terceiro", M_],
+      ["Esquadrias de alumínio e PVC: vedação e fixação", "Esquadrias / Revestimentos", 365, "terceiro", M_], ["Esquadrias de ferro e aço: pintura, vidros e drenos", "Esquadrias / Revestimentos", 365, "terceiro", M_],
+      ["Forros e paredes de áreas úmidas: repintura", "Esquadrias / Revestimentos", 365, "terceiro", M_], ["Cobertura: integridade estrutural, vedações e fixações", "Cobertura / Impermeabilização", 365, "terceiro", M_],
+      ["Piso cimentado: juntas de dilatação (mastique)", "Cobertura / Impermeabilização", 365, "terceiro", M_], ["Recarga e vistoria dos extintores", "Extintores / Incêndio", 365, "terceiro", L_], ["AVCB / vistoria do sistema de incêndio", "Extintores / Incêndio", 365, "terceiro", L_]];
     let mtView = "agenda", mtFilter = "abertas", mtEditing = null, spEditing = null;
     const isoDay = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const todayIso = () => isoDay(new Date());
     const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoDay(d); };
     const daysTo = (iso) => Math.round((new Date(iso + "T12:00:00") - new Date(todayIso() + "T12:00:00")) / 86400000);
     const brDate = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+    const brl2 = (n) => Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const numBr = (v) => { const x = parseFloat(String(v || "").replace(/\./g, "").replace(",", ".")); return isFinite(x) ? x : 0; };
+    const mtIsZel = () => activeUserRole === "zeladoria";
     const mtDueText = (m) => { const d = daysTo(m.nextDue); return d < 0 ? `Atrasada há ${-d} dia(s)` : d === 0 ? "Hoje" : d === 1 ? "Amanhã" : `em ${d} dias (${brDate(m.nextDue).slice(0, 5)})`; };
     const mtSelect = (id, label, opts, val) => `<div><label class="block text-[10px] text-slate-400 mb-0.5">${label}</label><select id="${id}" class="w-full ${inpCls} py-2">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
+    const mtOpenItems = () => (appState.maintItems || []).filter((m) => m.status !== "Concluída");
+    function mtOccur(m, endIso) { const out = []; let d = m.nextDue; for (let i = 0; i < 400 && d && d <= endIso; i++) { out.push(d); if (!(m.recurrenceDays > 0)) break; d = addDays(d, m.recurrenceDays); } return out; }
+    const mtCostUntil = (days) => { const end = addDays(todayIso(), days); return mtOpenItems().reduce((t, m) => t + mtOccur(m, end).length * (Number(m.cost) || 0), 0); };
+    const mtSpentYear = () => { const y = String(new Date().getFullYear()); return (appState.maintItems || []).reduce((t, m) => t + (m.history || []).filter((h) => String(h.date).startsWith(y)).reduce((a, h) => a + (Number(h.cost) || 0), 0), 0); };
+    const mtVisible = (m) => !mtIsZel() || m.owner === "zelador";
+    const mtOwnerLabel = (o) => (MT_OWNERS.find((x) => x[0] === o) || ["", "👑 Síndico / gestão"])[1];
 
     function mtCard(m) {
-      const sp = (appState.suppliers || []).find((s) => s.id === m.supplierId), done = m.status === "Concluída", d = done ? 99 : daysTo(m.nextDue);
+      const sp = (appState.suppliers || []).find((s) => s.id === m.supplierId), done = m.status === "Concluída", d = done ? 99 : daysTo(m.nextDue), zel = mtIsZel();
       const border = done ? "#173250" : d < 0 ? "rgba(244,63,94,.6)" : d === 0 ? "rgba(245,158,11,.6)" : "#173250";
       const msg = `Olá${sp && sp.name ? ", " + sp.name : ""}! Aqui é o síndico do Horizon Residence. Sobre: ${m.title}${m.area ? " (" + m.area + ")" : ""}. Podemos agendar? Data prevista: ${brDate(m.nextDue)}.`;
-      const wa = sp && normPhone(sp.phone).length >= 12 ? `https://wa.me/${normPhone(sp.phone)}?text=${encodeURIComponent(msg)}` : "";
-      const hist = (m.history || []).slice(0, 3).map((h) => `<p>✔ ${brDate(h.date)} • ${esc(h.by || "")}${h.note ? " — " + esc(h.note) : ""}</p>`).join("");
+      const wa = !zel && sp && normPhone(sp.phone).length >= 12 ? `https://wa.me/${normPhone(sp.phone)}?text=${encodeURIComponent(msg)}` : "";
+      const hist = (m.history || []).slice(0, 3).map((h) => `<p>✔ ${brDate(h.date)} • ${esc(h.by || "")}${h.note ? " — " + esc(h.note) : ""}${!zel && h.cost ? " • " + brl2(h.cost) : ""}</p>`).join("");
       const k = esc(m.id);
       return `<div data-card-id="${k}" class="card p-3 space-y-1.5" style="border-color:${border}">
         <div class="flex justify-between items-start gap-2">
           <div><p class="text-sm font-bold text-white">${esc(m.title)}</p>
-            <p class="text-[11px] text-slate-400">${m.type === "Corretiva" ? "🛠 Corretiva" : "🔁 Preventiva"} • ${esc(m.category || "")}${m.area ? " • " + esc(m.area) : ""}${m.priority === "Urgente" ? ' • <span class="text-rose-300 font-bold">URGENTE</span>' : ""}</p>
-            <p class="text-xs ${d < 0 ? "text-rose-300" : d === 0 ? "text-amber-300" : "text-emerald-300"} font-semibold">${done ? "✅ Concluída" : "📅 " + mtDueText(m)}${!done && m.recurrenceDays ? " • repete a cada " + m.recurrenceDays + " dias" : ""}</p>
+            <p class="text-[11px] text-slate-400">${m.type === "Corretiva" ? "🛠 Corretiva" : "🔁 Preventiva"} • ${esc(m.category || "")}${m.area ? " • " + esc(m.area) : ""} • ${mtOwnerLabel(m.owner)}${m.priority === "Urgente" ? ' • <span class="text-rose-300 font-bold">URGENTE</span>' : ""}</p>
+            <p class="text-xs ${d < 0 ? "text-rose-300" : d === 0 ? "text-amber-300" : "text-emerald-300"} font-semibold">${done ? "✅ Concluída" : "📅 " + mtDueText(m)}${!done && m.recurrenceDays ? " • a cada " + m.recurrenceDays + " dias" : ""}${!zel && m.cost ? " • 💰 " + brl2(m.cost) : ""}</p>
+            ${m.lastDone ? `<p class="text-[10px] text-slate-500">Última execução: ${brDate(m.lastDone)}</p>` : ""}
             ${sp ? `<p class="text-[11px] text-slate-300">👷 ${esc(sp.name)}${sp.service ? " • " + esc(sp.service) : ""}</p>` : ""}</div>
           <div class="flex gap-1.5 shrink-0">${done ? "" : `<button type="button" data-mt-done="${k}" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px]">✅</button>`}
             ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
-            <button type="button" data-mt-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button>
-            <button type="button" data-mt-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button></div></div>
+            ${zel ? "" : `<button type="button" data-mt-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button><button type="button" data-mt-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button>`}</div></div>
         ${m.notes ? `<p class="text-[11px] text-slate-400">📝 ${esc(m.notes)}</p>` : ""}
         ${hist ? `<details class="text-[11px] text-slate-400"><summary class="cursor-pointer">Histórico</summary><div class="mt-1 space-y-0.5">${hist}</div></details>` : ""}</div>`;
     }
@@ -3095,8 +3135,10 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       return `<div class="card p-4 space-y-3 border-emerald-500/40"><h3 class="text-sm font-bold text-white">${m._new ? "Nova" : "Editar"} manutenção</h3>
         ${morField("mtTitle", "O que precisa ser feito *", m.title)}
         <div class="grid grid-cols-2 gap-2">${mtSelect("mtType", "Tipo", [["Preventiva", "🔁 Preventiva"], ["Corretiva", "🛠 Corretiva"]], m.type)}${mtSelect("mtCat", "Categoria", MT_CATS.map((c) => [c, c]), m.category)}</div>
-        <div class="grid grid-cols-2 gap-2">${morField("mtArea", "Local (opcional)", m.area)}${mtSelect("mtSup", "Fornecedor", sup, m.supplierId)}</div>
-        <div class="grid grid-cols-2 gap-2">${morField("mtDue", "Próxima data *", m.nextDue, "date")}${mtSelect("mtRec", "Repetição", MT_REC, m.recurrenceDays || 0)}</div>
+        <div class="grid grid-cols-2 gap-2">${mtSelect("mtOwner", "Quem executa", MT_OWNERS, m.owner || "terceiro")}${mtSelect("mtSup", "Fornecedor", sup, m.supplierId)}</div>
+        <div class="grid grid-cols-2 gap-2">${morField("mtArea", "Local (opcional)", m.area)}${morField("mtCost", "Custo estimado por vez (R$)", m.cost ? String(m.cost).replace(".", ",") : "", "text", "0,00")}</div>
+        <div class="grid grid-cols-2 gap-2">${mtSelect("mtRec", "Repetição", MT_REC, m.recurrenceDays || 0)}${morField("mtLast", "Última vez que foi feito", m.lastDone || "", "date")}</div>
+        <div class="grid grid-cols-2 gap-2">${morField("mtDue", "Próxima data *", m.nextDue, "date")}<div class="flex items-end"><button type="button" id="mtCalc" class="btn-secondary w-full py-2 rounded-xl text-[11px]">Calcular pela última vez</button></div></div>
         ${mtSelect("mtPri", "Prioridade", [["Normal", "Normal"], ["Urgente", "🚨 Urgente"]], m.priority)}
         <div><label class="block text-[10px] text-slate-400 mb-0.5">Observações</label><textarea id="mtNotes" rows="2" class="w-full ${inpCls} py-2">${esc(m.notes || "")}</textarea></div>
         <div class="flex gap-2"><button type="button" id="mtSave" class="btn-primary flex-1 py-2.5 rounded-xl text-sm">Salvar</button><button type="button" id="mtCancel" class="btn-secondary px-4 py-2.5 rounded-xl text-sm">Cancelar</button></div></div>`;
@@ -3115,52 +3157,106 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <div class="flex gap-1.5 shrink-0">${ph.length >= 12 ? `<a href="https://wa.me/${ph}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
           <button type="button" data-sp-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button><button type="button" data-sp-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button></div></div>`;
     }
+    function mtKpis(open) {
+      const zel = mtIsZel(), od = open.filter((m) => daysTo(m.nextDue) < 0).length, td = open.filter((m) => daysTo(m.nextDue) === 0).length, wk = open.filter((m) => daysTo(m.nextDue) > 0 && daysTo(m.nextDue) <= 7).length;
+      const pct = open.length ? Math.round(((open.length - od) / open.length) * 100) : 100;
+      const k = (t, v, c) => `<div class="card p-3 text-center"><p class="text-[10px] uppercase tracking-wider text-slate-400">${t}</p><p class="text-2xl font-extrabold ${c}">${v}</p></div>`;
+      return `<div class="grid grid-cols-4 gap-2">${k("Atrasadas", od, od ? "text-rose-400" : "text-emerald-300")}${k("Hoje", td, td ? "text-amber-300" : "text-emerald-300")}${k("7 dias", wk, "text-sky-300")}${k("Em dia", pct + "%", pct >= 80 ? "text-emerald-300" : "text-amber-300")}</div>
+        ${zel ? "" : `<div class="grid grid-cols-3 gap-2">${k("Próx. 30 dias", brl2(mtCostUntil(30)), "text-emerald-300 !text-base")}${k("Próx. 90 dias", brl2(mtCostUntil(90)), "text-sky-300 !text-base")}${k("Gasto no ano", brl2(mtSpentYear()), "text-purple-300 !text-base")}</div>`}`;
+    }
+    function mtSchedule(open) {
+      const end = addDays(todayIso(), 365), months = {};
+      open.forEach((m) => mtOccur(m, end).forEach((d) => { const key = d < todayIso() ? "atrasadas" : d.slice(0, 7); (months[key] = months[key] || []).push({ m, d }); }));
+      const keys = Object.keys(months).sort((a, b) => (a === "atrasadas" ? -1 : b === "atrasadas" ? 1 : a.localeCompare(b)));
+      if (!keys.length) return '<p class="text-xs text-slate-500 text-center py-4">Sem itens no cronograma.</p>';
+      const names = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+      return keys.map((k) => {
+        const arr = months[k].sort((a, b) => a.d.localeCompare(b.d)), cost = arr.reduce((t, x) => t + (Number(x.m.cost) || 0), 0);
+        const label = k === "atrasadas" ? "⚠ Atrasadas" : names[+k.slice(5, 7) - 1] + " de " + k.slice(0, 4);
+        return `<details class="card p-3"><summary class="cursor-pointer flex justify-between gap-2 text-sm font-bold text-white"><span class="capitalize">${label}</span><span class="text-[11px] font-normal text-slate-300">${arr.length} serviço(s)${mtIsZel() ? "" : " • " + brl2(cost)}</span></summary>
+          <div class="mt-2 space-y-1">${arr.map((x) => `<p class="text-[11px] text-slate-300">${brDate(x.d).slice(0, 5)} • ${esc(x.m.title)} <span class="text-slate-500">(${mtOwnerLabel(x.m.owner)})</span></p>`).join("")}</div></details>`;
+      }).join("");
+    }
+    function mtAdjust(open) {
+      const rows = open.filter((m) => m.recurrenceDays > 0).sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+      if (!rows.length) return '<p class="text-xs text-slate-500 text-center py-4">Nenhum item recorrente para ajustar.</p>';
+      return `<div class="card p-3"><p class="text-[11px] text-slate-300">Informe quando cada serviço foi feito pela última vez. O app calcula a próxima data pela repetição. Deixe em branco o que não quiser mudar.</p></div>
+        ${rows.map((m) => `<div class="card p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs text-white">${esc(m.title)}</p><p class="text-[10px] text-slate-400">a cada ${m.recurrenceDays} dias • próxima: ${brDate(m.nextDue)}</p></div>
+          <input type="date" data-adj="${esc(m.id)}" value="${esc(m.lastDone || "")}" class="${inpCls} w-36 shrink-0" /></div>`).join("")}
+        <button type="button" id="mtAdjSave" class="btn-primary w-full py-3 rounded-xl text-sm">Aplicar datas</button>`;
+    }
     function renderManutencao() {
       const root = document.getElementById("mtRoot");
       if (!root || !currentUser) return;
-      const items = appState.maintItems || [], seg = (v, t) => `<button type="button" data-mt-view="${v}" class="px-3 py-1.5 rounded-xl text-xs ${mtView === v ? "btn-primary" : "btn-secondary"}">${t}</button>`;
+      const zel = mtIsZel(), items = (appState.maintItems || []).filter(mtVisible), open = items.filter((m) => m.status !== "Concluída");
+      const seg = (v, t) => `<button type="button" data-mt-view="${v}" class="px-3 py-1.5 rounded-xl text-xs ${mtView === v ? "btn-primary" : "btn-secondary"}">${t}</button>`;
+      const grp = (t, l) => (l.length ? `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 pt-1">${t} (${l.length})</p>${l.map(mtCard).join("")}` : "");
       let body = "";
-      if (mtView === "fornecedores") {
-        body = `<div class="flex justify-end"><button type="button" id="spNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Fornecedor</button></div>${spEditing ? spForm(spEditing) : ""}
+      if (mtView === "fornecedores" && !zel) {
+        body = `<div class="flex justify-end gap-2"><button type="button" id="spPreset" class="btn-secondary text-xs px-3 py-2 rounded-xl">📋 Contatos úteis</button><button type="button" id="spNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Fornecedor</button></div>${spEditing ? spForm(spEditing) : ""}
           <div class="space-y-2">${(appState.suppliers || []).map(spCard).join("") || '<p class="text-xs text-slate-500 text-center py-4">Nenhum fornecedor cadastrado.</p>'}</div>`;
+      } else if (mtView === "cronograma") {
+        body = mtSchedule(open);
+      } else if (mtView === "ajuste" && !zel) {
+        body = mtAdjust(open);
       } else {
-        const open = items.filter((m) => m.status !== "Concluída" && (mtFilter === "abertas" || (mtFilter === "prev" && m.type !== "Corretiva") || (mtFilter === "corr" && m.type === "Corretiva")));
-        const doneL = items.filter((m) => m.status === "Concluída");
-        const grp = (t, l) => (l.length ? `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 pt-1">${t} (${l.length})</p>${l.map(mtCard).join("")}` : "");
-        const sorted = [...open].sort((a, b) => String(a.nextDue).localeCompare(String(b.nextDue)));
+        const list = open.filter((m) => mtFilter === "abertas" || (mtFilter === "prev" && m.type !== "Corretiva") || (mtFilter === "corr" && m.type === "Corretiva"));
+        const doneL = items.filter((m) => m.status === "Concluída"), sorted = [...list].sort((a, b) => String(a.nextDue).localeCompare(String(b.nextDue)));
         const chip = (v, t) => `<button type="button" data-mt-filter="${v}" class="px-2.5 py-1 rounded-full text-[11px] ${mtFilter === v ? "btn-primary" : "btn-secondary"}">${t}</button>`;
-        body = `<div class="flex flex-wrap gap-2 items-center justify-between"><div class="flex gap-1.5">${chip("abertas", "Todas")}${chip("prev", "Preventivas")}${chip("corr", "Corretivas")}${chip("feitas", "Concluídas")}</div>
-          <div class="flex gap-1.5"><button type="button" id="mtPreset" class="btn-secondary text-xs px-3 py-2 rounded-xl">📋 Modelo</button><button type="button" id="mtNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Nova</button></div></div>
-          ${mtEditing ? mtForm(mtEditing) : ""}
-          ${mtFilter === "feitas" ? grp("Concluídas", doneL) || '<p class="text-xs text-slate-500 text-center py-4">Nenhuma concluída.</p>' : (grp("⚠ Atrasadas", sorted.filter((m) => daysTo(m.nextDue) < 0)) + grp("📌 Hoje", sorted.filter((m) => daysTo(m.nextDue) === 0)) + grp("🗓 Próximos 7 dias", sorted.filter((m) => daysTo(m.nextDue) > 0 && daysTo(m.nextDue) <= 7)) + grp("Mais adiante", sorted.filter((m) => daysTo(m.nextDue) > 7)) || '<p class="text-xs text-slate-500 text-center py-4">Nada pendente. Toque em "📋 Modelo" para carregar uma lista padrão ou em "+ Nova".</p>')}`;
+        body = `${mtKpis(open)}
+          <div class="flex flex-wrap gap-2 items-center justify-between"><div class="flex gap-1.5">${chip("abertas", "Todas")}${chip("prev", "Preventivas")}${chip("corr", "Corretivas")}${chip("feitas", "Concluídas")}</div>
+          ${zel ? "" : '<div class="flex gap-1.5"><button type="button" id="mtPreset" class="btn-secondary text-xs px-3 py-2 rounded-xl">📋 Modelo</button><button type="button" id="mtNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Nova</button></div>'}</div>
+          ${mtEditing && !zel ? mtForm(mtEditing) : ""}
+          ${mtFilter === "feitas" ? grp("Concluídas", doneL) || '<p class="text-xs text-slate-500 text-center py-4">Nenhuma concluída.</p>' : (grp("⚠ Atrasadas", sorted.filter((m) => daysTo(m.nextDue) < 0)) + grp("📌 Hoje", sorted.filter((m) => daysTo(m.nextDue) === 0)) + grp("🗓 Próximos 7 dias", sorted.filter((m) => daysTo(m.nextDue) > 0 && daysTo(m.nextDue) <= 7)) + grp("Mais adiante", sorted.filter((m) => daysTo(m.nextDue) > 7)) || `<p class="text-xs text-slate-500 text-center py-4">${zel ? "Nada pendente para você." : 'Nada pendente. Toque em "📋 Modelo" para carregar a lista do manual ou em "+ Nova".'}</p>`)}`;
       }
-      root.innerHTML = `<div class="card p-4 space-y-3"><div><h2 class="text-base font-bold text-white">🔧 Manutenção</h2><p class="text-[11px] text-slate-400">Preventivas, corretivas e fornecedores. Os vencimentos aparecem nos alertas do topo.</p></div>
-        <div class="flex gap-2">${seg("agenda", "📅 Agenda")}${seg("fornecedores", "👷 Fornecedores")}</div></div>${body}`;
+      root.innerHTML = `<div class="card p-4 space-y-3"><div><h2 class="text-base font-bold text-white">🔧 Manutenção</h2><p class="text-[11px] text-slate-400">${zel ? "Os serviços que cabem ao zelador." : "Preventivas, corretivas, cronograma e custos. Os vencimentos aparecem nos alertas do topo."}</p></div>
+        <div class="flex flex-wrap gap-2">${seg("agenda", "📅 Agenda")}${seg("cronograma", "🗓 Cronograma")}${zel ? "" : seg("ajuste", "✏️ Ajustar datas") + seg("fornecedores", "👷 Fornecedores")}</div></div>${body}`;
     }
     async function mtClick(e) {
       const t = e.target.closest("button"); if (!t) return;
       const items = () => (appState.maintItems = appState.maintItems || []), sups = () => (appState.suppliers = appState.suppliers || []);
-      const d = t.dataset, by = (currentUser.email || "").split("@")[0];
+      const d = t.dataset, by = (currentUser.email || "").split("@")[0], zel = mtIsZel();
       try {
         if (d.mtView) { mtView = d.mtView; mtEditing = spEditing = null; return renderManutencao(); }
         if (d.mtFilter) { mtFilter = d.mtFilter; return renderManutencao(); }
-        if (t.id === "mtNew") { mtEditing = { _new: true, type: "Preventiva", category: MT_CATS[0], priority: "Normal", recurrenceDays: 30, nextDue: addDays(todayIso(), 7) }; return renderManutencao(); }
+        if (t.id === "mtCalc") { const l = gval("mtLast"), r = parseInt(gval("mtRec"), 10) || 0; if (!l || !r) { alert("Informe a última vez e uma repetição."); return; } document.getElementById("mtDue").value = addDays(l, r); return; }
+        if (t.id === "mtNew") { mtEditing = { _new: true, type: "Preventiva", category: MT_CATS[0], priority: "Normal", owner: "terceiro", recurrenceDays: 30, nextDue: addDays(todayIso(), 7) }; return renderManutencao(); }
         if (t.id === "mtCancel") { mtEditing = null; return renderManutencao(); }
         if (t.id === "spNew") { spEditing = { _new: true }; return renderManutencao(); }
         if (t.id === "spCancel") { spEditing = null; return renderManutencao(); }
+        if (t.id === "spPreset") {
+          const base = [["RGE (energia)", "Utilidade pública", "0800 970 0900"], ["SAMAE (água e esgoto)", "Utilidade pública", "(54) 3220-8600"], ["Corpo de Bombeiros", "Emergência", "193"], ["SAMU", "Emergência", "192"], ["Brigada Militar", "Emergência", "190"],
+            ["Prefeitura de Caxias do Sul", "Utilidade pública", "(54) 3218-6000"], ["Viezzer Engenharia (construtora)", "Garantia e assistência técnica", "(54) 3220-6900"], ["Digital Interfones", "Interfones", "(54) 99665-0676"], ["Pinhal (esquadrias)", "Esquadrias", "(49) 3366-1146"], ["ALPAM (janelas de alumínio)", "Esquadrias", "(54) 3292-3090"]];
+          const have = sups().map((x) => x.name), add = base.filter((b) => !have.includes(b[0]));
+          if (!add.length) { alert("Os contatos do manual já foram adicionados."); return; }
+          if (!confirm(`Adicionar ${add.length} contatos do Manual do Síndico?`)) return;
+          add.forEach((b, i) => sups().push({ id: "sp_" + Date.now() + "_" + i, name: b[0], service: b[1], phone: b[2], email: b[0].startsWith("Viezzer") ? "viezzer@viezzernegenharia.com.br" : "", notes: "Fonte: Manual do Síndico." }));
+          appState.suppliers = sups().sort((a, b) => a.name.localeCompare(b.name, "pt-BR")); renderManutencao(); return await saveState();
+        }
         if (t.id === "mtPreset") {
-          const have = items().map((m) => m.title);
-          const add = MT_PRESETS.filter((p) => !have.includes(p[0]));
+          const have = items().map((m) => m.title), add = MT_PRESETS.filter((p) => !have.includes(p[0]));
           if (!add.length) { alert("O modelo padrão já foi carregado."); return; }
-          if (!confirm(`Adicionar ${add.length} itens do modelo padrão? Depois ajuste a data de cada um.`)) return;
-          add.forEach((p, i) => items().push({ id: "mt_" + Date.now() + "_" + i, title: p[0], type: "Preventiva", category: p[1], area: "", supplierId: "", recurrenceDays: p[2], nextDue: addDays(todayIso(), 7 + i * 2), priority: "Normal", status: "Aberta", notes: "Fonte: Manual do Condomínio (programa de manutenção preventiva). Ajustar a data conforme a última execução.", history: [] }));
+          if (!confirm(`Adicionar ${add.length} itens do modelo (Manual do Síndico e rotinas do condomínio)? Depois use "Ajustar datas" para informar quando cada um foi feito pela última vez.`)) return;
+          add.forEach((p, i) => items().push({ id: "mt_" + Date.now() + "_" + i, title: p[0], type: "Preventiva", category: p[1], area: "", supplierId: "", recurrenceDays: p[2], owner: p[3], cost: 0,
+            nextDue: addDays(todayIso(), p[2] <= 7 ? 2 + (i % 5) : 7 + ((i * 3) % 40)), priority: "Normal", status: "Aberta", notes: p[4] + " Ajustar a data pela última execução.", history: [] }));
           renderManutencao(); return await saveState();
+        }
+        if (t.id === "mtAdjSave") {
+          let n = 0;
+          document.querySelectorAll("[data-adj]").forEach((inp) => {
+            const m = items().find((x) => x.id === inp.dataset.adj), v = inp.value; if (!m || !v || v === m.lastDone) return;
+            m.lastDone = v; m.nextDue = addDays(v, m.recurrenceDays);
+            if (!(m.history || []).some((h) => h.date === v)) m.history = [{ date: v, by, note: "Última execução informada" }, ...(m.history || [])];
+            n++;
+          });
+          if (!n) { alert("Nenhuma data nova informada."); return; }
+          mtView = "agenda"; renderManutencao(); renderAlerts(); await saveState(); alert(n + " item(ns) atualizado(s)."); return;
         }
         if (t.id === "mtSave") {
           const title = gval("mtTitle"), due = gval("mtDue");
           if (!title || !due) { alert("Informe o que precisa ser feito e a próxima data."); return; }
-          const rec = { ...(mtEditing._new ? { id: "mt_" + Date.now(), history: [], status: "Aberta" } : mtEditing), title, type: gval("mtType"), category: gval("mtCat"), area: gval("mtArea"), supplierId: gval("mtSup"),
-            nextDue: due, recurrenceDays: parseInt(gval("mtRec"), 10) || 0, priority: gval("mtPri"), notes: gval("mtNotes") };
+          const rec = { ...(mtEditing._new ? { id: "mt_" + Date.now(), history: [], status: "Aberta" } : mtEditing), title, type: gval("mtType"), category: gval("mtCat"), area: gval("mtArea"), supplierId: gval("mtSup"), owner: gval("mtOwner"),
+            cost: numBr(gval("mtCost")), lastDone: gval("mtLast"), nextDue: due, recurrenceDays: parseInt(gval("mtRec"), 10) || 0, priority: gval("mtPri"), notes: gval("mtNotes") };
           delete rec._new;
           appState.maintItems = items().filter((m) => m.id !== rec.id).concat(rec);
           mtEditing = null; renderManutencao(); renderAlerts(); return await saveState();
@@ -3168,7 +3264,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         if (t.id === "spSave") {
           const name = gval("spName");
           if (!name) { alert("Informe o nome do fornecedor."); return; }
-          if (gval("spPhone") && normPhone(gval("spPhone")).length < 12) { alert("Telefone inválido. Use DDD + número."); return; }
+          if (gval("spPhone") && normPhone(gval("spPhone")).length < 12 && gval("spPhone").replace(/\D/g, "").length > 4) { alert("Telefone inválido. Use DDD + número."); return; }
           const rec = { ...(spEditing._new ? { id: "sp_" + Date.now() } : spEditing), name, service: gval("spService"), phone: gval("spPhone"), email: gval("spEmail"), notes: gval("spNotes") };
           delete rec._new;
           appState.suppliers = sups().filter((s) => s.id !== rec.id).concat(rec).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
@@ -3181,14 +3277,131 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         if (d.mtDone) {
           const m = items().find((x) => x.id === d.mtDone); if (!m) return;
           const note = prompt("Observação do serviço (opcional):", ""); if (note === null) return;
-          m.history = [{ date: todayIso(), by, note: note.trim() }, ...(m.history || [])];
-          m.lastDone = todayIso();
+          let cost = 0; if (!zel) { const c = prompt("Valor gasto nesta execução (R$, opcional):", m.cost ? String(m.cost).replace(".", ",") : ""); if (c === null) return; cost = numBr(c); }
+          m.history = [{ date: todayIso(), by, note: note.trim(), cost }, ...(m.history || [])]; m.lastDone = todayIso();
           if (m.recurrenceDays > 0) m.nextDue = addDays(todayIso(), m.recurrenceDays); else m.status = "Concluída";
           renderManutencao(); renderAlerts(); return await saveState();
         }
       } catch (err) { alert("Não foi possível concluir: " + err.message); }
     }
     document.getElementById("mtRoot").addEventListener("click", mtClick);
+
+    // =========================================================================
+    // MUDANÇAS E ENTREGAS GRANDES (agenda da portaria e do zelador) + CARDS DO PAINEL
+    // =========================================================================
+    const MV_TYPES = ["Mudança (entrada)", "Mudança (saída)", "Entrega de móveis", "Material de obra / entulho", "Outra entrega grande"];
+    let mvEditing = null, mvFilter = "proximas";
+    const toMin = (hhmm) => { const [h, m] = String(hhmm || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
+    function mvWarnings(m, selfId, isNew) {
+      const w = [], d = new Date(m.date + "T12:00:00"), s = toMin(m.start), e = toMin(m.end);
+      if (d.getDay() === 0) w.push("Mudanças só de segunda a sábado (Art. 36). Confira também os feriados.");
+      if (e <= s) w.push("O horário final precisa ser depois do inicial.");
+      else {
+        if (s < 480 || e > 1050) w.push("Horário permitido: 8h às 11h30 e 13h às 17h30 (Art. 36).");
+        const lunch = Math.max(0, Math.min(e, 780) - Math.max(s, 690));
+        if (lunch > 0) w.push("O intervalo das 11h30 às 13h é pausa: não há mudança nesse período.");
+        if (e - s - lunch > 240) w.push("Período máximo de 4 horas (Art. 36).");
+      }
+      if (isNew && new Date(m.date + "T" + (m.start || "00:00") + ":00").getTime() - Date.now() < 24 * 3600 * 1000) w.push("Agendar com pelo menos 24 horas de antecedência (Art. 36).");
+      (appState.moves || []).filter((x) => x.id !== selfId && x.date === m.date && x.status !== "Cancelada").forEach((x) => { if (toMin(x.start) < e && s < toMin(x.end)) w.push(`Conflito com o apto ${x.apt} (${x.start} às ${x.end}). O elevador é compartilhado.`); });
+      return w;
+    }
+    function mvCard(m) {
+      const done = m.status === "Concluída" || m.status === "Cancelada", ph = normPhone(((appState.residentContacts || []).find((c) => sameApt(c.apartment, m.apt)) || {}).phone), zel = mtIsZel();
+      const msg = `Olá${m.name ? ", " + m.name : ""}! Sua ${String(m.type).toLowerCase()} no Horizon Residence está agendada para ${brDate(m.date)}, das ${m.start} às ${m.end}. Lembretes: horário de segunda a sábado (8h–11h30 e 13h–17h30, até 4 horas); use o elevador protegido, com a portaria; prestadores se identificam na portaria e não ficam depois das 18h; montagem de móveis só dentro do apartamento; entulho sai na hora. Qualquer dúvida, é só chamar.`;
+      const wa = ph.length >= 12 ? `https://wa.me/${ph}?text=${encodeURIComponent(msg)}` : "", k = esc(m.id);
+      const tone = m.status === "Em andamento" ? "rgba(245,158,11,.6)" : m.status === "Concluída" ? "rgba(18,160,119,.5)" : "#173250";
+      return `<div data-card-id="${k}" class="card p-3 space-y-1.5" style="border-color:${tone}">
+        <div class="flex justify-between items-start gap-2"><div><p class="text-sm font-bold text-white">🚚 Apto ${esc(m.apt)} • ${esc(m.type)}</p>
+          <p class="text-xs text-emerald-300 font-semibold">${brDate(m.date)} • ${esc(m.start)} às ${esc(m.end)} • ${esc(m.status)}</p>
+          <p class="text-[11px] text-slate-400">${m.name ? esc(m.name) : ""}${m.company ? " • " + esc(m.company) : ""}${m.plate ? " • 🚛 " + esc(m.plate) : ""}${m.helpers ? " • " + esc(m.helpers) + " ajudante(s)" : ""}</p></div>
+          <div class="flex gap-1.5 shrink-0">${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
+            ${done ? "" : `<button type="button" data-mv-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button>`}
+            ${zel ? "" : `<button type="button" data-mv-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button>`}</div></div>
+        ${m.notes ? `<p class="text-[11px] text-slate-400">📝 ${esc(m.notes)}</p>` : ""}
+        ${m.startedAt ? `<p class="text-[11px] text-slate-400">▶ Iniciada às ${esc(m.startedAt)} (${esc(m.startedBy || "")})${m.doneAt ? " • ✅ Concluída às " + esc(m.doneAt) : ""}</p>` : ""}
+        ${m.damage ? `<p class="text-[11px] text-rose-300">⚠ Dano/ocorrência: ${esc(m.damage)}${m.damageAck ? " (ciente)" : ""}</p>${!zel && !m.damageAck ? `<button type="button" data-mv-ack="${k}" class="btn-secondary px-2.5 py-1 rounded-lg text-[11px]">Dar ciência</button>` : ""}` : ""}
+        ${m.status === "Agendada" ? `<div class="flex gap-2 pt-1"><button type="button" data-mv-start="${k}" class="btn-primary flex-1 py-2 rounded-xl text-xs">▶ Iniciar</button><button type="button" data-mv-cancel="${k}" class="btn-secondary px-3 py-2 rounded-xl text-xs">Cancelar</button></div>` : ""}
+        ${m.status === "Em andamento" ? `<button type="button" data-mv-finish="${k}" class="btn-primary w-full py-2 rounded-xl text-xs">✅ Concluir mudança</button>` : ""}</div>`;
+    }
+    function mvForm(m) {
+      const f = morField;
+      return `<div class="card p-4 space-y-3 border-emerald-500/40"><h3 class="text-sm font-bold text-white">${m._new ? "Novo" : "Editar"} agendamento</h3>
+        <div class="grid grid-cols-2 gap-2">${f("mvApt", "Apartamento *", m.apt || "")}${f("mvName", "Responsável", m.name || "")}</div>
+        ${mtSelect("mvType", "Tipo", MV_TYPES.map((t) => [t, t]), m.type || MV_TYPES[0])}
+        <div class="grid grid-cols-3 gap-2">${f("mvDate", "Data *", m.date || "", "date")}${f("mvStart", "Início *", m.start || "08:00", "time")}${f("mvEnd", "Fim *", m.end || "11:30", "time")}</div>
+        <div class="grid grid-cols-2 gap-2">${f("mvCompany", "Empresa / transportadora", m.company || "")}${f("mvPlate", "Placa do veículo", m.plate || "")}</div>
+        ${f("mvHelpers", "Nº de ajudantes (opcional)", m.helpers || "", "number")}
+        <div><label class="block text-[10px] text-slate-400 mb-0.5">Observações</label><textarea id="mvNotes" rows="2" class="w-full ${inpCls} py-2">${esc(m.notes || "")}</textarea></div>
+        <div class="flex gap-2"><button type="button" id="mvSave" class="btn-primary flex-1 py-2.5 rounded-xl text-sm">Salvar</button><button type="button" id="mvCancelForm" class="btn-secondary px-4 py-2.5 rounded-xl text-sm">Cancelar</button></div></div>`;
+    }
+    function renderMudancas() {
+      const root = document.getElementById("mvRoot");
+      if (!root || !currentUser) return;
+      const all = (appState.moves || []).slice().sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)), t0 = todayIso();
+      const live = (m) => m.status === "Agendada" || m.status === "Em andamento";
+      const hoje = all.filter((m) => m.date === t0 && m.status !== "Cancelada"), prox = all.filter((m) => m.date >= t0 && live(m)), hist = all.filter((m) => !live(m) || m.date < t0).reverse();
+      const sem = prox.filter((m) => daysTo(m.date) <= 7).length, dmg = all.filter((m) => m.damage && !m.damageAck).length;
+      const list = mvFilter === "hoje" ? hoje : mvFilter === "hist" ? hist : prox;
+      const chip = (v, t) => `<button type="button" data-mv-filter="${v}" class="px-2.5 py-1 rounded-full text-[11px] ${mvFilter === v ? "btn-primary" : "btn-secondary"}">${t}</button>`;
+      const k = (t, v, c) => `<div class="card p-3 text-center"><p class="text-[10px] uppercase tracking-wider text-slate-400">${t}</p><p class="text-2xl font-extrabold ${c}">${v}</p></div>`;
+      root.innerHTML = `<div class="card p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div><h2 class="text-base font-bold text-white">🚚 Mudanças e entregas grandes</h2><p class="text-[11px] text-slate-400">Agenda da portaria e do zelador, com as regras da Convenção.</p></div>
+          <button type="button" id="mvNew" class="btn-primary text-xs px-3 py-2 rounded-xl shrink-0">+ Agendar</button></div>
+        <div class="grid grid-cols-3 gap-2">${k("Hoje", hoje.length, hoje.length ? "text-amber-300" : "text-emerald-300")}${k("7 dias", sem, "text-sky-300")}${k("Com dano", dmg, dmg ? "text-rose-400" : "text-emerald-300")}</div>
+        <details class="text-[11px] text-slate-300"><summary class="cursor-pointer text-slate-400">📋 Regras que valem (Convenção, Cap. IV, V e XI)</summary><ul class="list-disc pl-5 mt-1.5 space-y-1">
+          <li>Agendar com a portaria com <b>24 horas</b> de antecedência.</li><li>Segunda a sábado: 8h–11h30 e 13h–17h30, em até <b>4 horas</b>.</li><li>Usar o <b>elevador protegido</b>.</li>
+          <li>Montagem de móveis só <b>dentro do apartamento</b> (nunca em áreas comuns ou boxes).</li><li>Prestadores cadastrados, com crachá, acompanhados; ninguém permanece após as <b>18h</b>.</li>
+          <li>Veículos de prestadores só para carga e descarga; entulho sai na hora; danos são de quem os causou.</li></ul></details></div>
+        <div class="flex gap-1.5">${chip("hoje", "Hoje")}${chip("proximas", "Próximas")}${chip("hist", "Histórico")}</div>
+        ${mvEditing ? mvForm(mvEditing) : ""}
+        <div class="space-y-2">${list.map(mvCard).join("") || '<p class="text-xs text-slate-500 text-center py-4">Nenhum agendamento aqui.</p>'}</div>`;
+    }
+    async function mvClick(e) {
+      const t = e.target.closest("button"); if (!t) return;
+      const d = t.dataset, mv = () => (appState.moves = appState.moves || []), by = (currentUser.email || "").split("@")[0], hhmm = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      const find = (id) => mv().find((x) => x.id === id);
+      try {
+        if (d.mvFilter) { mvFilter = d.mvFilter; return renderMudancas(); }
+        if (t.id === "mvNew") { mvEditing = { _new: true, status: "Agendada", date: addDays(todayIso(), 1) }; return renderMudancas(); }
+        if (t.id === "mvCancelForm") { mvEditing = null; return renderMudancas(); }
+        if (d.mvEdit) { const m = find(d.mvEdit); if (m) { mvEditing = deepCopy(m); renderMudancas(); } return; }
+        if (d.mvDel) { if (!confirm("Apagar este agendamento?")) return; appState.moves = mv().filter((x) => x.id !== d.mvDel); renderMudancas(); renderAlerts(); return await saveState(); }
+        if (d.mvAck) { const m = find(d.mvAck); if (m) { m.damageAck = true; renderMudancas(); renderAlerts(); await saveState(); } return; }
+        if (d.mvCancel) { if (!confirm("Cancelar este agendamento?")) return; const m = find(d.mvCancel); if (m) { m.status = "Cancelada"; renderMudancas(); renderAlerts(); await saveState(); } return; }
+        if (d.mvStart) {
+          if (!confirm("Antes de iniciar: o elevador está protegido e os prestadores foram identificados na portaria?")) return;
+          const m = find(d.mvStart); if (m) { m.status = "Em andamento"; m.startedAt = hhmm(); m.startedBy = by; renderMudancas(); renderAlerts(); await saveState(); } return;
+        }
+        if (d.mvFinish) {
+          const dmg = prompt("Houve algum dano ou ocorrência? Descreva, ou deixe em branco se não houve:", ""); if (dmg === null) return;
+          const m = find(d.mvFinish); if (m) { m.status = "Concluída"; m.doneAt = hhmm(); m.damage = dmg.trim(); m.damageAck = false; renderMudancas(); renderAlerts(); await saveState(); } return;
+        }
+        if (t.id === "mvSave") {
+          const rec = { ...(mvEditing._new ? { id: "mv_" + Date.now(), status: "Agendada" } : mvEditing), apt: gval("mvApt"), name: gval("mvName"), type: gval("mvType"), date: gval("mvDate"), start: gval("mvStart"), end: gval("mvEnd"),
+            company: gval("mvCompany"), plate: gval("mvPlate").toUpperCase(), helpers: gval("mvHelpers"), notes: gval("mvNotes") };
+          const isNew = !!mvEditing._new; delete rec._new;
+          if (!rec.apt || !rec.date || !rec.start || !rec.end) { alert("Informe o apartamento, a data e os horários."); return; }
+          const w = mvWarnings(rec, rec.id, isNew);
+          if (w.length && !confirm("Atenção:\n\n• " + w.join("\n• ") + "\n\nSalvar mesmo assim?")) return;
+          appState.moves = mv().filter((x) => x.id !== rec.id).concat(rec);
+          mvEditing = null; renderMudancas(); renderAlerts(); await saveState();
+        }
+      } catch (err) { alert("Não foi possível concluir: " + err.message); }
+    }
+    document.getElementById("mvRoot").addEventListener("click", mvClick);
+
+    function renderOvExtras() {
+      const box = document.getElementById("ovExtras");
+      if (!box || !currentUser || isAnyStaffRestricted()) return;
+      const open = mtOpenItems(), od = open.filter((m) => daysTo(m.nextDue) < 0).length, td = open.filter((m) => daysTo(m.nextDue) === 0).length, wk = open.filter((m) => daysTo(m.nextDue) > 0 && daysTo(m.nextDue) <= 7).length;
+      const pct = open.length ? Math.round(((open.length - od) / open.length) * 100) : 100, t0 = todayIso(), mvs = (appState.moves || []).filter((m) => m.status === "Agendada" || m.status === "Em andamento");
+      const c = (v, cls) => `<span class="font-extrabold ${cls}">${v}</span>`;
+      box.innerHTML = `<button type="button" data-goto="manutencao" class="card p-3 text-left w-full space-y-1 active:scale-[.99]"><div class="flex justify-between"><p class="text-sm font-bold text-white">🔧 Manutenção preventiva</p><span class="text-emerald-300">›</span></div>
+          ${open.length ? `<p class="text-xs text-slate-300">${c(od, od ? "text-rose-400" : "text-emerald-300")} atrasada(s) • ${c(td, td ? "text-amber-300" : "text-emerald-300")} hoje • ${c(wk, "text-sky-300")} em 7 dias • ${c(pct + "%", "text-emerald-300")} em dia</p><p class="text-[11px] text-slate-400">Próximos 30 dias: ${brl2(mtCostUntil(30))}</p>` : '<p class="text-xs text-amber-300">Nenhuma manutenção cadastrada. Toque para carregar o modelo do manual.</p>'}</button>
+        <button type="button" data-goto="mudancas" class="card p-3 text-left w-full space-y-1 active:scale-[.99]"><div class="flex justify-between"><p class="text-sm font-bold text-white">🚚 Mudanças e entregas</p><span class="text-emerald-300">›</span></div>
+          <p class="text-xs text-slate-300">${c(mvs.filter((m) => m.date === t0).length, "text-amber-300")} hoje • ${c(mvs.filter((m) => daysTo(m.date) > 0 && daysTo(m.date) <= 7).length, "text-sky-300")} nos próximos 7 dias</p></button>`;
+    }
+    document.getElementById("ovExtras").addEventListener("click", (e) => { const b = e.target.closest("[data-goto]"); if (b) switchMainTab(b.dataset.goto); });
 
     // =========================================================================
     // CONFIGURAÇÕES (tarefas do zelador e da limpeza, itens do salão, contatos, links)
@@ -3607,6 +3820,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
                 salaoInventory: Array.isArray(data.salaoInventory) && data.salaoInventory.length ? data.salaoInventory : defaultSalaoInventory,
                 salaoBookings: mergeBookings(Array.isArray(data.salaoBookings) ? data.salaoBookings : [], collBookings),
               residentContacts: Array.isArray(data.residentContacts) ? data.residentContacts : [],
+                moves: Array.isArray(data.moves) ? data.moves : [],
                 users: Array.isArray(data.users) ? data.users : [],
                 maintItems: Array.isArray(data.maintItems) ? data.maintItems : [],
                 suppliers: Array.isArray(data.suppliers) ? data.suppliers : [],
@@ -5800,6 +6014,15 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         const d = daysTo(m.nextDue);
         if (d <= 2) alerts.push({ tab: "manutencao", id: m.id, text: `🔧 [${m.type === "Corretiva" ? "Corretiva" : "Preventiva"}] ${m.title} — ${d < 0 ? "atrasada há " + (-d) + " dia(s)" : d === 0 ? "vence hoje" : d === 1 ? "vence amanhã" : "vence em 2 dias"}.` });
       });
+
+      (appState.moves || []).forEach((m) => {
+        if (m.status === "Agendada" || m.status === "Em andamento") {
+          const d = daysTo(m.date);
+          if (d === 0 || d === 1) alerts.push({ tab: "mudancas", id: m.id, text: `🚚 [${m.type}] Apto ${m.apt} — ${d === 0 ? "hoje" : "amanhã"}, ${m.start} às ${m.end}.` });
+        }
+        if (m.damage && !m.damageAck) alerts.push({ tab: "mudancas", id: m.id, text: `⚠ [Dano em mudança] Apto ${m.apt}: ${m.damage}` });
+      });
+      renderOvExtras();
 
       if (!alerts.length) {
         banner.classList.add("hidden");
