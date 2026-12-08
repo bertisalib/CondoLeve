@@ -384,6 +384,21 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .more-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:16px;background:#12294a;border:1px solid #21426b;color:#e2e8f0;font-size:12px}
 .more-tile>span:first-child{font-size:1.6rem}
 .more-tile.active{border-color:#12a077;background:rgba(18,160,119,.18);color:#6ee7b7}
+#aiDock{position:fixed;left:0;right:0;bottom:var(--navh,72px);z-index:39;padding:2px 12px 6px;display:none;pointer-events:none}
+#aiDock.show{display:block}
+#aiDock>*{pointer-events:auto}
+#aiDots{display:flex;justify-content:center;gap:6px;margin-bottom:6px;pointer-events:none;min-height:6px}
+#aiDots i{width:6px;height:6px;border-radius:50%;background:#35557d;transition:all .2s}
+#aiDots i.on{background:#6ee7b7;width:16px;border-radius:4px}
+#aiPill{max-width:42rem;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:rgba(18,41,74,.97);border:1px solid #21426b;color:#9db4d3;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:text}
+#aiPill .ai-ic{width:22px;height:22px;border-radius:7px;background:#f4f9f2;padding:2px;object-fit:contain}
+body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#aiPanel{position:fixed;inset:0;z-index:9985;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#aiPanel .ai-sheet{width:100%;max-width:42rem;height:86vh;display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:#0b1c33;border-top:1px solid #21426b;animation:clSheet .28s cubic-bezier(.2,.8,.2,1)}
+#aiLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ai-q{align-self:flex-end;max-width:85%;background:#0a805c;color:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;font-size:13px}
+.ai-a{align-self:flex-start;max-width:96%;background:#12294a;border:1px solid #21426b;color:#e2e8f0;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:12px;line-height:1.5}
+.ai-a b{color:#fff}.ai-chip{white-space:nowrap;padding:6px 11px;border-radius:999px;background:#12294a;border:1px solid #21426b;color:#cbd5e1;font-size:11px}
 .cl-flash{animation:clFlash 2.4s ease}
 @keyframes clFlash{0%,65%{box-shadow:0 0 0 2px #12a077,0 0 24px rgba(18,160,119,.6)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){#moreSheet .more-panel{animation:none}.cl-flash{animation:none;box-shadow:0 0 0 2px #12a077}}
@@ -1963,6 +1978,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       document.querySelectorAll("[data-sheet]").forEach((b) => b.classList.toggle("active", b.dataset.sheet === target));
       closeMoreSheet();
       window.scrollTo({ top: 0 });
+      if (typeof navDots === "function") navDots();
 
       if (target === "overview") renderCharts();
       if (target === "qrcodes") renderQrCards();
@@ -3942,7 +3958,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 
 
     // ============ ASSISTENTE (prepara o pedido para o Gemini, sem chave e sem custo) ============
-    let iaMode = "mensal", iaMask = true;
+    let iaMode = "mensal", iaMask = true, iaQuestion = "", iaExtra = "";
     function iaData() {
       const t0 = todayIso(), ini = addDays(t0, -30);
       const mt = Array.isArray(appState.maintItems) ? appState.maintItems : [], plans = Array.isArray(appState.plans5w2h) ? appState.plans5w2h : [], mv = Array.isArray(appState.moves) ? appState.moves : [];
@@ -3970,9 +3986,10 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       const asks = {
         mensal: "TAREFA: faça o RELATÓRIO MENSAL do síndico com: 1) resumo geral em 5 linhas; 2) saúde financeira (está positivo? o que merece cuidado?); 3) o que está indo bem; 4) pontos de atenção por ordem de risco; 5) 5 ações para o próximo mês; 6) um texto curto e leve para o grupo dos moradores.",
         sugestoes: "TAREFA: revise as SOLICITAÇÕES e SUGESTÕES dos moradores: agrupe por tema, aponte o que é urgente, o que pode virar pauta de assembleia, o que posso responder rápido, quais dependem de orçamento e proponha uma ordem de prioridade com prazo sugerido. Aponte padrões (ex.: o mesmo problema se repetindo).",
-        plano: "TAREFA: monte um PLANEJAMENTO para os próximos 90 dias: identifique os gargalos (onde estamos atrasados ou concentrando risco), o que exige atenção imediata, o que posso delegar ao zelador, ao fornecedor ou à administradora, estimativa de impacto no caixa e um cronograma de 30/60/90 dias. Indique também o que levar para a próxima assembleia."
+        plano: "TAREFA: monte um PLANEJAMENTO para os próximos 90 dias: identifique os gargalos (onde estamos atrasados ou concentrando risco), o que exige atenção imediata, o que posso delegar ao zelador, ao fornecedor ou à administradora, estimativa de impacto no caixa e um cronograma de 30/60/90 dias. Indique também o que levar para a próxima assembleia.",
+        livre: "TAREFA: responda à pergunta do síndico usando os dados acima (e os trechos de atas, se houver). Seja objetivo, diga o que está bem, o que merece atenção e o que falta levantar. Não invente dados.\nPERGUNTA DO SÍNDICO: " + iaQuestion
       };
-      return intro + "\n\n" + fin + "\n\n" + ops + "\n\n" + asks[iaMode];
+      return intro + "\n\n" + fin + "\n\n" + ops + "\n\n" + (iaMode === "livre" ? iaExtra : "") + asks[iaMode];
     }
     function renderIa() {
       const root = document.getElementById("iaRoot"); if (!root) return;
@@ -4366,9 +4383,15 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     document.querySelector("[data-navedit]").addEventListener("click", openNavEditor);
     buildNav();
 
-    // Deslizar para a esquerda/direita troca entre os atalhos da barra
+    // ---- Pager: a tela acompanha o dedo e troca entre os atalhos da barra ----
+    function navDots() {
+      const d = document.getElementById("aiDots"); if (!d) return;
+      const order = navGet();
+      d.innerHTML = order.map((id) => `<i class="${id === activeTabName ? "on" : ""}"></i>`).join("");
+    }
     (function () {
-      let x0 = 0, y0 = 0, t0 = 0, ok = false;
+      let x0 = 0, y0 = 0, t0 = 0, ok = false, locked = false, panel = null, order = [], k = -1, dxLast = 0;
+      const reduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       const blocked = (el) => {
         for (let n = el; n && n !== document.body; n = n.parentElement) {
           const tag = n.tagName;
@@ -4379,25 +4402,146 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         }
         return false;
       };
+      const reset = (el) => { if (el) { el.style.transform = ""; el.style.opacity = ""; el.style.willChange = ""; } };
       document.addEventListener("touchstart", (e) => {
-        ok = false; if (e.touches.length !== 1) return;
+        ok = false; locked = false; if (e.touches.length !== 1) return;
         const bar = document.getElementById("bottomNavBar"), ms = document.getElementById("moreSheet");
-        if (!bar || bar.classList.contains("hidden") || !ms.classList.contains("hidden") || document.getElementById("navEditor")) return;
+        if (!bar || bar.classList.contains("hidden") || !ms.classList.contains("hidden") || document.getElementById("navEditor") || document.getElementById("aiPanel")) return;
         const t = e.touches[0]; if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
         if (blocked(e.target)) return;
+        order = navGet(); k = order.indexOf(activeTabName); if (k < 0) return;
         x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = true;
       }, { passive: true });
-      document.addEventListener("touchend", (e) => {
-        if (!ok) return; ok = false;
-        const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-        if (Math.abs(dx) < 70 || Math.abs(dy) > 50 || Math.abs(dx) < 2 * Math.abs(dy) || Date.now() - t0 > 700) return;
-        const order = navGet(), k = order.indexOf(activeTabName); if (k < 0) return;
-        const n = k + (dx < 0 ? 1 : -1); if (n < 0 || n >= order.length) return;
+      document.addEventListener("touchmove", (e) => {
+        if (!ok) return;
+        const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        if (!locked) {
+          if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { ok = false; return; }
+          if (Math.abs(dx) > 14 && Math.abs(dx) > 1.6 * Math.abs(dy)) { locked = true; panel = document.getElementById("tab-" + activeTabName); if (!panel) { ok = false; locked = false; return; } }
+          else return;
+        }
+        if (e.cancelable) e.preventDefault();
+        const hasN = dx < 0 ? k < order.length - 1 : k > 0, mv = dx * (hasN ? 1 : 0.25);
+        panel.style.willChange = "transform,opacity"; panel.style.transform = "translateX(" + mv + "px)";
+        panel.style.opacity = String(1 - Math.min(Math.abs(mv) / (window.innerWidth * 1.4), 0.45)); dxLast = dx;
+      }, { passive: false });
+      const end = () => {
+        if (!ok || !locked) { ok = false; locked = false; return; }
+        const cur = panel, dx = dxLast, next = k + (dx < 0 ? 1 : -1), W = window.innerWidth;
+        const go = Math.abs(dx) > Math.min(110, W * 0.28) && next >= 0 && next < order.length;
+        ok = false; locked = false;
+        if (!go) { const from = { transform: cur.style.transform || "none", opacity: cur.style.opacity || 1 }; reset(cur); if (cur.animate && !reduce()) cur.animate([from, { transform: "none", opacity: 1 }], { duration: 160, easing: "ease-out" }); return; }
         if (navigator.vibrate) navigator.vibrate(8);
-        switchMainTab(order[n]);
-        const panel = document.getElementById("tab-" + order[n]);
-        if (panel && panel.animate && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) panel.animate([{ transform: "translateX(" + (dx < 0 ? 36 : -36) + "px)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
-      }, { passive: true });
+        const dir = dx < 0 ? -1 : 1, swap = () => {
+          reset(cur); switchMainTab(order[next]);
+          const np = document.getElementById("tab-" + order[next]);
+          if (np && np.animate && !reduce()) np.animate([{ transform: "translateX(" + (-dir * W * 0.5) + "px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "ease-out" });
+        };
+        if (cur.animate && !reduce()) { const a = cur.animate([{ transform: cur.style.transform || "none", opacity: cur.style.opacity || 1 }, { transform: "translateX(" + (dir * W * 0.6) + "px)", opacity: 0 }], { duration: 130, easing: "ease-in" }); a.onfinish = swap; } else swap();
+      };
+      document.addEventListener("touchend", end, { passive: true });
+      document.addEventListener("touchcancel", () => { if (locked) reset(panel); ok = false; locked = false; }, { passive: true });
+    })();
+
+    // ============ BARRA FIXA DO ASSISTENTE (no lugar da barra do Google) ============
+    function assistAnswerBlocks(q) {
+      const n = vozNorm(q), t0 = todayIso(), has = (...k) => k.some((x) => n.includes(x)), out = [];
+      const mt = (appState.maintItems || []).filter((m) => m.status !== "Concluída" && m.nextDue);
+      const atr = mt.filter((m) => m.nextDue < t0).sort((a, b) => a.nextDue.localeCompare(b.nextDue)), hoje = mt.filter((m) => m.nextDue === t0);
+      const pend = (typeof parcels !== "undefined" ? parcels : []).filter((p) => p.status === "Recebida");
+      const vi = (typeof vozItems !== "undefined" ? vozItems : []).filter(vozOpen), urg = vi.filter((i) => i.urg === "alta");
+      const rs = (appState.salaoReservas || []).filter((r) => r.status === "Confirmada" && r.date >= t0).sort((a, b) => a.date.localeCompare(b.date));
+      const mv = (appState.moves || []).filter((m) => (m.status === "Agendada" || m.status === "Em andamento") && m.date >= t0).sort((a, b) => a.date.localeCompare(b.date));
+      const li = (arr) => "<ul class='list-disc list-inside space-y-0.5'>" + arr.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
+      if (has("resumo", "hoje", "agenda", "pendenc", "atencao", "o que preciso", "como estamos")) {
+        const l = [];
+        if (atr.length) l.push("🔧 " + atr.length + " manutenção(ões) atrasada(s)" + (hoje.length ? " e " + hoje.length + " para hoje" : ""));
+        else if (hoje.length) l.push("🔧 " + hoje.length + " manutenção(ões) para hoje");
+        if (urg.length) l.push("🔴 " + urg.length + " solicitação(ões) urgente(s) aberta(s)");
+        const vm = vi.filter((i) => i.prazo && i.prazo < t0).length; if (vm) l.push("💡 " + vm + " solicitação(ões) com prazo vencido");
+        const mp = typeof mailPend === "function" ? mailPend().length : 0; if (mp) l.push("📥 " + mp + " e-mail(s) para revisar");
+        if (pend.length) l.push("📦 " + pend.length + " encomenda(s) aguardando retirada");
+        const r1 = rs.filter((r) => daysTo(r.date) <= 1); if (r1.length) l.push("🎉 " + r1.length + " reserva(s) do salão hoje/amanhã");
+        const m1 = mv.filter((m) => daysTo(m.date) <= 1); if (m1.length) l.push("🚚 " + m1.length + " mudança(s) hoje/amanhã");
+        out.push("<b>Resumo de hoje</b>" + (l.length ? li(l) : "<br>Nada urgente no momento. Tudo em dia! ✅"));
+      }
+      if (has("manuten", "atrasad", "preventiv", "corretiv")) out.push("<b>Manutenção</b>" + (atr.length ? li(atr.slice(0, 8).map((m) => esc(m.title) + " — " + (-daysTo(m.nextDue)) + " dia(s) de atraso")) : "<br>Nenhuma atrasada. ✅") + (hoje.length ? "<br>Para hoje: " + hoje.map((m) => esc(m.title)).join("; ") : ""));
+      if (has("encomend", "entrega", "pacote")) out.push("<b>Encomendas</b>" + (pend.length ? li(pend.slice(0, 10).map((p) => "Apto " + esc(p.apartment) + " — recebida em " + brDate((p.receivedAt || "").slice(0, 10)))) : "<br>Nenhuma aguardando retirada."));
+      if (has("sugest", "solicit", "reclam", "morador mandou", "urgente")) out.push("<b>Solicitações dos moradores</b><br>" + vi.length + " aberta(s), " + urg.length + " urgente(s)." + (urg.length ? li(urg.slice(0, 5).map((i) => esc(i.assunto || i.tipo) + " (" + esc(i.cat || "") + ")")) : ""));
+      if (has("reserva", "salao", "festa", "check")) out.push("<b>Salão de festas</b>" + (rs.length ? li(rs.slice(0, 8).map((r) => brDate(r.date) + " — apto " + esc(r.apt) + (r.hora ? " (" + esc(r.hora) + ")" : ""))) : "<br>Nenhuma reserva futura na agenda."));
+      if (has("mudanca", "mudar", "garagem")) out.push("<b>Mudanças agendadas</b>" + (mv.length ? li(mv.slice(0, 8).map((m) => brDate(m.date) + " — apto " + esc(m.apt) + " (" + esc(m.start || "") + "–" + esc(m.end || "") + ")")) : "<br>Nenhuma agendada."));
+      return out;
+    }
+    async function assistAnswer(q) {
+      const blocks = assistAnswerBlocks(q), n = vozNorm(q);
+      let hits = [], decs = [];
+      if (!blocks.length || /ata|decid|decisao|convencao|regra|regimento|pode|proibid|aprovad|negad|assembleia|permit/.test(n)) {
+        await docsEnsureTexts(); hits = docSearch(q); decs = decSearch(q);
+        if (decs.length) blocks.push("<b>📌 Decisões registradas</b><ul class='list-disc list-inside space-y-0.5'>" + decs.map((d) => "<li><b>" + esc(d.assunto) + "</b> — " + esc(d.decisao) + " (" + esc(d.vigencia) + (d.ate ? " até " + brDate(d.ate) : "") + ")" + (d.obs ? " • " + esc(d.obs) : "") + "</li>").join("") + "</ul>");
+        if (hits.length) blocks.push("<b>📖 Nas atas e documentos</b>" + hits.slice(0, 3).map((h) => "<div class='mt-1 p-2 rounded-lg bg-black/20'><span class='text-sky-300 text-[10px]'>" + esc(h.d.cat) + (h.d.data ? " • " + brDate(h.d.data) : "") + " • " + esc(h.d.titulo) + "</span><br>" + esc(h.c.slice(0, 380)) + "…</div>").join(""));
+      }
+      if (!blocks.length) blocks.push("Não achei isso nos dados do app. Posso levar a pergunta ao Gemini com o contexto do condomínio.");
+      return { html: blocks.join("<hr class='my-2 border-slate-700'>"), hits, decs };
+    }
+    function openAi(opts) {
+      opts = opts || {};
+      let pn = document.getElementById("aiPanel");
+      if (!pn) {
+        pn = document.createElement("div"); pn.id = "aiPanel";
+        const chips = [["📋 Resumo de hoje", "resumo de hoje"], ["📦 Encomendas", "encomendas aguardando"], ["🔧 Manutenção atrasada", "manutenção atrasada"], ["💡 Solicitações urgentes", "solicitações urgentes"], ["🎉 Reservas do salão", "reservas do salão"], ["🚚 Mudanças", "mudanças agendadas"]];
+        pn.innerHTML = `<div class="ai-sheet"><div class="flex items-center justify-between px-4 pt-3"><div class="flex items-center gap-2"><img src="logo-emblema.png" alt="" style="height:26px;width:auto;background:#f4f9f2;border-radius:8px;padding:2px" /><div><p class="text-sm font-bold text-white leading-tight">Assistente CondoLeve</p><p class="text-[10px] text-slate-400 leading-tight">Responde com os dados do app, as atas e as decisões</p></div></div><button type="button" id="aiClose" class="text-slate-300 text-xl px-2">✕</button></div>
+          <div id="aiLog"><div class="ai-a">Olá! Pergunte sobre encomendas, manutenção, solicitações, reservas, mudanças ou "isso já foi decidido em ata?". Também posso levar a pergunta ao Gemini com o contexto do condomínio.</div></div>
+          <div class="flex gap-2 overflow-x-auto px-3 pb-2" data-noswipe>${chips.map((c) => `<button type="button" class="ai-chip" data-ai-chip="${esc(c[1])}">${c[0]}</button>`).join("")}</div>
+          <div class="flex items-center gap-2 px-3" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))"><input id="aiInput" class="flex-1 rounded-full bg-[#12294a] border border-[#21426b] px-4 py-2.5 text-sm text-white" placeholder="Pergunte ao CondoLeve..." autocomplete="off" /><button type="button" id="aiMic" class="rounded-full px-3 py-2.5 bg-[#12294a] border border-[#21426b] text-base">🎤</button><button type="button" id="aiSend" class="rounded-full px-4 py-2.5 text-sm font-bold text-white" style="background:#0a805c">➤</button></div></div>`;
+        document.body.appendChild(pn);
+        const log = pn.querySelector("#aiLog"), inp = pn.querySelector("#aiInput");
+        const ask = async (q) => {
+          q = (q || "").trim(); if (!q) return; inp.value = "";
+          log.insertAdjacentHTML("beforeend", `<div class="ai-q">${esc(q)}</div>`);
+          const slot = document.createElement("div"); slot.className = "ai-a"; slot.textContent = "Consultando os dados..."; log.appendChild(slot); log.scrollTop = log.scrollHeight;
+          let r; try { r = await assistAnswer(q); } catch (e) { r = { html: "Não consegui consultar agora: " + esc(e.message), hits: [] }; }
+          slot.innerHTML = r.html + `<div class="flex gap-2 mt-2"><button type="button" class="ai-chip" data-ai-gem>✨ Perguntar ao Gemini</button><button type="button" class="ai-chip" data-ai-here>⚡ Responder aqui</button></div><div data-ai-out class="mt-2"></div>`;
+          const prep = () => { iaMode = "livre"; iaQuestion = q; iaExtra = (r.hits && r.hits.length ? "TRECHOS DE ATAS RELEVANTES:\n" + r.hits.map((h) => "[" + h.d.cat + (h.d.data ? " " + brDate(h.d.data) : "") + "] " + h.c).join("\n") + "\n\n" : "") + (r.decs && r.decs.length ? "DECISÕES REGISTRADAS:\n" + r.decs.map((d) => "- " + d.assunto + " | " + d.decisao + " | " + d.vigencia).join("\n") + "\n\n" : ""); return iaPrompt(); };
+          slot.querySelector("[data-ai-gem]").addEventListener("click", async () => { const v = prep(); try { await navigator.clipboard.writeText(v); } catch (_) {} window.open("https://gemini.google.com/app", "_blank"); alert("Pergunta e contexto copiados. Cole no Gemini."); });
+          slot.querySelector("[data-ai-here]").addEventListener("click", () => iaAskWith(prep(), slot.querySelector("[data-ai-out]")));
+          log.scrollTop = log.scrollHeight;
+        };
+        pn.addEventListener("click", (e) => { if (e.target === pn || e.target.closest("#aiClose")) { pn.remove(); return; } const c = e.target.closest("[data-ai-chip]"); if (c) ask(c.dataset.aiChip); });
+        pn.querySelector("#aiSend").addEventListener("click", () => ask(inp.value));
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") ask(inp.value); });
+        pn.querySelector("#aiMic").addEventListener("click", () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) return alert("Este navegador não permite ditar por voz aqui. Use o teclado do celular (microfone do teclado).");
+          const r = new SR(); r.lang = "pt-BR"; r.interimResults = false;
+          r.onresult = (ev) => { const tx = ev.results[0][0].transcript; inp.value = tx; ask(tx); };
+          r.onerror = () => {}; try { r.start(); } catch (_) {}
+        });
+        pn._ask = ask;
+      }
+      const inp2 = pn.querySelector("#aiInput");
+      if (opts.mic) pn.querySelector("#aiMic").click(); else setTimeout(() => inp2.focus(), 250);
+    }
+    async function iaAskWith(prompt, out) {
+      if (!out) return;
+      const id = "ia_" + Date.now();
+      out.innerHTML = '<p class="text-xs text-slate-300">⏳ Pedido enviado ao Gemini...</p>';
+      try { await setDoc(doc(db, "iaPedidos", id), { id, prompt, status: "novo", createdAt: new Date().toISOString() }); } catch (e) { out.innerHTML = '<p class="text-xs text-rose-300">Não foi possível enviar: ' + esc(e.message) + "</p>"; return; }
+      let un = null; const to = setTimeout(() => { if (un) un(); out.innerHTML = '<p class="text-xs text-amber-300">O leitor do Apps Script ainda não respondeu (ele precisa estar instalado). Use "✨ Perguntar ao Gemini".</p>'; }, 150000);
+      un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
+        const d = sn.data(); if (!d) return;
+        if (d.status === "pronto") { clearTimeout(to); un(); out.innerHTML = `<div class="p-2 rounded-lg bg-black/20 whitespace-pre-line">${esc(d.resposta || "")}</div>`; }
+        else if (d.status === "erro") { clearTimeout(to); un(); out.innerHTML = '<p class="text-xs text-rose-300">Erro: ' + esc(d.resposta || "falha") + "</p>"; }
+      });
+    }
+    (function () {
+      const dock = document.createElement("div"); dock.id = "aiDock";
+      dock.innerHTML = `<div id="aiDots"></div><div id="aiPill"><img class="ai-ic" src="logo-emblema.png" alt="" /><span id="aiHint" style="flex:1">Pergunte ao CondoLeve</span><span id="aiMicBtn" style="font-size:16px">🎤</span></div>`;
+      document.body.appendChild(dock);
+      document.getElementById("aiPill").addEventListener("click", (e) => { if (navigator.vibrate) navigator.vibrate(8); openAi({ mic: !!e.target.closest("#aiMicBtn") }); });
+      const bar = document.getElementById("bottomNavBar");
+      const sync = () => { const show = !bar.classList.contains("hidden"); dock.classList.toggle("show", show); document.body.classList.toggle("has-ai", show); document.documentElement.style.setProperty("--navh", (bar.offsetHeight || 72) + "px"); navDots(); };
+      new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ["class"] });
+      window.addEventListener("resize", sync); sync();
     })();
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
