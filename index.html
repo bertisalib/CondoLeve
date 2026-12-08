@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v32</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v33</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1664,7 +1664,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v32 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v33 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -3081,7 +3081,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (!root || !currentUser) return;
       root.innerHTML = `<div class="card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2"><div><h2 class="text-base font-bold text-white">👥 Moradores</h2><p id="morCount" class="text-[11px] text-slate-400"></p></div>
-            <div class="flex gap-2"><button type="button" id="morNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Novo</button><button type="button" id="morCsv" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬇ CSV</button></div></div>
+            <div class="flex gap-2"><button type="button" id="morNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Novo</button><button type="button" id="morCsv" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬇ CSV</button><button type="button" id="morImp" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬆ Importar</button><input type="file" id="morFile" accept=".csv,text/csv,text/plain" class="hidden" /></div></div>
           <input id="morSearch" type="search" value="${esc(morQuery)}" placeholder="Buscar por apto, nome ou placa" class="w-full ${inpCls} py-2" />
         </div>
         <div id="morExtra"></div><div id="morFormBox">${morEditing ? morForm(morEditing) : ""}</div><div id="morList" class="space-y-2"></div>`;
@@ -3125,6 +3125,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         }
         if (t.id === "morNew") return open(morEmpty());
         if (t.id === "morCsv") return morCsv();
+        if (t.id === "morImp") { const f = document.getElementById("morFile"); f.value = ""; f.click(); return; }
         if (t.id === "morCancel") { morEditing = null; document.getElementById("morFormBox").innerHTML = ""; return; }
         if (t.dataset.morEdit !== undefined) { const c = find(t.dataset.morEdit); if (c) open({ ...morEmpty(), ...deepCopy(c), _orig: c.apartment }); return; }
         if (t.dataset.morDel !== undefined) {
@@ -3153,6 +3154,51 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       } catch (err) { alert("Não foi possível concluir: " + err.message); }
     }
     document.getElementById("morRoot").addEventListener("click", morClick);
+    // Importar planilha CSV (Apto; Situação; Nome; WhatsApp; E-mail; Outros moradores ...). Não apaga nada: cria os aptos novos e só preenche campos vazios dos existentes.
+    function morParseCsv(txt) {
+      txt = txt.replace(/^\ufeff/, "");
+      const first = txt.split(/\r?\n/)[0] || "", sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ";" : ",";
+      const rows = []; let row = [], cur = "", q = false;
+      for (let i = 0; i < txt.length; i++) {
+        const ch = txt[i];
+        if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === sep) { row.push(cur); cur = ""; }
+        else if (ch === "\n" || ch === "\r") { if (ch === "\r" && txt[i + 1] === "\n") i++; row.push(cur); cur = ""; if (row.some((x) => x.trim())) rows.push(row); row = []; }
+        else cur += ch;
+      }
+      row.push(cur); if (row.some((x) => x.trim())) rows.push(row);
+      return rows;
+    }
+    document.getElementById("morRoot").addEventListener("change", async (e) => {
+      if (e.target.id !== "morFile" || !e.target.files || !e.target.files[0]) return;
+      try {
+        const rows = morParseCsv(await e.target.files[0].text()); if (rows.length < 2) return alert("A planilha está vazia.");
+        const nz = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        const h = rows[0].map(nz), col = (...ks) => h.findIndex((x) => ks.some((k) => x.startsWith(k)));
+        const cA = col("apto", "apart", "unidade"), cS = col("situa", "tipo"), cN = col("nome", "morador"), cP = col("whats", "celular", "telefone", "fone"), cE = col("e-mail", "email"), cO = col("outros");
+        if (cA < 0 || cN < 0) return alert("Não achei as colunas Apto e Nome na primeira linha.");
+        const list = appState.residentContacts = Array.isArray(appState.residentContacts) ? appState.residentContacts : [];
+        let novos = 0, atual = 0, pul = 0; const now = new Date().toISOString(), by = (currentUser.email || "").split("@")[0];
+        const recs = rows.slice(1).map((r) => ({ apartment: String(r[cA] || "").replace(/[^0-9a-zA-Z]/g, ""), name: (r[cN] || "").trim(), type: cS >= 0 ? (r[cS] || "").trim() : "", phone: cP >= 0 ? (r[cP] || "").trim() : "", email: cE >= 0 ? (r[cE] || "").trim() : "", others: cO >= 0 ? String(r[cO] || "").split("|").map((x) => x.trim()).filter(Boolean) : [] }));
+        const val = recs.filter((r) => r.apartment && r.name);
+        const nNew = val.filter((r) => !list.some((c) => sameApt(c.apartment, r.apartment))).length;
+        if (!confirm("Importar " + val.length + " apartamento(s)?\n\n• " + nNew + " novo(s)\n• " + (val.length - nNew) + " já cadastrado(s): só os campos vazios serão preenchidos (nada é apagado).")) return;
+        val.forEach((r) => {
+          const ex = list.find((c) => sameApt(c.apartment, r.apartment));
+          const tipo = ["Proprietário", "Inquilino", "Outro"].includes(r.type) ? r.type : "Outro";
+          if (!ex) { list.push({ apartment: r.apartment, type: tipo, name: r.name, phone: r.phone, email: r.email, moveIn: "", others: r.others, emergency: [], vehicles: [], pets: "", consent: false, consentAt: "", origem: "importação", updatedAt: now, updatedBy: by }); novos++; return; }
+          let ch = false;
+          ["name", "phone", "email"].forEach((k) => { if (!String(ex[k] || "").trim() && r[k]) { ex[k] = r[k]; ch = true; } });
+          const o = new Set(ex.others || []); r.others.forEach((x) => { if (!o.has(x)) { o.add(x); ch = true; } }); ex.others = [...o];
+          if (ch) { ex.updatedAt = now; ex.updatedBy = by; atual++; } else pul++;
+        });
+        pul += recs.length - val.length;
+        appState.residentContacts = list.sort((a, b) => String(a.apartment).localeCompare(String(b.apartment), "pt-BR", { numeric: true }));
+        morRenderList(); await saveState();
+        alert("Importação concluída:\n• " + novos + " novo(s)\n• " + atual + " atualizado(s)\n• " + pul + " sem mudança ou linha incompleta");
+      } catch (err) { alert("Não foi possível importar: " + err.message); }
+    });
     document.getElementById("morRoot").addEventListener("input", (e) => { if (e.target.id === "morSearch") { morQuery = e.target.value; morRenderList(); } });
 
     // =========================================================================
