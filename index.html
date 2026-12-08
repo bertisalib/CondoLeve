@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v26</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v27</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1643,7 +1643,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v26 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v27 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -4775,6 +4775,69 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }
     }
 
+
+    // ============ 5W2H: EDITAR AÇÃO E REGISTRAR ANDAMENTO ============
+    function w2hWho() {
+      const em = String((currentUser && currentUser.email) || "").toLowerCase();
+      const r = Object.entries(appState.roleEmails || {}).find(([, e]) => e && String(e).toLowerCase() === em);
+      return (r && appState.staffNames && appState.staffNames[r[0]]) || (currentUser && currentUser.email) || "";
+    }
+    function w2hLogHtml(p) {
+      const lg = Array.isArray(p.log) ? p.log.slice(0, 3) : [];
+      if (!lg.length) return "";
+      return `<div class="rounded-lg bg-slate-950/60 border border-slate-800 p-2 space-y-1"><p class="text-[11px] font-bold text-sky-300">📝 Andamento</p>${lg.map((l) => `<p class="text-[11px] text-slate-300"><span class="text-slate-500">${esc(brDate(String(l.at).slice(0, 10)))}${l.by ? " • " + esc(l.by) : ""}:</span> ${esc(l.text)}</p>`).join("")}${(p.log.length > 3) ? `<p class="text-[10px] text-slate-500">+ ${p.log.length - 3} registro(s) anterior(es) — toque em Editar para ver</p>` : ""}</div>`;
+    }
+    window.edit5W2H = (id) => {
+      if (!currentUser || isAnyStaffRestricted()) return;
+      const p = (appState.plans5w2h || []).find((x) => x.id === id); if (!p) return;
+      const old = document.getElementById("w2hEdit"); if (old) old.remove();
+      const st = ["Pendente Síndico", "Triagem", "Em andamento", "Concluído"], stl = { "Pendente Síndico": "Análise Síndico", "Triagem": "Planejamento", "Em andamento": "Em execução", "Concluído": "Concluído" };
+      const cats = ["Áreas comuns", "Segurança", "Manutenção", "Limpeza", "Financeiro", "Salão de festas", "Garagem", "Elevadores", "Jardinagem", "Outros"];
+      const due = p.dueDate ? String(p.dueDate).slice(0, 10) : "";
+      const inp = "w-full rounded-lg bg-slate-900 border border-slate-700 text-white text-sm p-2.5";
+      const lab = "block text-[11px] font-semibold text-slate-400 mb-1";
+      const ov = document.createElement("div");
+      ov.id = "w2hEdit"; ov.className = "fixed inset-0 z-[200] bg-black/70 flex items-end sm:items-center justify-center";
+      ov.innerHTML = `<div class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-slate-950 border border-slate-700 p-4 space-y-3">
+        <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">✏️ Editar ação 5W2H</h3><button type="button" id="w2hX" class="text-slate-400 text-lg px-2">✕</button></div>
+        <div><label class="${lab}">O quê (título)</label><input id="w2hWhat" class="${inp}" value="${esc(p.what)}"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="${lab}">Status</label><select id="w2hSt" class="${inp}">${st.map((x) => `<option value="${x}" ${p.status === x ? "selected" : ""}>${stl[x]}</option>`).join("")}</select></div>
+          <div><label class="${lab}">Prazo (data)</label><input id="w2hDue" type="date" class="${inp}" value="${esc(due)}"></div>
+        </div>
+        <p class="text-[10px] text-slate-500 -mt-2">Sem data definida? Deixe o prazo vazio: aparece "Prazo a definir".</p>
+        <div><label class="${lab}">Tipo / categoria (Onde)</label><input id="w2hWhere" list="w2hCats" class="${inp}" value="${esc(p.where)}"><datalist id="w2hCats">${cats.map((c) => `<option value="${c}">`).join("")}</datalist></div>
+        <div><label class="${lab}">Por quê</label><textarea id="w2hWhy" rows="3" class="${inp}">${esc(p.why)}</textarea></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="${lab}">Quem</label><input id="w2hWho" class="${inp}" value="${esc(p.who)}"></div>
+          <div><label class="${lab}">Quanto custa</label><input id="w2hCost" class="${inp}" value="${esc(p.cost)}"></div>
+        </div>
+        <div><label class="${lab}">Como</label><textarea id="w2hHow" rows="3" class="${inp}">${esc(p.how)}</textarea></div>
+        <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 space-y-2">
+          <label class="${lab}">📝 O que foi feito / andamento (opcional)</label>
+          <textarea id="w2hNote" rows="3" class="${inp}" placeholder="Ex.: Pedi 3 orçamentos; aguardando retorno até dia 15."></textarea>
+          ${Array.isArray(p.log) && p.log.length ? `<div class="space-y-1 pt-1">${p.log.map((l) => `<p class="text-[11px] text-slate-300"><span class="text-slate-500">${esc(brDate(String(l.at).slice(0, 10)))}${l.by ? " • " + esc(l.by) : ""}:</span> ${esc(l.text)}</p>`).join("")}</div>` : ""}
+        </div>
+        <div class="grid grid-cols-2 gap-2"><button type="button" id="w2hCancel" class="btn-secondary py-2.5 rounded-xl text-sm">Cancelar</button><button type="button" id="w2hSave" class="btn-primary py-2.5 rounded-xl text-sm font-bold">💾 Salvar</button></div></div>`;
+      document.body.appendChild(ov);
+      const close = () => ov.remove(), g = (i) => document.getElementById(i);
+      g("w2hX").onclick = close; g("w2hCancel").onclick = close;
+      g("w2hSave").onclick = async () => {
+        const what = g("w2hWhat").value.trim(); if (!what) { alert("Informe o título da ação."); return; }
+        const oldSt = p.status, newSt = g("w2hSt").value, dv = g("w2hDue").value, note = g("w2hNote").value.trim(), now = new Date().toISOString();
+        p.what = what; p.where = g("w2hWhere").value.trim() || p.where; p.why = g("w2hWhy").value.trim(); p.who = g("w2hWho").value.trim();
+        p.cost = g("w2hCost").value.trim(); p.how = g("w2hHow").value.trim(); p.status = newSt;
+        if (dv) { p.dueDate = new Date(dv + "T23:59:00").toISOString(); p.daysToResolve = Math.max(0, Math.round((new Date(dv + "T12:00:00") - new Date(String(p.createdAt || now).slice(0, 10) + "T12:00:00")) / 86400000)); }
+        else { p.dueDate = ""; p.daysToResolve = 0; }
+        if (!Array.isArray(p.log)) p.log = [];
+        const by = w2hWho();
+        if (oldSt !== newSt) p.log.unshift({ at: now, by, text: "Status: " + stl[oldSt] + " → " + stl[newSt] });
+        if (note) p.log.unshift({ at: now, by, text: note });
+        p.updatedAt = now;
+        close(); renderAll(); await saveState();
+      };
+    };
+
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
     const bookingCache = {};
@@ -5076,6 +5139,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                 zeladoria: Array.isArray(data.zeladoria) ? data.zeladoria : defaultState.zeladoria,
                 limpeza: Array.isArray(data.limpeza) ? data.limpeza : defaultState.limpeza,
                 plans5w2h: Array.isArray(data.plans5w2h) ? data.plans5w2h : defaultState.plans5w2h,
+                salaoReservas: Array.isArray(data.salaoReservas) ? data.salaoReservas : [],
+                decisoes: Array.isArray(data.decisoes) ? data.decisoes : [],
+                documentos: Array.isArray(data.documentos) ? data.documentos : [],
+                mural: data.mural && typeof data.mural === "object" ? data.mural : undefined,
+                financeiro: data.financeiro && typeof data.financeiro === "object" ? data.financeiro : undefined,
                 weeklyHistory: Array.isArray(data.weeklyHistory) ? data.weeklyHistory : defaultState.weeklyHistory
               };
             } else {
@@ -7409,10 +7477,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                 <p><strong>Por quê (Why):</strong> ${p.why}</p>
                 <p><strong>Onde (Where):</strong> ${p.where}</p>
                 <p><strong>Quem (Who):</strong> ${p.who}</p>
-                <p><strong>Quando (When):</strong> Prazo ${p.daysToResolve}d • <span class="${deadlineCls}">${info.text}</span></p>
+                <p><strong>Quando (When):</strong> ${p.dueDate ? `Prazo ${p.daysToResolve}d • <span class="${deadlineCls}">${info.text}</span> (até ${brDate(String(p.dueDate).slice(0, 10))})` : "Prazo a definir"}</p>
                 <p><strong>Como (How):</strong> ${p.how}</p>
                 <p><strong>Quanto custa (How Much):</strong> ${p.cost}</p>
               </div>
+              ${w2hLogHtml(p)}
               ${p.photoData ? `<div class="pt-1"><img src="${p.photoData}" alt="Evidência" class="max-h-48 rounded-xl border border-slate-700 object-cover" /></div>` : ""}
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
                 <div class="flex flex-wrap gap-1.5">
@@ -7421,7 +7490,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                   <button onclick="update5W2HStatus('${p.id}', 'Em andamento')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-[11px]">Em execução</button>
                   <button onclick="update5W2HStatus('${p.id}', 'Concluído')" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-[11px]">Concluído</button>
                 </div>
-                <button onclick="delete5W2H('${p.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-[11px]">Excluir</button>
+                <div class="flex gap-1.5"><button onclick="edit5W2H('${p.id}')" class="px-2.5 py-1 rounded bg-sky-500/25 text-sky-200 text-[11px] font-semibold">✏️ Editar / andamento</button><button onclick="delete5W2H('${p.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-[11px]">Excluir</button></div>
               </div>
             </div>
           `;
