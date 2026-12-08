@@ -384,6 +384,30 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .more-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:16px;background:#12294a;border:1px solid #21426b;color:#e2e8f0;font-size:12px}
 .more-tile>span:first-child{font-size:1.6rem}
 .more-tile.active{border-color:#12a077;background:rgba(18,160,119,.18);color:#6ee7b7}
+#topBar{position:sticky;top:0;z-index:30;margin:-1rem -1rem .25rem;padding:8px 12px;background:rgba(7,20,37,.97);border-bottom:1px solid #173250}
+#topMenu{position:absolute;right:10px;top:100%;z-index:46;display:flex;flex-direction:column;gap:4px;min-width:230px;padding:12px;border-radius:16px;background:#0e2038;border:1px solid #21426b;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+#topMenu.hidden{display:none}
+.alerts-pill{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.55);color:#fcd34d;font-size:12px;font-weight:700}
+.alerts-pill.pulse{animation:clPulse 2.2s infinite}
+@keyframes clPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}50%{box-shadow:0 0 0 6px rgba(245,158,11,0)}}
+#alertsListContainer{display:none;position:fixed;left:10px;right:10px;top:58px;max-height:68vh;overflow-y:auto;z-index:45;padding:10px;border-radius:16px;background:#0e2038;border:1px solid rgba(245,158,11,.5);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+#alertsBanner.open #alertsListContainer{display:block}
+.ov-strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none}
+.ov-strip::-webkit-scrollbar{display:none}
+.ov-w{min-width:150px;scroll-snap-align:start;border-radius:18px;padding:12px;background:linear-gradient(160deg,#12294a,#0c1f3a);border:1px solid #21426b;text-align:left;color:#e2e8f0;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.ov-w:active{transform:scale(.96)}
+.ov-w .t{font-size:11px;color:#9db4d3}.ov-w .n{font-size:26px;font-weight:800;line-height:1}.ov-w .s{font-size:10px;color:#9db4d3}
+#moreSheet{z-index:35!important}
+#moreSheet .more-panel{max-height:none!important;height:100%;border-radius:0;border-top:0;padding:14px 14px calc(150px + env(safe-area-inset-bottom,0px));background:rgba(7,20,37,.98)}
+#moreSheet .more-tile{background:transparent;border:0;padding:0;gap:6px;font-size:11px;color:#cbd5e1;text-align:center}
+#moreSheet .more-tile>span:first-child{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;background:linear-gradient(145deg,var(--c1,#2563eb),var(--c2,#1e3a8a));box-shadow:0 6px 14px rgba(0,0,0,.35)}
+#moreSheet .more-tile.active>span:first-child{outline:2px solid #6ee7b7;outline-offset:2px}
+#moreSheet .more-tile:nth-child(6n+1){--c1:#2563eb;--c2:#1e3a8a}
+#moreSheet .more-tile:nth-child(6n+2){--c1:#10b981;--c2:#065f46}
+#moreSheet .more-tile:nth-child(6n+3){--c1:#f59e0b;--c2:#b45309}
+#moreSheet .more-tile:nth-child(6n+4){--c1:#8b5cf6;--c2:#5b21b6}
+#moreSheet .more-tile:nth-child(6n+5){--c1:#ef4444;--c2:#991b1b}
+#moreSheet .more-tile:nth-child(6n+6){--c1:#06b6d4;--c2:#155e75}
 #aiDock{position:fixed;left:0;right:0;bottom:var(--navh,72px);z-index:39;padding:2px 12px 6px;display:none;pointer-events:none}
 #aiDock.show{display:block}
 #aiDock>*{pointer-events:auto}
@@ -643,59 +667,32 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <!-- APLICAÇÃO PRINCIPAL -->
   <div id="appShell" class="hidden max-w-6xl w-full mx-auto p-4 pb-28 space-y-4">
 
-    <!-- CABEÇALHO -->
-    <header class="card p-4 space-y-3 border-slate-800">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">
-            HR
-          </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-bold text-white">CondoLeve • Horizon Residence</h1>
-            <p class="text-xs text-slate-400">100 Unidades • 13 Andares • 3 Subsolos • Caxias do Sul/RS</p>
-          </div>
+    <!-- CABEÇALHO COMPACTO (estilo barra de notificação do celular) -->
+    <header id="topBar">
+      <div class="flex items-center gap-2">
+        <img src="logo-emblema.png" alt="" style="height:34px;width:34px;object-fit:contain;background:#f4f9f2;border-radius:10px;padding:3px" />
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
+          <p class="text-[10px] text-slate-400 truncate leading-tight">Síndico Samuel · Subsíndico Everson</p>
+          <span id="roleModeBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">🔧 Modo Zelador (Acesso Restrito)</span>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="roleModeBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">
-            🔧 Modo Zelador (Acesso Restrito)
-          </span>
-          <span id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            🟢 Conectado
-          </span>
-          <button id="exportWeekBtn" class="btn-secondary text-xs px-3 py-1.5 rounded-xl">
-            📄 Painel Semanal
-          </button>
-          <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25">
-            Sair
-          </button>
+        <div id="alertsBanner" class="hidden relative">
+          <button type="button" id="alertsToggle" class="alerts-pill pulse">🔔 <span id="alertsCountBadge">0</span></button>
+          <div id="alertsListContainer" class="space-y-1.5 text-xs text-amber-100"></div>
         </div>
+        <button type="button" id="topMenuBtn" class="px-2.5 py-1.5 rounded-xl text-lg text-slate-200" aria-label="Menu">⋮</button>
       </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-        <div class="text-xs text-slate-300 flex flex-wrap items-center gap-2">
-          <span>Sessão: <strong id="loggedUserEmail" class="text-emerald-400">—</strong></span>
-          <span class="text-slate-600">|</span>
-          <span>Semana: <strong id="currentWeekLabel" class="text-white">—</strong></span>
-          <span class="text-slate-600">|</span>
-          <span class="text-slate-400">Síndico: <strong class="text-slate-200">Samuel</strong> • Subsíndico: <strong class="text-slate-200">Everson</strong></span>
+      <div id="topMenu" class="hidden">
+        <p class="text-[11px] text-slate-300">Sessão: <strong id="loggedUserEmail" class="text-emerald-400">—</strong></p>
+        <p class="text-[11px] text-slate-300">Semana: <strong id="currentWeekLabel" class="text-white">—</strong></p>
+        <span id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 self-start">🟢 Conectado</span>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="exportWeekBtn" class="btn-secondary text-xs px-3 py-1.5 rounded-xl">📄 Painel Semanal</button>
+          <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
+          <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">
-            🔒 LGPD
-          </button>
-        </div>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v25</p>
       </div>
-
-      <!-- CENTRAL DE ALERTAS DO SÍNDICO / SUBSÍNDICO -->
-      <div id="alertsBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-bold text-amber-300">🔔 Alertas Ativos para Síndico (Samuel) & Subsíndico (Everson)</p>
-          <span id="alertsCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-bold">0</span>
-        </div>
-        <div id="alertsListContainer" class="space-y-1.5 text-xs text-amber-100"></div>
-      </div>
-
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
         <button data-tab="overview" class="tab-btn active px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">📊 Visão Geral & Gráficos</button>
@@ -1618,10 +1615,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   </nav>
   <div id="moreSheet" class="hidden fixed inset-0 z-50 no-print">
     <div id="moreBackdrop" class="absolute inset-0 bg-black/60"></div>
-    <div class="more-panel absolute bottom-0 inset-x-0 max-w-2xl mx-auto rounded-t-3xl p-4" style="max-height:80vh;overflow-y:auto;padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
-      <div class="w-10 h-1 rounded bg-slate-600 mx-auto mb-3"></div>
-      <p class="text-xs text-slate-400 mb-3">Mais opções</p>
-      <div class="grid grid-cols-3 gap-2">
+    <div class="more-panel absolute inset-0 overflow-y-auto">
+      <div class="max-w-2xl mx-auto">
+      <div class="flex items-center gap-2 mb-4">
+        <input id="lnSearch" class="flex-1 rounded-full bg-[#12294a] border border-[#21426b] px-4 py-2.5 text-sm text-white" placeholder="🔍 Buscar serviço..." autocomplete="off" />
+        <button type="button" id="lnClose" class="text-slate-300 text-xl px-3 py-1">✕</button>
+      </div>
+      <div class="grid grid-cols-4 gap-y-5 gap-x-2" id="lnGrid">
         <button type="button" data-navedit="1" class="more-tile" style="border-color:#12a077"><span>🧩</span><span>Personalizar barra</span></button>
         <button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button>
         <button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina</span></button>
@@ -1641,6 +1641,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button>
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
+      </div>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v25 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -3437,6 +3439,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function renderOvExtras() {
       const box = document.getElementById("ovExtras");
       if (!box || !currentUser || isAnyStaffRestricted()) return;
+      box.innerHTML = ovWidgets(); return;
       const open = mtOpenItems(), od = open.filter((m) => daysTo(m.nextDue) < 0).length, td = open.filter((m) => daysTo(m.nextDue) === 0).length, wk = open.filter((m) => daysTo(m.nextDue) > 0 && daysTo(m.nextDue) <= 7).length;
       const pct = open.length ? Math.round(((open.length - od) / open.length) * 100) : 100, t0 = todayIso(), mvs = (appState.moves || []).filter((m) => m.status === "Agendada" || m.status === "Em andamento");
       const c = (v, cls) => `<span class="font-extrabold ${cls}">${v}</span>`;
@@ -4542,6 +4545,58 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const sync = () => { const show = !bar.classList.contains("hidden"); dock.classList.toggle("show", show); document.body.classList.toggle("has-ai", show); document.documentElement.style.setProperty("--navh", (bar.offsetHeight || 72) + "px"); navDots(); };
       new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ["class"] });
       window.addEventListener("resize", sync); sync();
+    })();
+
+
+    // ============ PAINEL COM WIDGETS + CABEÇALHO COMPACTO ============
+    function ovRing(p, c, label) {
+      const r = 24, C = 2 * Math.PI * r, off = C * (1 - Math.min(100, Math.max(0, p)) / 100);
+      return `<svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="${r}" fill="none" stroke="#1e3a5f" stroke-width="7"/><circle cx="30" cy="30" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 30 30)"/><text x="30" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${label}</text></svg>`;
+    }
+    function ovBars(arr, c) {
+      const m = Math.max(1, ...arr);
+      return `<div class="flex items-end gap-1" style="height:34px">${arr.map((v) => `<span style="flex:1;height:${Math.max(10, Math.round((v / m) * 100))}%;background:${c};opacity:${v ? 1 : 0.25};border-radius:3px"></span>`).join("")}</div>`;
+    }
+    function ovWidgets() {
+      const t0 = todayIso(), mt = (appState.maintItems || []).filter((m) => m.status !== "Concluída" && m.nextDue);
+      const od = mt.filter((m) => m.nextDue < t0).length, td = mt.filter((m) => m.nextDue === t0).length, pct = mt.length ? Math.round(((mt.length - od) / mt.length) * 100) : 100;
+      const par = (typeof parcels !== "undefined" ? parcels : []), pend = par.filter((p) => p.status === "Recebida").length;
+      const week = Array.from({ length: 7 }, (_, i) => { const d = addDays(t0, i - 6); return par.filter((p) => (p.receivedAt || "").slice(0, 10) === d).length; });
+      const vi = (typeof vozItems !== "undefined" ? vozItems : []).filter(vozOpen), ur = vi.filter((i) => i.urg === "alta").length;
+      const rs = (appState.salaoReservas || []).filter((r) => r.status === "Confirmada" && r.date >= t0).sort((a, b) => a.date.localeCompare(b.date));
+      const mv = (appState.moves || []).filter((m) => (m.status === "Agendada" || m.status === "Em andamento") && m.date >= t0 && daysTo(m.date) <= 7).length;
+      const pl = appState.plans5w2h || [], done = pl.filter((x) => x.status === "Concluído").length, pp = pl.length ? Math.round((done / pl.length) * 100) : 0;
+      const nA = window.__alertsN || 0, hr = new Date().getHours(), sau = hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite";
+      const w = (go, t, body, s, extra) => `<button type="button" ${extra || `data-goto="${go}"`} class="ov-w"><span class="t">${t}</span>${body}<span class="s">${s}</span></button>`;
+      return `<div class="flex items-baseline justify-between px-1"><p class="text-sm font-bold text-white">${sau}! Visão do dia</p><p class="text-[10px] text-slate-500">deslize os painéis →</p></div>
+        <div class="ov-strip">
+          ${w("", "🔔 Avisos", `<span class="n ${nA ? "text-amber-300" : "text-emerald-300"}">${nA}</span>`, nA ? "toque para ver" : "tudo em dia", 'data-ov-alerts="1"')}
+          ${w("manutencao", "🔧 Manutenção", `<div class="flex items-center gap-2">${ovRing(pct, od ? "#f59e0b" : "#10b981", pct + "%")}<div class="s">${od} atrasada(s)<br>${td} hoje</div></div>`, "em dia")}
+          ${w("encomendas", "📦 Encomendas", `<span class="n ${pend ? "text-amber-300" : "text-emerald-300"}">${pend}</span>${ovBars(week, "#38bdf8")}`, "aguardando • últimos 7 dias")}
+          ${w("voz", "💡 Solicitações", `<span class="n ${ur ? "text-rose-400" : "text-sky-300"}">${vi.length}</span>`, ur + " urgente(s)")}
+          ${w("emails", "🎉 Salão", `<span class="n text-violet-300">${rs.length}</span>`, rs[0] ? "próxima: " + brDate(rs[0].date).slice(0, 5) : "sem reservas")}
+          ${w("mudancas", "🚚 Mudanças", `<span class="n text-sky-300">${mv}</span>`, "nos próximos 7 dias")}
+          ${w("triagem", "🌱 Melhorias", `<div class="flex items-center gap-2">${ovRing(pp, "#a78bfa", pp + "%")}<div class="s">${done}/${pl.length}<br>concluídas</div></div>`, "5W2H")}
+          ${w("docs", "📚 Atas e decisões", `<span class="n text-sky-300">${(appState.decisoes || []).length}</span>`, "decisões registradas")}
+        </div>`;
+    }
+    (function () {
+      const btn = document.getElementById("topMenuBtn"), menu = document.getElementById("topMenu"), ab = document.getElementById("alertsBanner"), tg = document.getElementById("alertsToggle");
+      btn.addEventListener("click", (e) => { e.stopPropagation(); menu.classList.toggle("hidden"); ab.classList.remove("open"); });
+      tg.addEventListener("click", (e) => { e.stopPropagation(); ab.classList.toggle("open"); menu.classList.add("hidden"); });
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("#topMenu button")) menu.classList.add("hidden");
+        else if (!e.target.closest("#topMenu") && !e.target.closest("#topMenuBtn")) menu.classList.add("hidden");
+        if (!e.target.closest("#alertsBanner") || e.target.closest("[data-alert-tab]")) ab.classList.remove("open");
+      });
+      document.getElementById("ovExtras").addEventListener("click", (e) => {
+        if (e.target.closest("[data-ov-alerts]") && !ab.classList.contains("hidden")) { e.stopPropagation(); window.scrollTo({ top: 0, behavior: "smooth" }); ab.classList.add("open"); }
+      });
+      document.getElementById("lnClose").addEventListener("click", closeMoreSheet);
+      document.getElementById("lnSearch").addEventListener("input", (e) => {
+        const q = vozNorm(e.target.value);
+        document.querySelectorAll("#lnGrid .more-tile").forEach((t) => { t.style.display = !q || vozNorm(t.textContent).includes(q) ? "" : "none"; });
+      });
     })();
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
@@ -7040,6 +7095,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       });
       vozAlerts().forEach((a) => alerts.push(a));
       mailAlerts().forEach((a) => alerts.push(a));
+      window.__alertsN = alerts.length;
       renderOvExtras();
 
       if (!alerts.length) {
