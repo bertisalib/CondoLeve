@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v35</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v36</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1453,6 +1453,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
             </div>
             <span class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 font-semibold">Projetos & Melhorias</span>
           </div>
+          <div class="flex gap-2"><button type="button" id="w5Imp" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬆ Importar planilha (CSV)</button><input type="file" id="w5File" accept=".csv,text/csv,text/plain" class="hidden" /></div>
 
           <form id="new5W2HForm" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1664,7 +1665,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v35 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v36 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -5099,6 +5100,41 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       ["inbApt", "inbNome", "inbTexto"].forEach((i) => { const el = document.getElementById(i); if (el) el.value = ""; });
       const sg = document.getElementById("inbSug"); if (sg) sg.textContent = "";
       renderAll(); await saveState();
+    });
+
+
+    // ============ 5W2H: IMPORTAR PLANILHA (O que; Por que; Onde; Quando; Quem; Como; Quanto; Status) ============
+    document.getElementById("w5Imp").addEventListener("click", () => { const f = document.getElementById("w5File"); f.value = ""; f.click(); });
+    document.getElementById("w5File").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0]; if (!file || !currentUser) return;
+      try {
+        const rows = morParseCsv(await file.text()); if (rows.length < 2) return alert("A planilha está vazia.");
+        const nz = (x) => vozNorm(String(x || "")).trim(), h = rows[0].map(nz);
+        const col = (...ks) => h.findIndex((x) => ks.some((k) => x.startsWith(k)));
+        const c = { what: col("o que", "what", "acao"), why: col("por que", "porque", "why"), where: col("onde", "where"), when: col("quando", "when"), who: col("quem", "who"), how: col("como", "how"), cost: col("quanto", "custo", "how much"), st: col("status", "situa") };
+        if (c.what < 0) return alert('Não achei a coluna "O que" na primeira linha.');
+        const v = (r, k) => (c[k] >= 0 ? String(r[c[k]] || "").trim() : "");
+        const stMap = (x) => { const n = nz(x); return n.startsWith("conclu") ? "Concluído" : n.includes("andamento") || n.includes("execu") ? "Em andamento" : n.includes("planej") || n.includes("triagem") ? "Triagem" : "Pendente Síndico"; };
+        const costFmt = (x) => { const n = nz(x); if (!n || n === "?" || n.includes("definir")) return "A definir"; if (/^0+([.,]0+)?$/.test(n)) return "Sem custo"; return /^[\d.,]+$/.test(n) ? "R$ " + x : x; };
+        const when2date = (x) => { const m = String(x).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0"); const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]; const k = String(x).toLowerCase().match(/([a-zç]{3})[a-zç]*\/(\d{2,4})/); if (k && meses.indexOf(k[1]) >= 0) { const y = k[2].length === 2 ? "20" + k[2] : k[2]; return y + "-" + String(meses.indexOf(k[1]) + 1).padStart(2, "0") + "-01"; } return ""; };
+        const list = rows.slice(1).map((r) => ({ what: v(r, "what"), why: v(r, "why"), where: v(r, "where"), when: v(r, "when"), who: v(r, "who"), how: v(r, "how"), cost: v(r, "cost"), st: v(r, "st") })).filter((x) => x.what);
+        if (!list.length) return alert("Nenhuma ação encontrada na planilha.");
+        const plans = appState.plans5w2h = Array.isArray(appState.plans5w2h) ? appState.plans5w2h : [];
+        const simil = (x) => { const t = docTokens(x.what); return plans.find((p) => { const pt = docTokens(p.what || ""); const k = t.filter((w) => pt.includes(w)).length; return k >= Math.min(2, t.length) && k > 0; }); };
+        const dups = list.map((x) => ({ x, p: simil(x) })).filter((y) => y.p);
+        if (!confirm("Importar " + list.length + " ação(ões) para o 5W2H?" + (dups.length ? "\n\n" + dups.length + " parecem já existir no app:\n" + dups.slice(0, 8).map((y) => "• " + y.x.what + "  ≈  " + y.p.what).join("\n") : ""))) return;
+        const pular = dups.length ? confirm("Pular as " + dups.length + " parecidas?\n\nOK = pular (recomendado)\nCancelar = importar todas mesmo assim") : false;
+        const now = new Date().toISOString(), by = (typeof w2hWho === "function" ? w2hWho() : "") || "Importação";
+        let n = 0;
+        list.forEach((x, i) => {
+          if (pular && dups.some((y) => y.x === x)) return;
+          const cr = when2date(x.when);
+          plans.unshift({ id: "w_imp_" + Date.now() + "_" + i, apartment: "Área Comum (Sem Apto)", where: x.where || "Áreas comuns", what: x.what, why: x.why, who: x.who || "A definir", daysToResolve: 0, createdAt: cr ? new Date(cr + "T12:00:00").toISOString() : now, dueDate: "", how: x.how || "A definir", cost: costFmt(x.cost), status: stMap(x.st), photoData: "", origem: "planilha", log: [{ at: now, by, text: "Importado da planilha" + (x.when ? " • Quando: " + x.when : "") + (x.st ? " • Status na planilha: " + x.st : "") }] });
+          n++;
+        });
+        renderAll(); await saveState();
+        alert(n + " ação(ões) importada(s). O prazo ficou \"a definir\": abra ✏️ Editar em cada uma para pôr a data.");
+      } catch (err) { alert("Não foi possível importar: " + err.message); }
     });
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
