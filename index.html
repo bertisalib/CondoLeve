@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v29</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v30</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -699,7 +699,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button data-tab="zeladoria" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🔧 Zelador (Evandro)</button>
         <button data-tab="limpeza" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🧹 Limpeza (Dona Sandra)</button>
         <button data-tab="salao" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🎉 Salão (Check-in/out & Itens)</button>
-        <button data-tab="triagem" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🏢 Aptos, Triagem IA & 5W2H</button>
+        <button data-tab="triagem" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">🏢 Aptos & Triagem</button>
+        <button data-tab="planos" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">📋 Planos 5W2H</button>
         <button data-tab="qrcodes" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">📱 Gerar QR & Leitor</button>
         <button data-tab="encomendas" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">📦 Encomendas</button>
         <button data-tab="moradores" class="tab-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">👥 Moradores</button>
@@ -1090,13 +1091,28 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
             🚨 1. Triagem & Histórico por Apto (Ocorrências / Manutenção)
           </button>
           <button type="button" id="subTab5w2hBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-            📋 2. Planos de Ação & Melhorias (5W2H)
+            📋 Planos 5W2H (aba própria) →
           </button>
         </div>
-        <span class="text-[11px] text-slate-400">Histórico por apartamento, ocorrências e projetos 5W2H</span>
+        <span class="text-[11px] text-slate-400">Entradas do WhatsApp/Gmail, ocorrências e solicitações a tratar</span>
       </div>
 
       <div id="panelSubTriagem" class="space-y-4">
+        <div id="inboxCard" class="card p-4 space-y-3 border-cyan-500/30">
+          <div><h2 class="text-sm font-bold text-white">📥 Nova entrada (WhatsApp / Gmail / presencial)</h2>
+          <p class="text-[11px] text-slate-400">Cole a mensagem do morador. O app sugere o tipo e você escolhe o destino: <strong>tratar agora</strong> (ocorrência/solicitação) ou <strong>5W2H</strong> (projeto/melhoria).</p></div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="inbCanal" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white"><option>WhatsApp</option><option>Gmail</option><option>Presencial</option></select>
+            <input id="inbApt" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white" placeholder="Apto (ex.: 103)" />
+            <input id="inbNome" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white" placeholder="Nome (opc.)" />
+          </div>
+          <textarea id="inbTexto" rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" placeholder="Cole aqui a mensagem do morador..."></textarea>
+          <p id="inbSug" class="text-[11px] text-cyan-300"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-inb="tri" class="btn-primary py-2.5 rounded-xl text-xs font-bold">🗣️ A tratar (Triagem)</button>
+            <button type="button" data-inb="5w" class="btn-secondary py-2.5 rounded-xl text-xs font-bold">📋 Vai para o 5W2H</button>
+          </div>
+        </div>
         <div class="card p-4 space-y-3 border-amber-500/30">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1400,6 +1416,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <div class="flex flex-wrap gap-1.5">
             <button type="button" data-tfilter="Todos" class="filter-triage px-2.5 py-1 rounded-lg text-[11px] bg-emerald-500 text-white font-semibold">Todos</button>
             <button type="button" data-tfilter="Ocorrência de Morador" class="filter-triage px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-rose-300">🗣️ Ocorrências Morador</button>
+            <button type="button" data-tfilter="Solicitação de Morador" class="filter-triage px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-cyan-300">📩 Solicitações</button>
             <button type="button" data-tfilter="Ressarcimento / Dano" class="filter-triage px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-sky-300">💰 Ressarcimentos</button>
             <button type="button" data-tfilter="Manutenção / Garantia" class="filter-triage px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-amber-300">🔧 Manutenção / Garantia</button>
             <button type="button" data-tfilter="Pendente Síndico" class="filter-triage px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 text-purple-300">🔔 Pendentes</button>
@@ -1409,7 +1426,25 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         </div>
       </div>
 
-      <div id="panelSub5w2h" class="hidden space-y-4">
+
+    </section>
+
+    <!-- ABA 5: QR CODES & LEITOR -->
+    <div id="zelNav" class="hidden grid grid-cols-2 gap-2">
+      <button type="button" data-znav="zeladoria" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🔧 Minha rotina</button>
+      <button type="button" data-znav="encomendas" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">📦 Encomendas</button>
+      <button type="button" data-znav="manutencao" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🔧 Manutenção</button>
+      <button type="button" data-znav="mudancas" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🚚 Mudanças</button>
+    </div>
+    <section id="tab-encomendas" class="tab-panel hidden space-y-4"><div id="encRoot" class="space-y-4"></div></section>
+    <section id="tab-moradores" class="tab-panel hidden space-y-4"><div id="morRoot" class="space-y-3"></div></section>
+    <section id="tab-manutencao" class="tab-panel hidden space-y-4"><div id="mtRoot" class="space-y-3"></div></section>
+    <section id="tab-mudancas" class="tab-panel hidden space-y-4"><div id="mvRoot" class="space-y-3"></div></section>
+    <section id="tab-config" class="tab-panel hidden space-y-4"><div id="cfgRoot" class="space-y-3"></div></section>
+    <section id="tab-voz" class="tab-panel hidden space-y-4"><div id="vozRoot" class="space-y-3"></div></section>
+    <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
+    <section id="tab-planos" class="tab-panel hidden space-y-4">
+      <div id="panelSub5w2h" class="space-y-4">
         <div class="card p-4 space-y-3 border-purple-500/30">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1507,21 +1542,6 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         </div>
       </div>
     </section>
-
-    <!-- ABA 5: QR CODES & LEITOR -->
-    <div id="zelNav" class="hidden grid grid-cols-2 gap-2">
-      <button type="button" data-znav="zeladoria" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🔧 Minha rotina</button>
-      <button type="button" data-znav="encomendas" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">📦 Encomendas</button>
-      <button type="button" data-znav="manutencao" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🔧 Manutenção</button>
-      <button type="button" data-znav="mudancas" class="btn-secondary flex-1 py-2.5 rounded-xl text-sm">🚚 Mudanças</button>
-    </div>
-    <section id="tab-encomendas" class="tab-panel hidden space-y-4"><div id="encRoot" class="space-y-4"></div></section>
-    <section id="tab-moradores" class="tab-panel hidden space-y-4"><div id="morRoot" class="space-y-3"></div></section>
-    <section id="tab-manutencao" class="tab-panel hidden space-y-4"><div id="mtRoot" class="space-y-3"></div></section>
-    <section id="tab-mudancas" class="tab-panel hidden space-y-4"><div id="mvRoot" class="space-y-3"></div></section>
-    <section id="tab-config" class="tab-panel hidden space-y-4"><div id="cfgRoot" class="space-y-3"></div></section>
-    <section id="tab-voz" class="tab-panel hidden space-y-4"><div id="vozRoot" class="space-y-3"></div></section>
-    <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
     <section id="tab-emails" class="tab-panel hidden space-y-4"><div id="emailsRoot" class="space-y-3"></div></section>
     <section id="tab-ia" class="tab-panel hidden space-y-4"><div id="iaRoot" class="space-y-3"></div></section>
     <section id="tab-mural" class="tab-panel hidden space-y-4"><div id="muralRoot" class="space-y-3"></div></section>
@@ -1627,7 +1647,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button>
         <button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina</span></button>
         <button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button>
-        <button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/5W2H</span></button>
+        <button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button>
+        <button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button>
         <button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button>
         <button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button>
         <button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button>
@@ -1643,7 +1664,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v29 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v30 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1984,6 +2005,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (typeof navDots === "function") navDots();
 
       if (target === "overview") renderCharts();
+      if (target === "planos") { try { render5W2HList(); } catch (_) {} }
       if (target === "qrcodes") renderQrCards();
       if (target === "salao") renderSalaoModule();
       if (target === "assembleia") renderAssembleia();
@@ -4091,6 +4113,22 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       return `<div class="card p-3 flex items-center justify-between gap-2" data-card-id="${esc(r.id)}"><div><p class="text-xs font-bold text-white">${brDate(r.date)} • Apto ${esc(r.apt)}${r.name ? " • " + esc(r.name) : ""}</p><p class="text-[10px] ${st[1]}">${st[0]}${r.hora ? " • " + esc(r.hora) : ""}${r.origem === "email" ? " • via e-mail" : ""}</p></div>
         <div class="flex gap-1">${r.status === "Confirmada" ? `<button type="button" data-rs-wa="${esc(r.id)}" class="btn-secondary px-2 py-1.5 rounded-lg text-[11px]">💬</button><button type="button" data-rs-cancel="${esc(r.id)}" class="btn-secondary px-2 py-1.5 rounded-lg text-[11px] text-rose-300">Cancelar</button>` : ""}</div></div>`;
     }
+    let mailSyncMsg = "";
+    function setSyncMsg(t) { mailSyncMsg = t; const el = document.getElementById("mailSyncMsg"); if (el) el.textContent = t; }
+    async function mailCmd(tipo) {
+      const dias = Number((document.getElementById("mailDias") || {}).value) || 10, id = "cmd_" + Date.now();
+      setSyncMsg("⏳ Pedido enviado. O leitor atende em até 1 minuto...");
+      let un = null, to = null;
+      try {
+        await setDoc(doc(db, "iaPedidos", id), { id, tipo, dias, status: "novo", prompt: "", createdAt: new Date().toISOString() });
+        un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
+          const d = sn.data(); if (!d) return;
+          if (d.status === "processando") setSyncMsg("⚙️ Lendo o Gmail agora...");
+          if (d.status === "pronto" || d.status === "erro") { setSyncMsg((d.status === "pronto" ? "✅ " : "⚠️ ") + (d.resposta || d.status)); if (un) un(); clearTimeout(to); }
+        });
+        to = setTimeout(() => { if (un) un(); setSyncMsg("⚠️ O leitor não respondeu. Confira se o gatilho processarPedidosIA está instalado e se o Código.gs novo foi colado."); }, 240000);
+      } catch (e) { setSyncMsg("⚠️ Não foi possível enviar o pedido: " + e.message); }
+    }
     function renderEmails() {
       const root = document.getElementById("emailsRoot"); if (!root) return;
       const t0 = todayIso(), pend = mailPend().sort((a, b) => String(b.recebidoEm).localeCompare(String(a.recebidoEm)));
@@ -4098,6 +4136,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       root.innerHTML = `<div class="card p-4 space-y-2"><h2 class="text-sm font-bold text-white">📥 E-mails e reservas do salão</h2>
         <p class="text-[11px] text-slate-400">O leitor do Gmail do condomínio traz os e-mails para esta fila. Você confere e confirma antes de valer. Nada é criado ou cancelado sozinho.</p>
         <div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold ${pend.length ? "text-amber-300" : "text-emerald-300"}">${pend.length}</p><p class="text-[10px] text-slate-400">Para revisar</p></div><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold text-sky-300">${rsvList().filter((r) => r.status === "Confirmada" && r.date >= t0).length}</p><p class="text-[10px] text-slate-400">Reservas futuras</p></div><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold text-rose-300">${rsvList().filter((r) => r.status === "Cancelada").length}</p><p class="text-[10px] text-slate-400">Canceladas</p></div></div></div>
+        <div class="card p-3 space-y-2 border-sky-500/30"><p class="text-[11px] text-slate-300">🔄 O leitor busca sozinho a cada 10 minutos. Se precisar agora, force por aqui (leva até 1 minuto):</p>
+          <div class="grid grid-cols-3 gap-2"><select id="mailDias" class="${inpCls}"><option value="3">3 dias</option><option value="10" selected>10 dias</option><option value="30">30 dias</option><option value="60">60 dias</option></select>
+          <button type="button" data-mi-cmd="sync" class="btn-primary py-2 rounded-lg text-[11px]">🔄 Buscar agora</button>
+          <button type="button" data-mi-cmd="reler" class="btn-secondary py-2 rounded-lg text-[11px]">📚 Reler tudo</button></div>
+          <p id="mailSyncMsg" class="text-[11px] text-sky-300">${esc(mailSyncMsg)}</p>
+          <p class="text-[10px] text-slate-500">"Reler tudo" atualiza também o texto completo dos e-mails já lidos. Dica: no Gmail, a etiqueta <strong>CondoLeve-ler</strong> manda qualquer e-mail para esta fila.</p></div>
         <p class="text-xs font-bold text-white px-1">Fila de revisão</p>
         ${pend.length > 1 ? `<div class="card p-3 space-y-2 border-emerald-500/30"><p class="text-[11px] text-slate-300">Atalhos para a fila inteira (os e-mails do sistema de agendamento são confiáveis):</p><div class="grid grid-cols-2 gap-2"><button type="button" data-mi-bulk="all" class="btn-primary py-2 rounded-lg text-[11px]">✅ Processar todos</button><button type="button" data-mi-bulk="past" class="btn-secondary py-2 rounded-lg text-[11px]">🧹 Ignorar os passados</button></div><p class="text-[10px] text-slate-500">Processar todos: reservas viram reservas, cancelamentos cancelam, e-mails com data que já passou são ignorados. Os sem apartamento ou data ficam para você conferir.</p></div>` : ""}
         ${pend.map(mailCard).join("") || '<p class="text-xs text-slate-400 text-center py-4">Nenhum e-mail pendente.</p>'}
@@ -4115,6 +4159,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     document.getElementById("emailsRoot").addEventListener("click", async (e) => {
       const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
       if (d.miBulk) return mailBulk(d.miBulk);
+      if (d.miCmd) return mailCmd(d.miCmd);
       if (t.id === "rsAdd") {
         const g = (id) => (document.getElementById(id).value || "").trim(), apt = g("rsApt"), date = g("rsDate");
         if (!apt || !date) return alert("Informe apartamento e data.");
@@ -4355,7 +4400,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     // ============ BARRA INFERIOR PERSONALIZÁVEL + DESLIZAR PARA TROCAR DE TELA ============
     const NAV_ALL = [
       { id: "overview", i: "📊", l: "Painel" }, { id: "zeladoria", i: "✅", l: "Rotina" }, { id: "limpeza", i: "🧹", l: "Limpeza" }, { id: "salao", i: "🎉", l: "Salão" },
-      { id: "triagem", i: "🏢", l: "Aptos / 5W2H", s: "Aptos" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
+      { id: "triagem", i: "🏢", l: "Aptos / Triagem", s: "Aptos" }, { id: "planos", i: "📋", l: "Planos 5W2H", s: "5W2H" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
       { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
       { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
       { id: "mural", i: "📣", l: "Mural" }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
@@ -4605,7 +4650,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           ${w("voz", "💡 Solicitações", `<span class="n ${ur ? "text-rose-400" : "text-sky-300"}">${vi.length}</span>`, ur + " urgente(s)")}
           ${w("emails", "🎉 Salão", `<span class="n text-violet-300">${rs.length}</span>`, rs[0] ? "próxima: " + brDate(rs[0].date).slice(0, 5) : "sem reservas")}
           ${w("mudancas", "🚚 Mudanças", `<span class="n text-sky-300">${mv}</span>`, "nos próximos 7 dias")}
-          ${w("triagem", "🌱 Melhorias", `<div class="flex items-center gap-2">${ovRing(pp, "#a78bfa", pp + "%")}<div class="s">${done}/${pl.length}<br>concluídas</div></div>`, "5W2H")}
+          ${w("planos", "🌱 Melhorias", `<div class="flex items-center gap-2">${ovRing(pp, "#a78bfa", pp + "%")}<div class="s">${done}/${pl.length}<br>concluídas</div></div>`, "5W2H")}
           ${w("docs", "📚 Atas e decisões", `<span class="n text-sky-300">${(appState.decisoes || []).length}</span>`, "decisões registradas")}
         </div>`;
     }
@@ -4756,6 +4801,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <p class="text-xs font-bold text-white">🔎 Análise: <span class="${tc[a.tipo] || ""}">${esc(a.tipo)}</span> com ${a.topics.length} tema(s)</p>
         <p class="text-[10px] text-slate-400">Toque num tema para marcar/desmarcar. Os parecidos já existentes vêm desmarcados.</p>${rows}
         <div class="grid grid-cols-2 gap-2"><button type="button" data-mi-act="an-sug" data-mi-id="${esc(m.id)}" class="btn-primary py-2 rounded-lg text-[11px]">💡 Registrar ${n} como ${esc(a.tipo.toLowerCase())}</button><button type="button" data-mi-act="an-5w" data-mi-id="${esc(m.id)}" class="btn-primary py-2 rounded-lg text-[11px]">📋 Criar ${n} no 5W2H</button></div>
+        <button type="button" data-mi-act="an-tri" data-mi-id="${esc(m.id)}" class="btn-secondary w-full py-2 rounded-lg text-[11px]">🗣️ Mandar ${n} para tratar (Triagem)</button>
         <button type="button" data-mi-act="an-reply" data-mi-id="${esc(m.id)}" class="btn-secondary w-full py-2 rounded-lg text-[11px]">✉️ Preparar resposta ao morador</button>
         ${a.reply != null ? `<textarea id="mrTxt_${esc(m.id)}" rows="12" class="${inpCls} text-[11px]">${esc(a.reply)}</textarea><div class="grid grid-cols-2 gap-2"><button type="button" data-mi-act="re-gmail" data-mi-id="${esc(m.id)}" class="btn-primary py-2 rounded-lg text-[11px]">✉️ Abrir no Gmail</button><button type="button" data-mi-act="re-copy" data-mi-id="${esc(m.id)}" class="btn-secondary py-2 rounded-lg text-[11px]">📋 Copiar resposta</button></div>` : ""}
         <button type="button" data-mi-act="an-close" data-mi-id="${esc(m.id)}" class="text-[10px] text-slate-400 underline">fechar análise</button></div>`;
@@ -4796,6 +4842,17 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           await mailMark(m.id, { status: "tratado", resultado: sel.length + " tema(s) registrados em Sugestões", tratadoEm: now });
           delete mailAn[m.id]; alert(sel.length + " tema(s) registrados na aba Sugestões."); renderEmails();
         } catch (er) { alert("Não foi possível registrar: " + er.message); }
+        return;
+      }
+      if (act === "an-tri") {
+        if (!Array.isArray(appState.triageItems)) appState.triageItems = [];
+        sel.forEach((t, i) => {
+          const tr = vozTriage(t.title + " " + t.body, a.tipo), due = new Date(Date.now() + 7 * 86400000), rec = a.tipo === "Reclamação";
+          appState.triageItems.unshift({ id: "tr_em_" + Date.now() + "_" + i, category: rec ? "Ocorrência de Morador" : "Solicitação de Morador", apartment: "Área Comum (Sem Apto)", complainantApt: apt || "", area: tr.cat === "Outros" ? "Áreas comuns" : tr.cat, draft: "[Gmail" + (apt ? " • Apto " + apt : "") + "] " + t.title, aiClassification: a.tipo + " • " + tr.cat + " • urgência " + tr.urg, who: "Síndico (Samuel)", daysToResolve: 7, createdAt: now, dueDate: due.toISOString(), actionNote: t.body.slice(0, 400), status: "Pendente Síndico", photoData: "" });
+        });
+        renderAll(); await saveState();
+        await mailMark(m.id, { status: "tratado", resultado: sel.length + " tema(s) enviados para tratar (Triagem)", tratadoEm: now });
+        delete mailAn[m.id]; alert(sel.length + " tema(s) enviados para Aptos → Triagem (aba Solicitações)."); renderEmails();
         return;
       }
       if (act === "an-5w") {
@@ -4872,6 +4929,40 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         close(); renderAll(); await saveState();
       };
     };
+
+
+    // ============ TRIAGEM: NOVA ENTRADA (WHATSAPP / GMAIL / PRESENCIAL) ============
+    function inbRead() {
+      const g = (id) => (document.getElementById(id) || {}).value || "";
+      return { canal: g("inbCanal"), apt: g("inbApt").trim(), nome: g("inbNome").trim(), texto: g("inbTexto").trim() };
+    }
+    document.addEventListener("input", (e) => {
+      if (e.target.id !== "inbTexto") return;
+      const t = e.target.value.trim(), el = document.getElementById("inbSug"); if (!el) return;
+      if (t.length < 15) { el.textContent = ""; return; }
+      const tipo = mailTipoTxt(t), tr = vozTriage(t, tipo);
+      el.textContent = "Sugestão: " + tipo + " • " + tr.cat + " • urgência " + tr.urg + ((tipo === "Sugestão") ? " → provavelmente vai para o 5W2H" : " → provavelmente a tratar");
+    });
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-inb]"); if (!b || !currentUser || isAnyStaffRestricted()) return;
+      const v = inbRead(); if (v.texto.length < 5) return alert("Cole a mensagem do morador primeiro.");
+      const tipo = mailTipoTxt(v.texto), tr = vozTriage(v.texto, tipo), now = new Date().toISOString();
+      const titulo = v.texto.split("\n")[0].replace(/\s+/g, " ").slice(0, 90), tag = "[" + v.canal + (v.apt ? " • Apto " + v.apt : "") + "] ";
+      const sim = mailSimilar({ title: titulo, body: v.texto.slice(0, 900) });
+      if (sim && !confirm("⚠️ Já existe algo parecido em " + sim.c.src + ":\n\"" + sim.c.label + "\" (" + sim.c.extra + ")\n\nCriar mesmo assim?")) return;
+      if (b.dataset.inb === "tri") {
+        if (!Array.isArray(appState.triageItems)) appState.triageItems = [];
+        appState.triageItems.unshift({ id: "tr_in_" + Date.now(), category: tipo === "Reclamação" ? "Ocorrência de Morador" : "Solicitação de Morador", apartment: "Área Comum (Sem Apto)", complainantApt: v.apt || "", area: tr.cat === "Outros" ? "Áreas comuns" : tr.cat, draft: tag + titulo, aiClassification: tipo + " • " + tr.cat + " • urgência " + tr.urg, who: "Síndico (Samuel)", daysToResolve: 7, createdAt: now, dueDate: new Date(Date.now() + 7 * 86400000).toISOString(), actionNote: v.texto.slice(0, 500), status: "Pendente Síndico", photoData: "", canal: v.canal });
+        alert("Enviado para a Triagem (lista abaixo).");
+      } else {
+        if (!Array.isArray(appState.plans5w2h)) appState.plans5w2h = [];
+        appState.plans5w2h.unshift({ id: "w_in_" + Date.now(), apartment: "Área Comum (Sem Apto)", where: tr.cat === "Outros" ? "Áreas comuns" : tr.cat, what: titulo, why: "Via " + v.canal + (v.apt ? " (apto " + v.apt + ")" : "") + ": " + v.texto.slice(0, 200), who: "Síndico (Samuel)", daysToResolve: 30, createdAt: now, dueDate: new Date(Date.now() + 30 * 86400000).toISOString(), how: "Levantar custos e orçamentos, priorizar com o conselho e incluir no planejamento", cost: "A definir", status: "Pendente Síndico", photoData: "" });
+        alert("Criado no 5W2H (status: Em análise / Orçamento). Abra Mais → Planos 5W2H para completar.");
+      }
+      ["inbApt", "inbNome", "inbTexto"].forEach((i) => { const el = document.getElementById(i); if (el) el.value = ""; });
+      const sg = document.getElementById("inbSug"); if (sg) sg.textContent = "";
+      renderAll(); await saveState();
+    });
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
@@ -6569,10 +6660,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         subTabTriagemBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-white shadow";
         subTab5w2hBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
       } else {
-        panelSubTriagem.classList.add("hidden");
-        panelSub5w2h.classList.remove("hidden");
-        subTab5w2hBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white shadow";
-        subTabTriagemBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+        switchMainTab("planos");
       }
     }
     subTabTriagemBtn.addEventListener("click", () => switchSubTab4("triagem"));
@@ -7220,7 +7308,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
               ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
               : t.category === "Manutenção / Garantia"
                 ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                : "bg-purple-500/20 text-purple-300 border-purple-500/40";
+                : t.category === "Solicitação de Morador"
+                  ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
+                  : "bg-purple-500/20 text-purple-300 border-purple-500/40";
 
           const statusBadge = t.status === "Concluído"
             ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
@@ -7356,9 +7446,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         if (p.status === "Concluído") return;
         const info = computeDeadlineInfo(p);
         if (p.status === "Pendente Síndico") {
-          alerts.push({ tab: "triagem", id: p.id, text: `📋 [5W2H • Análise Síndico] "${p.what}" (${p.where}) aguardando decisão.` });
+          alerts.push({ tab: "planos", id: p.id, text: `📋 [5W2H • Análise Síndico] "${p.what}" (${p.where}) aguardando decisão.` });
         } else if (info.overdue || info.urgent) {
-          alerts.push({ tab: "triagem", id: p.id, text: `⏰ [Prazo 5W2H] "${p.what}" — ${info.text} (Resp: ${p.who}).` });
+          alerts.push({ tab: "planos", id: p.id, text: `⏰ [Prazo 5W2H] "${p.what}" — ${info.text} (Resp: ${p.who}).` });
         }
       });
 
