@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v34</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v35</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1664,7 +1664,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v34 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v35 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -4708,12 +4708,27 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         pn.addEventListener("click", (e) => { if (e.target === pn || e.target.closest("#aiClose")) { pn.remove(); return; } const dop = e.target.closest("[data-doc-open]"); if (dop) { openDocViewer(dop.dataset.docOpen); return; } const c = e.target.closest("[data-ai-chip]"); if (c) ask(c.dataset.aiChip); });
         pn.querySelector("#aiSend").addEventListener("click", () => ask(inp.value));
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") ask(inp.value); });
+        let micRec = null;
         pn.querySelector("#aiMic").addEventListener("click", () => {
+          const btn = pn.querySelector("#aiMic"), ph = "Pergunte ao CondoLeve...";
+          if (micRec) { try { micRec.stop(); } catch (_) {} return; }
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) return alert("Este navegador não permite ditar por voz aqui. Use o teclado do celular (microfone do teclado).");
-          const r = new SR(); r.lang = "pt-BR"; r.interimResults = false;
-          r.onresult = (ev) => { const tx = ev.results[0][0].transcript; inp.value = tx; ask(tx); };
-          r.onerror = () => {}; try { r.start(); } catch (_) {}
+          if (!SR) return alert("Este navegador não permite ditar por voz aqui. Use o microfone do teclado do celular.");
+          const r = new SR(); r.lang = "pt-BR"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+          let finalTx = "", liveTx = "", erro = "";
+          const reset = () => { micRec = null; btn.textContent = "🎤"; btn.style.background = ""; btn.style.borderColor = ""; inp.placeholder = ph; };
+          r.onstart = () => { micRec = r; btn.textContent = "⏹️"; btn.style.background = "#b91c1c"; btn.style.borderColor = "#ef4444"; inp.value = ""; inp.placeholder = "🎙️ Ouvindo... pode falar"; if (navigator.vibrate) navigator.vibrate(15); };
+          r.onresult = (ev) => {
+            liveTx = ""; finalTx = "";
+            for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) finalTx += t; else liveTx += t; }
+            inp.value = (finalTx + " " + liveTx).trim();
+          };
+          r.onerror = (ev) => {
+            const m = { "not-allowed": "O app não tem permissão de microfone. No Chrome: toque no cadeado ao lado do endereço → Permissões → Microfone → Permitir.", "service-not-allowed": "O reconhecimento de voz do Google está bloqueado neste modo. Abra o CondoLeve pelo Chrome (não pelo ícone instalado) ou use o microfone do teclado.", "no-speech": "Não ouvi nada. Toque no 🎤 e fale logo em seguida.", "audio-capture": "Não encontrei o microfone. Feche outros apps que estejam usando o microfone e tente de novo.", "network": "O reconhecimento de voz precisa de internet. Confira a conexão e tente de novo.", "language-not-supported": "O português não está disponível no reconhecimento de voz deste aparelho. Use o microfone do teclado." };
+            erro = ev.error; if (ev.error !== "aborted") alert(m[ev.error] || ("Não foi possível usar a voz (" + ev.error + "). Use o microfone do teclado."));
+          };
+          r.onend = () => { const tx = (finalTx || liveTx || inp.value || "").trim(); reset(); if (tx && !erro) ask(tx); };
+          try { r.start(); } catch (e) { reset(); alert("Não foi possível iniciar o microfone: " + e.message); }
         });
         pn._ask = ask;
       }
