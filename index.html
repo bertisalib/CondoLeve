@@ -1508,6 +1508,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     <section id="tab-mudancas" class="tab-panel hidden space-y-4"><div id="mvRoot" class="space-y-3"></div></section>
     <section id="tab-config" class="tab-panel hidden space-y-4"><div id="cfgRoot" class="space-y-3"></div></section>
     <section id="tab-voz" class="tab-panel hidden space-y-4"><div id="vozRoot" class="space-y-3"></div></section>
+    <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
+    <section id="tab-emails" class="tab-panel hidden space-y-4"><div id="emailsRoot" class="space-y-3"></div></section>
     <section id="tab-ia" class="tab-panel hidden space-y-4"><div id="iaRoot" class="space-y-3"></div></section>
     <section id="tab-mural" class="tab-panel hidden space-y-4"><div id="muralRoot" class="space-y-3"></div></section>
 
@@ -1601,16 +1603,23 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
   </nav>
   <div id="moreSheet" class="hidden fixed inset-0 z-50 no-print">
     <div id="moreBackdrop" class="absolute inset-0 bg-black/60"></div>
-    <div class="more-panel absolute bottom-0 inset-x-0 max-w-2xl mx-auto rounded-t-3xl p-4" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
+    <div class="more-panel absolute bottom-0 inset-x-0 max-w-2xl mx-auto rounded-t-3xl p-4" style="max-height:80vh;overflow-y:auto;padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
       <div class="w-10 h-1 rounded bg-slate-600 mx-auto mb-3"></div>
       <p class="text-xs text-slate-400 mb-3">Mais opções</p>
       <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-navedit="1" class="more-tile" style="border-color:#12a077"><span>🧩</span><span>Personalizar barra</span></button>
+        <button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button>
+        <button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina</span></button>
+        <button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button>
+        <button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/5W2H</span></button>
         <button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button>
         <button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button>
         <button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button>
         <button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button>
         <button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button>
         <button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button>
+        <button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button>
+        <button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button>
         <button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button>
         <button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button>
         <button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button>
@@ -1967,6 +1976,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (target === "mural") renderMural();
       if (target === "voz") renderVoz();
       if (target === "ia") renderIa();
+      if (target === "emails") renderEmails();
+      if (target === "docs") renderDocs();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -2040,10 +2051,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         if (salaoInventoryAdminBox) salaoInventoryAdminBox.classList.remove("hidden");
 
         bottomNavBar.classList.remove("hidden");
-        bottomNavContainer.className = "max-w-2xl mx-auto grid grid-cols-5 gap-1";
-        bottomNavContainer.querySelectorAll(".bottom-nav-btn").forEach((btn) => {
-          btn.classList.remove("hidden");
-        });
+        buildNav();
         switchMainTab(activeTabName);
       }
     }
@@ -2514,6 +2522,9 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       };
 
       try {
+        try { await auth.authStateReady(); } catch (_) {}
+        await ensureResidentAuth();
+        if (!auth.currentUser) throw new Error("sem login anônimo (ative o método Anônimo em Authentication > Método de login)");
         const lite = {
           id: booking.id, apartment: apto, residentName: nome, eventDate: dataEvento, status: "Aguardando Check-out",
           items: checklistSnapshot.map((i) => ({ id: i.id, category: i.category, name: i.name, expectedQty: i.expectedQty }))
@@ -2527,7 +2538,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         document.getElementById("residentSalaoSuccessDetail").textContent =
           `${apto} • Morador(a): ${nome} • Evento: ${dataEvento} • ${checklistSnapshot.length} itens conferidos • ${booking.incidents.length} foto(s) de intercorrência • Assinado digitalmente.`;
       } catch (err) {
-        alert("Não foi possível gravar o check-in na nuvem. Ative o login Anônimo no Firebase Auth ou ajuste as regras do Firestore: " + err.message);
+        alert("Não foi possível gravar o check-in agora (" + (auth.currentUser ? "acesso ok, regras recusaram" : "sem login anônimo") + "). Avise a gestão. Detalhe: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "✅ Confirmar Check-in do Salão de Festas";
@@ -3693,11 +3704,12 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     function vozSubscribe() {
       vozUnsubs.forEach((u) => { try { u(); } catch (_) {} }); vozUnsubs = [];
       if (isAnyStaffRestricted()) return;
-      const on = (name, fn) => vozUnsubs.push(onSnapshot(collection(db, name), (qs) => { fn(qs.docs.map((d) => d.data())); vozSweep(); renderAlerts(); if (activeTabName === "voz") renderVoz(); }, (e) => console.error(name + ":", e)));
+      const on = (name, fn) => vozUnsubs.push(onSnapshot(collection(db, name), (qs) => { fn(qs.docs.map((d) => d.data())); vozSweep(); renderAlerts(); if (activeTabName === "voz") renderVoz(); if (activeTabName === "emails") renderEmails(); }, (e) => console.error(name + ":", e)));
       on("sugestoes", (a) => { vozItems = a; });
       on("enquetes", (a) => { vozPolls = a; });
       on("votos", (a) => { vozVotes = a; });
       on("convites", (a) => { vozConvites = a; });
+      on("emailInbox", (a) => { mailItems = a; });
       vozUnsubs.push(onSnapshot(doc(db, "publico", "voz"), (sn) => { vozCfg = sn.exists() ? sn.data() : {}; if (activeTabName === "voz") renderVoz(); }, () => {}));
     }
     async function vozSweep() {
@@ -3738,7 +3750,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-white">${esc(it.assunto || it.tipo)}</p>
           <p class="text-[10px] text-slate-400">${esc(it.tipo)} • ${esc(it.cat || "classificando…")} • ${who} • ${it.verified ? "✅ verificado" : "⚠️ não verificado"} • ${brDate((it.createdAt || "").slice(0, 10))}</p></div>
           <span class="text-[10px] whitespace-nowrap">${vozUrgLbl[it.urg] || ""}</span></div>
-        <p class="text-[11px] text-slate-300 whitespace-pre-line">${esc(it.texto)}</p>
+        <p class="text-[11px] text-slate-300 whitespace-pre-line">${esc(it.texto)}</p>${docHint(it)}
         <div class="grid grid-cols-2 gap-2">
           <label class="text-[10px] text-slate-400">Status<select data-vz-f="status" data-vz-id="${esc(it.id)}" class="${inpCls}">${stOpts}</select></label>
           <label class="text-[10px] text-slate-400">Prazo ${d !== null && vozOpen(it) ? (d < 0 ? "<b class='text-rose-400'>(vencido)</b>" : d === 0 ? "<b class='text-amber-300'>(hoje)</b>" : "") : ""}<input type="date" data-vz-f="prazo" data-vz-id="${esc(it.id)}" value="${esc(it.prazo || "")}" class="${inpCls}" /></label>
@@ -3747,7 +3759,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <textarea data-vz-f="nota" data-vz-id="${esc(it.id)}" rows="2" class="${inpCls}" placeholder="Anotação interna (não aparece para o morador)">${esc(it.nota || "")}</textarea>
         <div class="flex items-center justify-between gap-2">
           <label class="text-[11px] text-violet-300 flex items-center gap-1"><input type="checkbox" data-vz-f="pauta" data-vz-id="${esc(it.id)}" ${it.pauta ? "checked" : ""} /> Pautar na assembleia</label>
-          <button type="button" data-vz-del="${esc(it.id)}" class="text-[11px] text-rose-400">Apagar</button></div></div>`;
+          <span class="flex gap-3"><button type="button" data-vz-consult="${esc(it.id)}" class="text-[11px] text-sky-300">🔎 Já foi decidido?</button><button type="button" data-vz-del="${esc(it.id)}" class="text-[11px] text-rose-400">Apagar</button></span></div></div>`;
     }
     function vozPollCard(pl) {
       const votes = vozVotes.filter((v) => v.pollId === pl.id), tot = votes.length, closed = pl.status !== "Aberta";
@@ -3842,6 +3854,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       if (t.id === "vzCopyLink") { try { await navigator.clipboard.writeText(location.origin + location.pathname + "?voz=1"); alert("Link copiado!"); } catch (_) { alert(location.origin + location.pathname + "?voz=1"); } return; }
       if (t.id === "vzWaLink") return window.open("https://wa.me/?text=" + encodeURIComponent("💡 Tem uma sugestão, solicitação ou quer votar nas enquetes do condomínio? Acesse: " + location.origin + location.pathname + "?voz=1"), "_blank");
       if (t.id === "vzPauta") { const tx = vozPauta(); try { await navigator.clipboard.writeText(tx); alert("Pauta copiada!"); } catch (_) { prompt("Copie:", tx); } return; }
+      if (d.vzConsult) { const it = vozItems.find((x) => x.id === d.vzConsult); if (it) { docsView = "consulta"; docsQuery = ((it.assunto || "") + " " + (it.texto || "")).slice(0, 300); docsAuto = true; switchMainTab("docs"); } return; }
       if (d.acSend) return vozSendInvite(d.acSend);
       if (d.acRevoke) { if (!confirm("Revogar o acesso deste apartamento?")) return; for (const c of vozConvites.filter((x) => x.aptKey === d.acRevoke && x.status === "ativo")) { try { await updateDoc(doc(db, "convites", c.token), { status: "revogado" }); } catch (er) { alert(er.message); } } return; }
       if (d.vzDel) { if (!confirm("Apagar esta solicitação?")) return; try { await deleteDoc(doc(db, "sugestoes", d.vzDel)); } catch (er) { alert(er.message); } return; }
@@ -3977,15 +3990,415 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         <label class="flex items-start gap-2 text-[11px] text-slate-300"><input id="iaMask" type="checkbox" ${iaMask ? "checked" : ""} class="mt-0.5" /> Não incluir os assuntos das solicitações (só contagens)</label>
         <textarea id="iaText" rows="16" class="${inpCls} font-mono text-[11px]">${esc(iaPrompt())}</textarea>
         <p class="text-[10px] text-slate-500">Revise o texto antes de enviar. Evite incluir nomes ou dados pessoais. Em contas gratuitas, o Google pode usar as conversas para melhorar seus produtos.</p>
-        <div class="grid grid-cols-2 gap-2"><button type="button" id="iaCopy" class="btn-secondary py-2.5 rounded-xl text-xs">📋 Copiar pedido</button><button type="button" id="iaOpen" class="btn-primary py-2.5 rounded-xl text-xs">✨ Copiar e abrir Gemini</button></div></div>`;
+        <div class="grid grid-cols-2 gap-2"><button type="button" id="iaCopy" class="btn-secondary py-2.5 rounded-xl text-xs">📋 Copiar pedido</button><button type="button" id="iaOpen" class="btn-secondary py-2.5 rounded-xl text-xs">✨ Copiar e abrir Gemini</button></div>
+        <button type="button" id="iaAsk" class="btn-primary w-full py-2.5 rounded-xl text-xs">⚡ Pedir ao Gemini aqui no app</button><p class="text-[10px] text-slate-500">Exige o leitor do Apps Script instalado (veja o passo a passo). Sem ele, use os botões acima.</p><div id="iaOut" class="space-y-2"></div></div>`;
       let tm = null;
       root.querySelectorAll("[data-ia-f]").forEach((x) => x.addEventListener("input", () => { appState.financeiro[x.dataset.iaF] = x.value; document.getElementById("iaText").value = iaPrompt(); clearTimeout(tm); tm = setTimeout(() => saveState(), 1200); }));
       root.querySelectorAll("[data-ia-mode]").forEach((b) => b.addEventListener("click", () => { iaMode = b.dataset.iaMode; renderIa(); }));
       document.getElementById("iaMask").addEventListener("change", (e) => { iaMask = e.target.checked; document.getElementById("iaText").value = iaPrompt(); });
       const copy = async () => { const v = document.getElementById("iaText").value; try { await navigator.clipboard.writeText(v); return true; } catch (_) { const t = document.getElementById("iaText"); t.select(); document.execCommand("copy"); return true; } };
       document.getElementById("iaCopy").addEventListener("click", async () => { await copy(); alert("Pedido copiado! Cole no Gemini."); });
+      document.getElementById("iaAsk").addEventListener("click", iaAsk);
       document.getElementById("iaOpen").addEventListener("click", async () => { await copy(); window.open("https://gemini.google.com/app", "_blank"); });
     }
+
+
+    // ============ E-MAILS E RESERVAS DO SALÃO (fila preenchida pelo leitor do Gmail) ============
+    let mailItems = [];
+    const MAIL_TIPOS = { reserva: "📅 Reserva", cancelamento: "❌ Cancelamento", solicitacao: "💡 Solicitação", outro: "📄 Outro" };
+    const rsvList = () => (appState.salaoReservas = Array.isArray(appState.salaoReservas) ? appState.salaoReservas : []);
+    const rsvHasCheckin = (r) => (appState.salaoBookings || []).some((b) => sameApt(b.apartment, r.apt) && String(b.eventDate).slice(0, 10) === r.date);
+    const mailResident = (m) => { const e = String(m.email || "").trim().toLowerCase(); return e ? (appState.residentContacts || []).find((c) => String(c.email || "").trim().toLowerCase() === e) : null; };
+    const mailPend = () => mailItems.filter((m) => m.status === "pendente");
+    function mailAlerts() {
+      if (isAnyStaffRestricted()) return [];
+      const out = [], n = mailPend().length;
+      if (n) out.push({ tab: "emails", id: "", text: `📥 [E-mails] ${n} e-mail(s) do condomínio para revisar (reservas, cancelamentos e solicitações).` });
+      rsvList().forEach((r) => {
+        if (r.status !== "Confirmada") return;
+        const d = daysTo(r.date), done = rsvHasCheckin(r);
+        if ((d === 0 || d === 1) && !done) out.push({ tab: "emails", id: r.id, text: `🎉 [Salão] Reserva do apto ${r.apt} ${d === 0 ? "hoje" : "amanhã"}${r.hora ? " (" + r.hora + ")" : ""} — check-in ainda não feito.` });
+        if (d === -1 && !done) out.push({ tab: "emails", id: r.id, text: `⚠️ [Salão] Reserva de ontem (apto ${r.apt}) sem check-in registrado.` });
+      });
+      return out;
+    }
+    function mailCard(m) {
+      const res = mailResident(m), apt = m.apt || (res ? res.apartment : "");
+      const tOpts = Object.keys(MAIL_TIPOS).map((k) => `<option value="${k}" ${m.tipo === k ? "selected" : ""}>${MAIL_TIPOS[k]}</option>`).join("");
+      const btn = m.tipo === "reserva" ? `<button type="button" data-mi-act="confirm" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">✅ Confirmar reserva</button>`
+        : m.tipo === "cancelamento" ? `<button type="button" data-mi-act="cancel" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">❌ Confirmar cancelamento</button>`
+        : `<button type="button" data-mi-act="sug" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">💡 Virar solicitação</button>`;
+      return `<div class="card p-3 space-y-2" data-card-id="${esc(m.id)}">
+        <div class="flex justify-between gap-2"><p class="text-xs font-bold text-white">${esc(m.assunto || "(sem assunto)")}</p><span class="text-[10px] text-slate-400 whitespace-nowrap">${brDate((m.recebidoEm || "").slice(0, 10))}</span></div>
+        <p class="text-[10px] text-slate-400">${esc(m.nome || "")} ${esc(m.email || "")} ${res ? '<b class="text-emerald-300">• ✅ e-mail cadastrado: apto ' + esc(res.apartment) + "</b>" : ""}</p>
+        <p class="text-[11px] text-slate-300 whitespace-pre-line">${esc(m.trecho || "")}</p>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-[10px] text-slate-400">Tipo<select data-mi-f="tipo" data-mi-id="${esc(m.id)}" class="${inpCls}">${tOpts}</select></label>
+          <label class="text-[10px] text-slate-400">Apto<input data-mi-f="apt" data-mi-id="${esc(m.id)}" value="${esc(apt)}" class="${inpCls}" /></label>
+          <label class="text-[10px] text-slate-400">Data<input type="date" data-mi-f="data" data-mi-id="${esc(m.id)}" value="${esc(m.data || "")}" class="${inpCls}" /></label>
+          <label class="text-[10px] text-slate-400">Horário<input data-mi-f="hora" data-mi-id="${esc(m.id)}" value="${esc(m.hora || "")}" placeholder="9h às 16h" class="${inpCls}" /></label>
+        </div>
+        <div class="flex gap-2">${btn}<button type="button" data-mi-act="ign" data-mi-id="${esc(m.id)}" class="btn-secondary px-3 py-2 rounded-lg text-[11px]">Ignorar</button></div></div>`;
+    }
+    function rsvCard(r) {
+      const d = daysTo(r.date), done = rsvHasCheckin(r), st = r.status === "Cancelada" ? ["Cancelada", "text-rose-400"] : done ? ["✅ check-in feito", "text-emerald-300"] : d < 0 ? ["⚠️ sem check-in", "text-amber-300"] : ["⏳ aguardando check-in", "text-sky-300"];
+      return `<div class="card p-3 flex items-center justify-between gap-2" data-card-id="${esc(r.id)}"><div><p class="text-xs font-bold text-white">${brDate(r.date)} • Apto ${esc(r.apt)}${r.name ? " • " + esc(r.name) : ""}</p><p class="text-[10px] ${st[1]}">${st[0]}${r.hora ? " • " + esc(r.hora) : ""}${r.origem === "email" ? " • via e-mail" : ""}</p></div>
+        <div class="flex gap-1">${r.status === "Confirmada" ? `<button type="button" data-rs-wa="${esc(r.id)}" class="btn-secondary px-2 py-1.5 rounded-lg text-[11px]">💬</button><button type="button" data-rs-cancel="${esc(r.id)}" class="btn-secondary px-2 py-1.5 rounded-lg text-[11px] text-rose-300">Cancelar</button>` : ""}</div></div>`;
+    }
+    function renderEmails() {
+      const root = document.getElementById("emailsRoot"); if (!root) return;
+      const t0 = todayIso(), pend = mailPend().sort((a, b) => String(b.recebidoEm).localeCompare(String(a.recebidoEm)));
+      const futuras = rsvList().filter((r) => r.date >= addDays(t0, -7)).sort((a, b) => a.date.localeCompare(b.date));
+      root.innerHTML = `<div class="card p-4 space-y-2"><h2 class="text-sm font-bold text-white">📥 E-mails e reservas do salão</h2>
+        <p class="text-[11px] text-slate-400">O leitor do Gmail do condomínio traz os e-mails para esta fila. Você confere e confirma antes de valer. Nada é criado ou cancelado sozinho.</p>
+        <div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold ${pend.length ? "text-amber-300" : "text-emerald-300"}">${pend.length}</p><p class="text-[10px] text-slate-400">Para revisar</p></div><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold text-sky-300">${rsvList().filter((r) => r.status === "Confirmada" && r.date >= t0).length}</p><p class="text-[10px] text-slate-400">Reservas futuras</p></div><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold text-rose-300">${rsvList().filter((r) => r.status === "Cancelada").length}</p><p class="text-[10px] text-slate-400">Canceladas</p></div></div></div>
+        <p class="text-xs font-bold text-white px-1">Fila de revisão</p>
+        ${pend.map(mailCard).join("") || '<p class="text-xs text-slate-400 text-center py-4">Nenhum e-mail pendente.</p>'}
+        <p class="text-xs font-bold text-white px-1 pt-2">Agenda do salão</p>
+        <details class="card p-3"><summary class="text-xs text-white cursor-pointer">➕ Lançar reserva manualmente</summary><div class="grid grid-cols-2 gap-2 mt-2">
+          <input id="rsApt" class="${inpCls}" placeholder="Apto" /><input id="rsDate" type="date" class="${inpCls}" /><input id="rsHora" class="${inpCls}" placeholder="Horário (9h às 16h)" /><input id="rsNome" class="${inpCls}" placeholder="Nome (opcional)" />
+          <button type="button" id="rsAdd" class="btn-primary col-span-2 py-2 rounded-xl text-xs">Salvar reserva</button></div></details>
+        ${futuras.map(rsvCard).join("") || '<p class="text-xs text-slate-400 text-center py-4">Nenhuma reserva na agenda.</p>'}`;
+    }
+    async function mailMark(id, patch) { try { await updateDoc(doc(db, "emailInbox", id), patch); } catch (e) { alert("Não foi possível salvar: " + e.message); } }
+    document.getElementById("emailsRoot").addEventListener("change", (e) => {
+      const t = e.target; if (!t.dataset.miF) return;
+      mailMark(t.dataset.miId, { [t.dataset.miF]: t.value });
+    });
+    document.getElementById("emailsRoot").addEventListener("click", async (e) => {
+      const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+      if (t.id === "rsAdd") {
+        const g = (id) => (document.getElementById(id).value || "").trim(), apt = g("rsApt"), date = g("rsDate");
+        if (!apt || !date) return alert("Informe apartamento e data.");
+        if (rsvList().some((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === date)) return alert("Já existe reserva para esse apartamento nessa data.");
+        const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt));
+        rsvList().push({ id: "rs_" + Date.now(), apt, name: g("rsNome") || (c ? c.name : ""), date, hora: g("rsHora"), status: "Confirmada", origem: "manual" });
+        await saveState(); renderAlerts(); return renderEmails();
+      }
+      if (d.rsCancel) { if (!confirm("Cancelar esta reserva?")) return; const r = rsvList().find((x) => x.id === d.rsCancel); if (r) { r.status = "Cancelada"; await saveState(); renderAlerts(); renderEmails(); } return; }
+      if (d.rsWa) {
+        const r = rsvList().find((x) => x.id === d.rsWa); if (!r) return;
+        const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, r.apt)), ph = c ? normPhone(c.phone) : "";
+        const msg = `Olá${r.name ? ", " + r.name : ""}! Sua reserva do salão de festas do Horizon Residence está confirmada para ${brDate(r.date)}${r.hora ? " (" + r.hora + ")" : ""}. No dia, faça o check-in pelo link: ${location.origin + location.pathname}?salao=1 e lembre-se: silêncio a partir das 22h e devolução do salão limpo. 🎉`;
+        return window.open(ph.length >= 12 ? "https://wa.me/" + ph + "?text=" + encodeURIComponent(msg) : "https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+      }
+      const m = mailItems.find((x) => x.id === d.miId); if (!m || !d.miAct) return;
+      const res = mailResident(m), apt = m.apt || (res ? res.apartment : "");
+      if (d.miAct === "ign") return mailMark(m.id, { status: "ignorado", tratadoEm: new Date().toISOString() });
+      if (d.miAct === "confirm") {
+        if (!apt || !m.data) return alert("Preencha o apartamento e a data antes de confirmar.");
+        if (rsvList().some((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data)) return alert("Já existe reserva confirmada para esse apartamento nessa data.");
+        const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt));
+        rsvList().push({ id: "rs_" + Date.now(), apt, name: (c && c.name) || m.nome || "", date: m.data, hora: m.hora || "", status: "Confirmada", origem: "email", mailId: m.id });
+        await saveState(); await mailMark(m.id, { status: "tratado", resultado: "Reserva criada", tratadoEm: new Date().toISOString() }); renderAlerts(); return;
+      }
+      if (d.miAct === "cancel") {
+        let cand = rsvList().filter((r) => r.status === "Confirmada" && (!apt || sameApt(r.apt, apt)) && (!m.data || r.date === m.data));
+        if (!cand.length) return alert("Não encontrei reserva confirmada com esse apartamento e data. Ajuste os campos ou lance a reserva antes.");
+        let r = cand[0];
+        if (cand.length > 1) { const n = Number(prompt("Mais de uma reserva encontrada. Digite o número:\n" + cand.map((x, i) => (i + 1) + ") " + brDate(x.date) + " apto " + x.apt).join("\n"))); if (!n || !cand[n - 1]) return; r = cand[n - 1]; }
+        if (!confirm("Cancelar a reserva de " + brDate(r.date) + " (apto " + r.apt + ")?")) return;
+        r.status = "Cancelada"; r.canceladaPor = "email";
+        await saveState(); await mailMark(m.id, { status: "tratado", resultado: "Reserva cancelada", tratadoEm: new Date().toISOString() }); renderAlerts(); return;
+      }
+      if (d.miAct === "sug") {
+        const tr = vozTriage((m.assunto || "") + " " + (m.trecho || ""), "Solicitação"), id = "sg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        try {
+          await setDoc(doc(db, "sugestoes", id), { id, apt: apt || "", name: (res && res.name) || m.nome || "", tipo: "Solicitação", assunto: m.assunto || "E-mail de morador", texto: m.trecho || "", createdAt: m.recebidoEm || new Date().toISOString(), status: "Nova", consent: false, verified: !!res, origem: "email", cat: tr.cat, urg: tr.urg, prazo: addDays(todayIso(), VOZ_PRAZO[tr.urg]), updatedAt: new Date().toISOString() });
+          await mailMark(m.id, { status: "tratado", resultado: "Virou solicitação", tratadoEm: new Date().toISOString() });
+        } catch (er) { alert("Não foi possível criar a solicitação: " + er.message); }
+      }
+    });
+
+    // Pedido ao Gemini dentro do app (respondido pelo script do Google Apps Script)
+    async function iaAsk() {
+      const out = document.getElementById("iaOut"); if (!out) return;
+      const id = "ia_" + Date.now();
+      out.innerHTML = '<p class="text-xs text-slate-300">⏳ Pedido enviado. O Gemini costuma responder em até 1–2 minutos...</p>';
+      try { await setDoc(doc(db, "iaPedidos", id), { id, prompt: document.getElementById("iaText").value, status: "novo", createdAt: new Date().toISOString() }); } catch (e) { out.innerHTML = '<p class="text-xs text-rose-300">Não foi possível enviar: ' + esc(e.message) + "</p>"; return; }
+      let un = null; const to = setTimeout(() => { if (un) un(); out.innerHTML = '<p class="text-xs text-amber-300">O script ainda não respondeu. Confira se o gatilho do Apps Script está ativo ou use "Copiar e abrir Gemini".</p>'; }, 150000);
+      un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
+        const d = sn.data(); if (!d) return;
+        if (d.status === "pronto") { clearTimeout(to); un(); out.innerHTML = `<p class="text-xs font-bold text-white">Resposta do Gemini</p><textarea rows="18" class="${inpCls} text-[11px]">${esc(d.resposta || "")}</textarea><button type="button" id="iaCopyOut" class="btn-secondary w-full py-2 rounded-xl text-xs mt-2">📋 Copiar resposta</button>`; document.getElementById("iaCopyOut").addEventListener("click", async () => { try { await navigator.clipboard.writeText(d.resposta || ""); alert("Copiado!"); } catch (_) {} }); }
+        else if (d.status === "erro") { clearTimeout(to); un(); out.innerHTML = '<p class="text-xs text-rose-300">Erro do script: ' + esc(d.resposta || "falha") + "</p>"; }
+      });
+    }
+
+
+    // ============ DOCUMENTOS, ATAS E CONSULTA DE DECISÕES ============
+    const DOC_CATS = ["Ata", "Convenção", "Regimento interno", "Manual do proprietário", "Manual do síndico", "Financeiro (administradora)", "Contrato", "Outros"];
+    let docsView = "lista", docsCat = "todas", docsQuery = "", docsAuto = false, docsSearchTxt = "", docTexts = null, docsBusy = "";
+    const docList = () => (appState.documentos = Array.isArray(appState.documentos) ? appState.documentos : []);
+    const decList = () => (appState.decisoes = Array.isArray(appState.decisoes) ? appState.decisoes : []);
+    const DOC_STOP = new Set(["para", "como", "sobre", "esse", "essa", "isso", "pode", "podem", "fazer", "feito", "quero", "gostaria", "condominio", "moradores", "morador", "predio", "vamos", "algum", "alguma", "tambem", "muito", "mais", "menos", "onde", "quando", "porque", "pelo", "pela", "pelos", "pelas", "entre", "unidade", "apartamento", "seria", "solicito", "favor"]);
+    const docTokens = (q) => [...new Set(vozNorm(q).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !DOC_STOP.has(w)))];
+    function docHint(it) {
+      const tk = docTokens((it.assunto || "") + " " + (it.texto || "")); if (tk.length < 2) return "";
+      const hit = decList().map((d) => { const dt = docTokens(d.assunto + " " + (d.obs || "")); return { d, n: tk.filter((t) => dt.includes(t)).length }; }).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n)[0];
+      return hit ? `<p class="text-[11px] text-sky-300">📌 Pode já ter sido tratado: "${esc(hit.d.assunto)}" (${esc(hit.d.decisao)}, ${esc(hit.d.vigencia)})</p>` : "";
+    }
+    function docChunks(texto) {
+      const parts = String(texto).split(/\n{2,}|(?<=[.;:])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/), out = []; let cur = "";
+      parts.forEach((x) => { x = x.replace(/\s+/g, " ").trim(); if (!x) return; if ((cur + " " + x).length > 650) { if (cur) out.push(cur); cur = x; } else cur = cur ? cur + " " + x : x; });
+      if (cur) out.push(cur); return out;
+    }
+    function docSearch(q) {
+      const toks = docTokens(q); if (!toks.length || !docTexts) return [];
+      const res = [];
+      docList().forEach((d) => { const tx = docTexts[d.id]; if (!tx) return; docChunks(tx).forEach((c) => { const n = vozNorm(c); let sc = 0, dist = 0; toks.forEach((t) => { const k = n.split(t).length - 1; if (k) { dist++; sc += 1 + Math.min(k, 3) * 0.3; } }); if (dist >= Math.min(2, toks.length)) res.push({ d, c, sc: sc + dist }); }); });
+      return res.sort((a, b) => b.sc - a.sc).slice(0, 6);
+    }
+    function decSearch(q) {
+      const toks = docTokens(q); if (!toks.length) return [];
+      return decList().map((d) => { const dt = docTokens(d.assunto + " " + (d.obs || "")); return { d, n: toks.filter((t) => dt.includes(t)).length }; }).filter((x) => x.n >= 1).sort((a, b) => b.n - a.n).slice(0, 5).map((x) => x.d);
+    }
+    async function docsEnsureTexts() {
+      if (docTexts) return;
+      docTexts = {};
+      try { const q = await getDocs(collection(db, "docTextos")); q.docs.forEach((x) => { docTexts[x.id] = (x.data() || {}).texto || ""; }); } catch (e) { console.error("docTextos:", e); }
+    }
+    function loadPdfJs() {
+      return new Promise((res, rej) => {
+        if (window.pdfjsLib) return res(window.pdfjsLib);
+        const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; res(window.pdfjsLib); };
+        sc.onerror = () => rej(new Error("Não foi possível carregar o leitor de PDF (verifique a internet)."));
+        document.head.appendChild(sc);
+      });
+    }
+    async function pdfToText(file, onProg) {
+      const lib = await loadPdfJs(), pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise, pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const tc = await (await pdf.getPage(i)).getTextContent(); let last = null, line = ""; const lines = [];
+        tc.items.forEach((it) => { const y = Math.round(it.transform[5]); if (last !== null && Math.abs(y - last) > 3) { lines.push(line.trim()); line = ""; } line += it.str + " "; last = y; });
+        lines.push(line.trim()); pages.push(lines.join("\n")); if (onProg) onProg(i, pdf.numPages);
+      }
+      return { text: pages.join("\n\n"), pages: pdf.numPages };
+    }
+    function docCard(d) {
+      const pub = d.vis === "moradores";
+      return `<div class="card p-3 space-y-2" data-card-id="${esc(d.id)}"><div class="flex justify-between gap-2"><div><p class="text-xs font-bold text-white">${esc(d.titulo)}</p>
+        <p class="text-[10px] text-slate-400">${esc(d.cat)}${d.data ? " • " + brDate(d.data) : ""} • ${pub ? "👥 pode compartilhar" : "🔒 só gestão"}${d.nChars ? " • 📖 texto indexado" : " • sem texto para consulta"}</p></div></div>
+        <div class="flex flex-wrap gap-1.5">${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">Abrir</a>` : ""}
+        ${pub && d.url ? `<button type="button" data-dc-share="${esc(d.id)}" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px]">🔗 Enviar ao morador</button>` : ""}
+        ${d.publicOn ? `<button type="button" data-dc-revoke="${esc(d.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-amber-300">Revogar link</button>` : ""}
+        <button type="button" data-dc-del="${esc(d.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">Apagar</button></div></div>`;
+    }
+    function docPromptConsulta(q, decs, hits) {
+      return `Você é assistente de um síndico no Brasil. Um morador trouxe o seguinte assunto:\n"${q.trim()}"\n\nDECISÕES REGISTRADAS RELACIONADAS:\n${decs.map((d) => "- " + d.assunto + " | " + d.decisao + " | " + d.vigencia + (d.ate ? " até " + brDate(d.ate) : "") + (d.obs ? " | " + d.obs : "")).join("\n") || "(nenhuma)"}\n\nTRECHOS DAS ATAS E DOCUMENTOS:\n${hits.map((h) => "[" + h.d.cat + (h.d.data ? " de " + brDate(h.d.data) : "") + " — " + h.d.titulo + "]\n" + h.c).join("\n\n") || "(nenhum trecho encontrado)"}\n\nTAREFA: usando SOMENTE as informações acima, responda em português: 1) Isso já foi tratado ou decidido antes? 2) Se sim, foi aprovado ou negado, em qual ata e data, e a decisão vale permanentemente ou só para aquele momento (explique)? 3) Sugira uma resposta curta e educada ao morador. 4) Se não houver informação suficiente, diga isso claramente e indique se vale levar o tema à assembleia. Não invente decisões.`;
+    }
+    async function renderDocs() {
+      const root = document.getElementById("docsRoot"); if (!root) return;
+      await docsEnsureTexts();
+      const tb = (k, l) => `<button type="button" data-dc-view="${k}" class="px-3 py-1.5 rounded-lg text-[11px] ${docsView === k ? "btn-primary" : "btn-secondary"}">${l}</button>`;
+      let body = "";
+      if (docsView === "lista") {
+        let list = [...docList()].sort((a, b) => String(b.data || b.criadoEm).localeCompare(String(a.data || a.criadoEm)));
+        if (docsCat !== "todas") list = list.filter((d) => d.cat === docsCat);
+        const chip = (k, l) => `<button type="button" data-dc-cat="${esc(k)}" class="px-2.5 py-1 rounded-lg text-[11px] ${docsCat === k ? "btn-primary" : "btn-secondary"}">${esc(l)}</button>`;
+        body = `<details class="card p-3"><summary class="text-xs font-bold text-white cursor-pointer">➕ Adicionar documento</summary><div class="space-y-2 mt-2">
+          <input id="dcTitulo" class="${inpCls}" placeholder="Título (ex.: Ata AGO 12/03/2024)" />
+          <div class="grid grid-cols-2 gap-2"><select id="dcCat" class="${inpCls}">${DOC_CATS.map((c) => `<option>${c}</option>`).join("")}</select><input id="dcData" type="date" class="${inpCls}" /></div>
+          <input id="dcUrl" class="${inpCls}" placeholder="Link do arquivo (Google Drive: compartilhar → qualquer pessoa com o link)" />
+          <select id="dcVis" class="${inpCls}"><option value="gestao">🔒 Só gestão (atas com dados de moradores, financeiro)</option><option value="moradores">👥 Pode compartilhar com moradores</option></select>
+          <label class="text-[10px] text-slate-400">PDF para consulta (o arquivo não é guardado, só o texto)<input id="dcFile" type="file" accept="application/pdf" class="${inpCls}" /></label>
+          <textarea id="dcTexto" rows="3" class="${inpCls}" placeholder="Ou cole aqui o texto do documento (para PDFs escaneados)"></textarea>
+          <button type="button" id="dcSave" class="btn-primary w-full py-2 rounded-xl text-xs">Salvar documento</button><p id="dcMsg" class="text-[11px] text-slate-300"></p></div></details>
+          <div class="flex flex-wrap gap-1">${chip("todas", "Todos")}${DOC_CATS.map((c) => chip(c, c)).join("")}</div>
+          ${list.map(docCard).join("") || '<p class="text-xs text-slate-400 text-center py-6">Nenhum documento ainda.</p>'}`;
+      } else if (docsView === "consulta") {
+        const hits = docsSearchTxt ? docSearch(docsSearchTxt) : [], decs = docsSearchTxt ? decSearch(docsSearchTxt) : [];
+        body = `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">🔎 Consultar atas e decisões</p>
+          <textarea id="dcQ" rows="3" class="${inpCls}" placeholder="Assunto ou sugestão do morador (ex.: instalar churrasqueira no terraço)">${esc(docsQuery)}</textarea>
+          <button type="button" id="dcGo" class="btn-primary w-full py-2 rounded-xl text-xs">Buscar nas atas</button>
+          <p class="text-[10px] text-slate-500">A busca é feita aqui, sem custo e sem enviar nada. ${Object.keys(docTexts || {}).length} documento(s) com texto indexado.</p></div>
+          ${docsSearchTxt ? `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">📌 Decisões registradas</p>${decs.map((d) => `<p class="text-[11px] text-slate-300">• <b>${esc(d.assunto)}</b> — ${esc(d.decisao)} (${esc(d.vigencia)}${d.ate ? " até " + brDate(d.ate) : ""})${d.obs ? " • " + esc(d.obs) : ""}</p>`).join("") || '<p class="text-[11px] text-slate-400">Nenhuma decisão registrada parecida.</p>'}</div>
+          <div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">📖 Trechos encontrados</p>${hits.map((h) => `<div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2"><p class="text-[10px] text-sky-300">${esc(h.d.cat)}${h.d.data ? " • " + brDate(h.d.data) : ""} • ${esc(h.d.titulo)}</p><p class="text-[11px] text-slate-300">${esc(h.c)}</p></div>`).join("") || '<p class="text-[11px] text-slate-400">Nada encontrado nos textos indexados.</p>'}</div>
+          <div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">🧠 Pedir ao Gemini para interpretar</p><textarea id="dcPrompt" rows="8" class="${inpCls} font-mono text-[11px]">${esc(docPromptConsulta(docsSearchTxt, decs, hits))}</textarea>
+          <p class="text-[10px] text-slate-500">Revise antes de enviar: os trechos podem ter nomes de moradores.</p>
+          <div class="grid grid-cols-2 gap-2"><button type="button" id="dcCopy" class="btn-secondary py-2 rounded-xl text-xs">📋 Copiar</button><button type="button" id="dcGem" class="btn-primary py-2 rounded-xl text-xs">✨ Copiar e abrir Gemini</button></div></div>` : ""}`;
+      } else {
+        const atas = docList().filter((d) => docTexts && docTexts[d.id]);
+        const q = (docsQuery || "").trim() && docsView === "decisoes" ? docTokens(docsQuery) : [];
+        const dl = decList().slice().sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
+        body = `<details class="card p-3"><summary class="text-xs font-bold text-white cursor-pointer">➕ Registrar decisão</summary><div class="space-y-2 mt-2">
+          <input id="dsAss" class="${inpCls}" placeholder="Assunto (ex.: Churrasqueira no terraço)" />
+          <div class="grid grid-cols-2 gap-2"><select id="dsDec" class="${inpCls}">${["Aprovado", "Negado", "Adiado", "Em estudo", "Informativo"].map((x) => `<option>${x}</option>`).join("")}</select><select id="dsVig" class="${inpCls}"><option>Permanente</option><option>Temporária</option><option>Pontual</option></select>
+          <input id="dsAte" type="date" class="${inpCls}" title="Vale até (se temporária)" /><input id="dsData" type="date" class="${inpCls}" title="Data da decisão" /></div>
+          <select id="dsDoc" class="${inpCls}"><option value="">Ata de origem (opcional)</option>${docList().filter((d) => d.cat === "Ata").map((d) => `<option value="${esc(d.id)}">${esc(d.titulo)}</option>`).join("")}</select>
+          <input id="dsObs" class="${inpCls}" placeholder="Observação (ex.: motivo, condição, art. da convenção)" />
+          <button type="button" id="dsSave" class="btn-primary w-full py-2 rounded-xl text-xs">Salvar decisão</button></div></details>
+          <details class="card p-3"><summary class="text-xs font-bold text-white cursor-pointer">🧠 Extrair decisões de uma ata com o Gemini</summary><div class="space-y-2 mt-2">
+          <select id="dxDoc" class="${inpCls}">${atas.map((d) => `<option value="${esc(d.id)}">${esc(d.titulo)}</option>`).join("") || '<option value="">Nenhum documento com texto</option>'}</select>
+          <button type="button" id="dxPrompt" class="btn-secondary w-full py-2 rounded-xl text-xs">1) Copiar pedido e abrir Gemini</button>
+          <textarea id="dxPaste" rows="5" class="${inpCls} text-[11px]" placeholder="2) Cole aqui a resposta do Gemini (uma decisão por linha: ASSUNTO | DECISÃO | VIGÊNCIA | OBSERVAÇÃO)"></textarea>
+          <button type="button" id="dxImport" class="btn-primary w-full py-2 rounded-xl text-xs">3) Importar decisões</button></div></details>
+          ${dl.map((d) => `<div class="card p-3 flex justify-between gap-2" data-card-id="${esc(d.id)}"><div><p class="text-xs font-bold text-white">${esc(d.assunto)}</p><p class="text-[10px] text-slate-400">${esc(d.decisao)} • ${esc(d.vigencia)}${d.ate ? " até " + brDate(d.ate) : ""}${d.data ? " • " + brDate(d.data) : ""}${d.docId && docList().find((x) => x.id === d.docId) ? " • " + esc(docList().find((x) => x.id === d.docId).titulo) : ""}</p>${d.obs ? `<p class="text-[11px] text-slate-300">${esc(d.obs)}</p>` : ""}</div><button type="button" data-ds-del="${esc(d.id)}" class="text-[11px] text-rose-400">Apagar</button></div>`).join("") || '<p class="text-xs text-slate-400 text-center py-6">Nenhuma decisão registrada.</p>'}`;
+      }
+      root.innerHTML = `<div class="card p-3 space-y-2"><h2 class="text-sm font-bold text-white">📚 Documentos e atas</h2><div class="flex flex-wrap gap-1">${tb("lista", "Documentos")}${tb("consulta", "🔎 Consultar")}${tb("decisoes", "📌 Decisões")}</div></div>${body}`;
+      if (docsAuto && docsView === "consulta") { docsAuto = false; docsSearchTxt = docsQuery; renderDocs(); }
+    }
+    document.getElementById("docsRoot").addEventListener("click", async (e) => {
+      const t = e.target.closest("button"); if (!t) return; const d = t.dataset, g = (id) => ((document.getElementById(id) || {}).value || "").trim();
+      if (d.dcView) { docsView = d.dcView; return renderDocs(); }
+      if (d.dcCat) { docsCat = d.dcCat; return renderDocs(); }
+      if (t.id === "dcGo") { docsQuery = g("dcQ"); docsSearchTxt = docsQuery; return renderDocs(); }
+      if (t.id === "dcCopy" || t.id === "dcGem") { const v = document.getElementById("dcPrompt").value; try { await navigator.clipboard.writeText(v); } catch (_) { document.getElementById("dcPrompt").select(); document.execCommand("copy"); } if (t.id === "dcGem") window.open("https://gemini.google.com/app", "_blank"); else alert("Copiado!"); return; }
+      if (t.id === "dcSave") {
+        const titulo = g("dcTitulo"), msg = document.getElementById("dcMsg"); if (!titulo) return alert("Informe o título.");
+        const file = (document.getElementById("dcFile").files || [])[0]; let texto = g("dcTexto"), pages = 0;
+        t.disabled = true;
+        try {
+          if (file) { msg.textContent = "Lendo o PDF..."; const r = await pdfToText(file, (i, n) => { msg.textContent = "Lendo o PDF: página " + i + " de " + n; }); texto = r.text.trim(); pages = r.pages; if (texto.length < 80) { msg.textContent = "Este PDF parece escaneado (sem texto). Salvei só o registro; cole o texto no campo ao lado para poder consultar."; texto = g("dcTexto"); } }
+          texto = texto.slice(0, 600000);
+          const id = "doc_" + Date.now();
+          docList().push({ id, titulo, cat: g("dcCat"), data: g("dcData"), url: g("dcUrl"), vis: g("dcVis"), nChars: texto.length, pages, criadoEm: new Date().toISOString() });
+          if (texto) { await setDoc(doc(db, "docTextos", id), { texto, titulo }); if (docTexts) docTexts[id] = texto; }
+          await saveState(); renderDocs();
+        } catch (er) { alert("Não foi possível salvar: " + er.message); t.disabled = false; }
+        return;
+      }
+      if (d.dcDel) { if (!confirm("Apagar este documento (e o texto indexado)?")) return; docList().splice(0, docList().length, ...docList().filter((x) => x.id !== d.dcDel)); try { await deleteDoc(doc(db, "docTextos", d.dcDel)); } catch (_) {} try { await deleteDoc(doc(db, "docsPublicos", d.dcDel)); } catch (_) {} if (docTexts) delete docTexts[d.dcDel]; await saveState(); return renderDocs(); }
+      if (d.dcShare) {
+        const x = docList().find((y) => y.id === d.dcShare); if (!x) return;
+        try { await setDoc(doc(db, "docsPublicos", x.id), { id: x.id, titulo: x.titulo, url: x.url, criadoEm: new Date().toISOString() }); x.publicOn = true; await saveState(); } catch (er) { return alert("Não foi possível gerar o link: " + er.message); }
+        const link = location.origin + location.pathname + "?doc=" + x.id, msg = `Olá! Segue o documento "${x.titulo}" do Horizon Residence: ${link}`;
+        try { await navigator.clipboard.writeText(link); } catch (_) {}
+        window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank"); return renderDocs();
+      }
+      if (d.dcRevoke) { const x = docList().find((y) => y.id === d.dcRevoke); if (!x) return; try { await deleteDoc(doc(db, "docsPublicos", x.id)); } catch (_) {} x.publicOn = false; await saveState(); alert("Link revogado."); return renderDocs(); }
+      if (t.id === "dsSave") {
+        const ass = g("dsAss"); if (!ass) return alert("Informe o assunto.");
+        decList().unshift({ id: "dc_" + Date.now(), assunto: ass, decisao: g("dsDec"), vigencia: g("dsVig"), ate: g("dsAte"), data: g("dsData"), docId: g("dsDoc"), obs: g("dsObs") });
+        await saveState(); return renderDocs();
+      }
+      if (d.dsDel) { if (!confirm("Apagar esta decisão?")) return; appState.decisoes = decList().filter((x) => x.id !== d.dsDel); await saveState(); return renderDocs(); }
+      if (t.id === "dxPrompt") {
+        const id = g("dxDoc"); const tx = docTexts && docTexts[id]; if (!tx) return alert("Escolha uma ata com texto indexado.");
+        const v = `Leia a ata de condomínio abaixo e liste TODAS as decisões tomadas, uma por linha, exatamente neste formato (sem numeração e sem texto extra):\nASSUNTO | DECISÃO (Aprovado, Negado, Adiado, Em estudo ou Informativo) | VIGÊNCIA (Permanente, Temporária ou Pontual) | OBSERVAÇÃO curta\nNão inclua nomes de moradores nem números de apartamento.\n\nATA:\n${tx.slice(0, 60000)}`;
+        try { await navigator.clipboard.writeText(v); } catch (_) {} window.open("https://gemini.google.com/app", "_blank"); alert("Pedido copiado. Cole no Gemini, depois traga a resposta para o campo 2."); return;
+      }
+      if (t.id === "dxImport") {
+        const id = g("dxDoc"), lines = g("dxPaste").split("\n").map((l) => l.trim()).filter((l) => l.includes("|")); let n = 0;
+        const docx = docList().find((x) => x.id === id), mapD = (v) => { const k = vozNorm(v); return k.startsWith("aprov") ? "Aprovado" : k.startsWith("neg") || k.startsWith("rejeit") || k.startsWith("reprov") ? "Negado" : k.startsWith("adi") ? "Adiado" : k.startsWith("em est") ? "Em estudo" : "Informativo"; };
+        lines.forEach((l) => { const f = l.replace(/^[-•*\d.)\s]+/, "").split("|").map((x) => x.trim()); if (f.length < 3 || !f[0]) return; const vv = vozNorm(f[2]); decList().push({ id: "dc_" + Date.now() + "_" + n, assunto: f[0].slice(0, 160), decisao: mapD(f[1]), vigencia: vv.startsWith("perm") ? "Permanente" : vv.startsWith("temp") ? "Temporária" : "Pontual", ate: "", data: docx ? docx.data || "" : "", docId: id, obs: (f[3] || "").slice(0, 240) }); n++; });
+        if (!n) return alert("Não encontrei linhas no formato ASSUNTO | DECISÃO | VIGÊNCIA | OBSERVAÇÃO.");
+        await saveState(); alert(n + " decisão(ões) importada(s). Revise na lista."); return renderDocs();
+      }
+    });
+
+    // Link público de documento (sem login do morador): só abre se a gestão não revogou
+    async function openDocPortal(id) {
+      isResidentMode = true;
+      authGate.classList.add("hidden"); appShell.classList.add("hidden");
+      document.getElementById("bottomNavBar").classList.add("hidden");
+      document.getElementById("voicePortal").classList.remove("hidden");
+      const body = document.getElementById("vpBody");
+      body.innerHTML = '<p class="text-center text-sm text-slate-500 py-8">Carregando...</p>';
+      let d = null;
+      try { try { await auth.authStateReady(); } catch (_) {} await ensureResidentAuth(); const sn = await getDoc(doc(db, "docsPublicos", id)); if (sn.exists()) d = sn.data(); } catch (_) {}
+      body.innerHTML = d && /^https?:\/\//i.test(d.url || "")
+        ? `<div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3 text-center"><p class="text-xs text-slate-500">Documento do Horizon Residence</p><p class="text-lg font-extrabold text-slate-800">${esc(d.titulo)}</p><a href="${esc(d.url)}" target="_blank" rel="noopener" class="block rounded-xl py-3 text-sm font-bold text-white" style="background:#0a805c">📄 Abrir documento</a></div>`
+        : '<div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-sm text-amber-900">Este link não está mais disponível. Peça um novo à gestão.</div>';
+    }
+
+
+    // ============ BARRA INFERIOR PERSONALIZÁVEL + DESLIZAR PARA TROCAR DE TELA ============
+    const NAV_ALL = [
+      { id: "overview", i: "📊", l: "Painel" }, { id: "zeladoria", i: "✅", l: "Rotina" }, { id: "limpeza", i: "🧹", l: "Limpeza" }, { id: "salao", i: "🎉", l: "Salão" },
+      { id: "triagem", i: "🏢", l: "Aptos / 5W2H", s: "Aptos" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
+      { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
+      { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
+      { id: "mural", i: "📣", l: "Mural" }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
+    ];
+    const NAV_DEFAULT = ["overview", "zeladoria", "salao", "triagem"], NAV_MAX = 5;
+    function navGet() {
+      let a = null; try { a = JSON.parse(localStorage.getItem("clNavTabs") || "null"); } catch (_) {}
+      if (!Array.isArray(a)) return NAV_DEFAULT.slice();
+      a = a.filter((id, k) => NAV_ALL.some((t) => t.id === id) && a.indexOf(id) === k).slice(0, NAV_MAX);
+      return a.length ? a : NAV_DEFAULT.slice();
+    }
+    function navSet(a) { try { localStorage.setItem("clNavTabs", JSON.stringify(a)); } catch (_) {} }
+    function buildNav() {
+      const c = document.getElementById("bottomNavContainer"); if (!c) return;
+      const tabs = navGet(), more = c.querySelector("[data-more]");
+      c.querySelectorAll("[data-btab]").forEach((b) => b.remove());
+      tabs.forEach((id) => {
+        const t = NAV_ALL.find((x) => x.id === id), b = document.createElement("button");
+        b.type = "button"; b.dataset.btab = id;
+        b.className = "bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl " + (tabs.length >= 5 ? "text-[10px]" : "text-[11px]") + (id === activeTabName ? " active" : "");
+        b.innerHTML = `<span class="leading-none mb-1">${t.i}</span><span>${esc(t.s || t.l)}</span>`;
+        b.addEventListener("click", () => { if (navigator.vibrate) navigator.vibrate(8); switchMainTab(id); });
+        c.insertBefore(b, more);
+      });
+      c.className = "max-w-2xl mx-auto grid gap-1"; c.style.gridTemplateColumns = `repeat(${tabs.length + 1},minmax(0,1fr))`;
+    }
+    function openNavEditor() {
+      closeMoreSheet();
+      let sel = navGet();
+      const old = document.getElementById("navEditor"); if (old) old.remove();
+      const ov = document.createElement("div"); ov.id = "navEditor"; ov.className = "fixed inset-0 flex items-end justify-center"; ov.style.cssText = "z-index:9990;background:rgba(0,0,0,.7)";
+      document.body.appendChild(ov);
+      const lbl = (id) => { const t = NAV_ALL.find((x) => x.id === id); return t.i + " " + t.l; };
+      const draw = () => {
+        ov.innerHTML = `<div class="more-panel w-full max-w-2xl rounded-t-3xl p-4 space-y-3" style="max-height:88vh;overflow-y:auto;padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">
+          <p class="text-sm font-bold text-white">🧩 Personalizar barra inferior</p>
+          <p class="text-[11px] text-slate-400">Escolha até ${NAV_MAX} atalhos e a ordem. O botão "Mais" sempre aparece. Deslize o dedo na tela para a esquerda ou direita para trocar entre estes atalhos. Fica salvo neste aparelho.</p>
+          <div class="space-y-1.5">${sel.map((id, k) => `<div class="flex items-center justify-between gap-2 rounded-xl bg-slate-900/70 border border-emerald-700/50 px-3 py-2"><span class="text-xs text-white">${esc(lbl(id))}</span><span class="flex gap-1"><button type="button" data-ne-up="${k}" class="btn-secondary px-2 py-1 rounded-lg text-[11px]" ${k === 0 ? "disabled" : ""}>↑</button><button type="button" data-ne-down="${k}" class="btn-secondary px-2 py-1 rounded-lg text-[11px]" ${k === sel.length - 1 ? "disabled" : ""}>↓</button><button type="button" data-ne-rm="${k}" class="btn-secondary px-2 py-1 rounded-lg text-[11px] text-rose-300">✕</button></span></div>`).join("")}</div>
+          <p class="text-[11px] text-slate-400">Disponíveis (${sel.length}/${NAV_MAX}):</p>
+          <div class="grid grid-cols-2 gap-1.5">${NAV_ALL.filter((t) => !sel.includes(t.id)).map((t) => `<button type="button" data-ne-add="${t.id}" class="btn-secondary rounded-xl px-2 py-2 text-[11px] text-left ${sel.length >= NAV_MAX ? "opacity-40" : ""}" ${sel.length >= NAV_MAX ? "disabled" : ""}>＋ ${esc(t.i + " " + t.l)}</button>`).join("")}</div>
+          <div class="grid grid-cols-3 gap-2"><button type="button" data-ne-reset class="btn-secondary py-2.5 rounded-xl text-xs">Padrão</button><button type="button" data-ne-cancel class="btn-secondary py-2.5 rounded-xl text-xs">Cancelar</button><button type="button" data-ne-save class="btn-primary py-2.5 rounded-xl text-xs">Salvar</button></div></div>`;
+      };
+      ov.addEventListener("click", (e) => {
+        if (e.target === ov) return ov.remove();
+        const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+        if (d.neUp !== undefined) { const k = +d.neUp; [sel[k - 1], sel[k]] = [sel[k], sel[k - 1]]; }
+        else if (d.neDown !== undefined) { const k = +d.neDown; [sel[k + 1], sel[k]] = [sel[k], sel[k + 1]]; }
+        else if (d.neRm !== undefined) sel.splice(+d.neRm, 1);
+        else if (d.neAdd) { if (sel.length < NAV_MAX) sel.push(d.neAdd); }
+        else if (d.neReset !== undefined) sel = NAV_DEFAULT.slice();
+        else if (d.neCancel !== undefined) return ov.remove();
+        else if (d.neSave !== undefined) { if (!sel.length) return alert("Escolha pelo menos um atalho."); navSet(sel); buildNav(); switchMainTab(activeTabName); return ov.remove(); }
+        draw();
+      });
+      draw();
+    }
+    document.querySelector("[data-navedit]").addEventListener("click", openNavEditor);
+    buildNav();
+
+    // Deslizar para a esquerda/direita troca entre os atalhos da barra
+    (function () {
+      let x0 = 0, y0 = 0, t0 = 0, ok = false;
+      const blocked = (el) => {
+        for (let n = el; n && n !== document.body; n = n.parentElement) {
+          const tag = n.tagName;
+          if (/^(INPUT|TEXTAREA|SELECT|VIDEO|IFRAME)$/.test(tag) || n.isContentEditable || n.dataset.noswipe !== undefined) return true;
+          if (tag === "CANVAS" && /ignature|sign/i.test(n.id || "")) return true;
+          const cs = getComputedStyle(n);
+          if ((cs.overflowX === "auto" || cs.overflowX === "scroll") && n.scrollWidth > n.clientWidth + 4) return true;
+        }
+        return false;
+      };
+      document.addEventListener("touchstart", (e) => {
+        ok = false; if (e.touches.length !== 1) return;
+        const bar = document.getElementById("bottomNavBar"), ms = document.getElementById("moreSheet");
+        if (!bar || bar.classList.contains("hidden") || !ms.classList.contains("hidden") || document.getElementById("navEditor")) return;
+        const t = e.touches[0]; if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+        if (blocked(e.target)) return;
+        x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = true;
+      }, { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (!ok) return; ok = false;
+        const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        if (Math.abs(dx) < 70 || Math.abs(dy) > 50 || Math.abs(dx) < 2 * Math.abs(dy) || Date.now() - t0 > 700) return;
+        const order = navGet(), k = order.indexOf(activeTabName); if (k < 0) return;
+        const n = k + (dx < 0 ? 1 : -1); if (n < 0 || n >= order.length) return;
+        if (navigator.vibrate) navigator.vibrate(8);
+        switchMainTab(order[n]);
+        const panel = document.getElementById("tab-" + order[n]);
+        if (panel && panel.animate && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) panel.animate([{ transform: "translateX(" + (dx < 0 ? 36 : -36) + "px)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
+      }, { passive: true });
+    })();
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
@@ -4154,6 +4567,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
       openWelcomePortal();
     } else if (_qs.get("voz") === "1") {
       openVoicePortal();
+    } else if (_qs.get("doc")) {
+      openDocPortal(_qs.get("doc"));
     } else if (isStaffCheckoutPublic) {
       openStaffCheckoutPortal();
     } else if (isSalaoCheckoutQrMode) {
@@ -6480,6 +6895,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
         if (m.damage && !m.damageAck) alerts.push({ tab: "mudancas", id: m.id, text: `⚠ [Dano em mudança] Apto ${m.apt}: ${m.damage}` });
       });
       vozAlerts().forEach((a) => alerts.push(a));
+      mailAlerts().forEach((a) => alerts.push(a));
       renderOvExtras();
 
       if (!alerts.length) {
@@ -6757,7 +7173,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
     sp.addEventListener("click", function () { clearTimeout(t); hide(sp); });
   }
   var q = location.search;
-  var pub = /[?&]salao=1/.test(q) || /[?&]boasvindas=1/.test(q) || /[?&]voz=1/.test(q) || (/[?&]salao_checkout=1/.test(q) && !/login=1/.test(q));
+  var pub = /[?&]salao=1/.test(q) || /[?&]boasvindas=1/.test(q) || /[?&]voz=1/.test(q) || /[?&]doc=/.test(q) || (/[?&]salao_checkout=1/.test(q) && !/login=1/.test(q));
   var wasShown = !gate.classList.contains("hidden");
   new MutationObserver(function () {
     if (!gate.classList.contains("hidden")) { wasShown = true; return; }
