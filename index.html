@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v31</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v32</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1664,7 +1664,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v31 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v32 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -4148,6 +4148,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <p class="text-xs font-bold text-white px-1">Fila de revisão</p>
         ${pend.length > 1 ? `<div class="card p-3 space-y-2 border-emerald-500/30"><p class="text-[11px] text-slate-300">Atalhos para a fila inteira (os e-mails do sistema de agendamento são confiáveis):</p><div class="grid grid-cols-2 gap-2"><button type="button" data-mi-bulk="all" class="btn-primary py-2 rounded-lg text-[11px]">✅ Processar todos</button><button type="button" data-mi-bulk="past" class="btn-secondary py-2 rounded-lg text-[11px]">🧹 Ignorar os passados</button></div><p class="text-[10px] text-slate-500">Processar todos: reservas viram reservas, cancelamentos cancelam, e-mails com data que já passou são ignorados. Os sem apartamento ou data ficam para você conferir.</p></div>` : ""}
         ${pend.map(mailCard).join("") || '<p class="text-xs text-slate-400 text-center py-4">Nenhum e-mail pendente.</p>'}
+        ${(() => { const feitos = mailItems.filter((m) => m.status !== "pendente").sort((a, b) => String(b.tratadoEm || b.recebidoEm).localeCompare(String(a.tratadoEm || a.recebidoEm))).slice(0, 60);
+          return feitos.length ? `<details class="card p-3"><summary class="text-xs text-white cursor-pointer">📁 Já tratados / ignorados (${feitos.length}) — toque para ver</summary><div class="space-y-2 mt-2">${feitos.map((m) => `<div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2 space-y-1"><p class="text-[11px] font-semibold text-white">${esc(m.assunto || "(sem assunto)")}</p><p class="text-[10px] text-slate-400">${esc(m.nome || m.email || "")} • ${esc(String(m.recebidoEm || "").slice(0, 10).split("-").reverse().join("/"))}</p><p class="text-[10px] ${m.status === "tratado" ? "text-emerald-300" : "text-slate-400"}">${m.status === "tratado" ? "✅ Tratado" : "🚫 Ignorado"}${m.resultado ? ": " + esc(m.resultado) : ""}</p><button type="button" data-mi-reopen="${esc(m.id)}" class="btn-secondary px-2 py-1 rounded-lg text-[10px]">↩️ Voltar para a fila</button></div>`).join("")}</div></details>` : ""; })()}
         <p class="text-xs font-bold text-white px-1 pt-2">Agenda do salão</p>
         <details class="card p-3"><summary class="text-xs text-white cursor-pointer">➕ Lançar reserva manualmente</summary><div class="grid grid-cols-2 gap-2 mt-2">
           <input id="rsApt" class="${inpCls}" placeholder="Apto" /><input id="rsDate" type="date" class="${inpCls}" /><input id="rsHora" class="${inpCls}" placeholder="Horário (9h às 16h)" /><input id="rsNome" class="${inpCls}" placeholder="Nome (opcional)" />
@@ -4163,6 +4165,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
       if (d.miBulk) return mailBulk(d.miBulk);
       if (d.miCmd) return mailCmd(d.miCmd);
+      if (d.miReopen) { await mailMark(d.miReopen, { status: "pendente", resultado: "", tratadoEm: "" }); return renderEmails(); }
       if (t.id === "rsAdd") {
         const g = (id) => (document.getElementById(id).value || "").trim(), apt = g("rsApt"), date = g("rsDate");
         if (!apt || !date) return alert("Informe apartamento e data.");
