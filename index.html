@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v27</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v28</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1643,7 +1643,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v27 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v28 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -3730,7 +3730,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       on("enquetes", (a) => { vozPolls = a; });
       on("votos", (a) => { vozVotes = a; });
       on("convites", (a) => { vozConvites = a; });
-      on("emailInbox", (a) => { mailItems = a; });
+      on("emailInbox", (a) => { mailItems = a; try { renderSalaoAgenda(); } catch (_) {} });
       vozUnsubs.push(onSnapshot(doc(db, "publico", "voz"), (sn) => { vozCfg = sn.exists() ? sn.data() : {}; if (activeTabName === "voz") renderVoz(); }, () => {}));
     }
     async function vozSweep() {
@@ -4625,6 +4625,17 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const box = document.getElementById("salaoReservasAgenda"); if (!box) return;
       if (!currentUser || isAnyStaffRestricted()) { box.innerHTML = ""; return; }
       const t0 = todayIso();
+      // recupera reservas já confirmadas por e-mail que não estejam na lista (e não foram canceladas)
+      const lost = mailItems.filter((m) => m.tipo === "reserva" && m.data && m.data >= addDays(t0, -1) && m.status === "tratado" && /Reserva (criada|já existia)/.test(m.resultado || "") && m.apt
+        && !rsvList().some((r) => sameApt(r.apt, m.apt) && r.date === m.data && (r.hora || "") === (m.hora || ""))
+        && !mailItems.some((x) => x.tipo === "cancelamento" && x.data === m.data && sameApt(x.apt, m.apt) && String(x.recebidoEm) > String(m.recebidoEm)));
+      if (lost.length && !renderSalaoAgenda._h) {
+        renderSalaoAgenda._h = 1;
+        lost.forEach((m, i) => rsvList().push({ id: "rs_" + Date.now() + "_r" + i, apt: String(m.apt).replace(/[^0-9a-zA-Z]/g, ""), name: "", date: m.data, hora: m.hora || "", status: "Confirmada", origem: "email", mailId: m.id }));
+        saveState();
+      }
+      const espera = mailItems.filter((m) => m.tipo === "reserva" && m.status === "pendente" && m.data && m.data >= addDays(t0, -1)).sort((a, b) => (a.data + (a.hora || "")).localeCompare(b.data + (b.hora || "")));
+      const esperaHtml = espera.length ? `<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-1"><p class="text-[11px] font-bold text-amber-300">📥 ${espera.length} reserva(s) nos e-mails ainda não confirmadas (Mais → E-mails e reservas)</p>${espera.map((m) => `<p class="text-[11px] text-slate-300">${brDate(m.data)} • ${m.apt ? "Apto " + esc(m.apt) : "<span class=\"text-rose-300\">sem apartamento</span>"}${m.hora ? " • " + esc(m.hora) : ""}</p>`).join("")}</div>` : "";
       const list = rsvList().filter((r) => r.status === "Confirmada" && r.date >= addDays(t0, -1)).sort((a, b) => (a.date + (a.hora || "")).localeCompare(b.date + (b.hora || "")));
       const cards = list.map((r) => {
         const d = daysTo(r.date), done = rsvHasCheckin(r), c = rsvContact(r), nome = r.name || (c && c.name) || "";
@@ -4636,7 +4647,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }).join("");
       box.innerHTML = `<div class="card p-4 space-y-3 border-violet-500/30"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white">📅 Reservas do salão</h3><span class="text-xs px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-300 font-semibold">${list.length} reservada(s)</span></div>
         <p class="text-[11px] text-slate-400">Cada reserva já tem o link do check-in com apartamento e data preenchidos. Envie ao morador pelo WhatsApp: quando ele concluir o check-in, a reserva muda para ✅ e aparece abaixo para o check-out.</p>
-        ${cards || '<p class="text-xs text-slate-400 text-center py-3">Nenhuma reserva futura. Confirme as reservas em Mais → E-mails e reservas.</p>'}</div>`;
+        ${esperaHtml}${cards || '<p class="text-xs text-slate-400 text-center py-3">Nenhuma reserva futura confirmada.</p>'}</div>`;
     }
     document.getElementById("salaoReservasAgenda").addEventListener("click", async (e) => {
       const b = e.target.closest("button"); if (!b) return;
