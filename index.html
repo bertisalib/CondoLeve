@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v33</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v34</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1664,7 +1664,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v33 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v34 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -4325,7 +4325,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const pub = d.vis === "moradores";
       return `<div class="card p-3 space-y-2" data-card-id="${esc(d.id)}"><div class="flex justify-between gap-2"><div><p class="text-xs font-bold text-white">${esc(d.titulo)}</p>
         <p class="text-[10px] text-slate-400">${esc(d.cat)}${d.data ? " • " + brDate(d.data) : ""} • ${pub ? "👥 pode compartilhar" : "🔒 só gestão"}${d.nChars ? " • 📖 texto indexado" : " • sem texto para consulta"}</p></div></div>
-        <div class="flex flex-wrap gap-1.5">${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">Abrir</a>` : ""}
+        <div class="flex flex-wrap gap-1.5">${d.nChars ? `<button type="button" data-dc-read="${esc(d.id)}" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px]">📖 Ler e perguntar</button>` : ""}${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">📄 Arquivo original</a>` : ""}
         ${pub && d.url ? `<button type="button" data-dc-share="${esc(d.id)}" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px]">🔗 Enviar ao morador</button>` : ""}
         ${d.publicOn ? `<button type="button" data-dc-revoke="${esc(d.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-amber-300">Revogar link</button>` : ""}
         <button type="button" data-dc-del="${esc(d.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">Apagar</button></div></div>`;
@@ -4333,6 +4333,73 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function docPromptConsulta(q, decs, hits) {
       return `Você é assistente de um síndico no Brasil. Um morador trouxe o seguinte assunto:\n"${q.trim()}"\n\nDECISÕES REGISTRADAS RELACIONADAS:\n${decs.map((d) => "- " + d.assunto + " | " + d.decisao + " | " + d.vigencia + (d.ate ? " até " + brDate(d.ate) : "") + (d.obs ? " | " + d.obs : "")).join("\n") || "(nenhuma)"}\n\nTRECHOS DAS ATAS E DOCUMENTOS:\n${hits.map((h) => "[" + h.d.cat + (h.d.data ? " de " + brDate(h.d.data) : "") + " — " + h.d.titulo + "]\n" + h.c).join("\n\n") || "(nenhum trecho encontrado)"}\n\nTAREFA: usando SOMENTE as informações acima, responda em português: 1) Isso já foi tratado ou decidido antes? 2) Se sim, foi aprovado ou negado, em qual ata e data, e a decisão vale permanentemente ou só para aquele momento (explique)? 3) Sugira uma resposta curta e educada ao morador. 4) Se não houver informação suficiente, diga isso claramente e indique se vale levar o tema à assembleia. Não invente decisões.`;
     }
+
+    // ============ LEITOR DE DOCUMENTOS + PERGUNTAS AO GEMINI SOBRE UM DOCUMENTO ============
+    function mdLite(t) {
+      return esc(t || "").replace(/^#{1,4}\s*(.+)$/gm, "<b class='block mt-2 text-white'>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^\s*[-*]\s+/gm, "• ").replace(/^---+$/gm, "");
+    }
+    function docPick(q) {
+      if (!docTexts) return [];
+      const n = vozNorm(q), withTx = docList().filter((d) => docTexts[d.id]);
+      if (!withTx.length) return [];
+      const dk = (d) => { if (d.data) return d.data; const m = String(d.titulo).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0") : String(d.criadoEm || "").slice(0, 10); };
+      const byDate = (a, b) => dk(b).localeCompare(dk(a));
+      const out = [], add = (d) => { if (d && !out.includes(d)) out.push(d); };
+      const dm = n.match(/(\d{1,2})\/(\d{1,2})/);
+      if (dm) { const k = dm[1].padStart(2, "0") + "/" + dm[2].padStart(2, "0"); withTx.forEach((d) => { if (vozNorm(d.titulo + " " + (d.data ? brDate(d.data) : "")).includes(k)) add(d); }); }
+      const ata = /\bata|assembleia/.test(n);
+      if (/ultim|recente|mais nova|mais atual/.test(n)) { const pool = withTx.filter((d) => (ata ? d.cat === "Ata" && /\bata\b/.test(vozNorm(d.titulo)) : true)).sort(byDate); add(pool[0]); }
+      const qt = docTokens(q);
+      withTx.map((d) => ({ d, k: qt.filter((t) => docTokens(d.titulo + " " + d.cat).includes(t)).length })).filter((x) => x.k >= 2).sort((a, b) => b.k - a.k).forEach((x) => add(x.d));
+      const yr = n.match(/\b(20\d\d)\b/); if (yr && !out.length) withTx.forEach((d) => { if (vozNorm(d.titulo + " " + (d.data || "")).includes(yr[1]) && out.length < 2) add(d); });
+      if (!out.length) docSearch(q).forEach((h) => add(h.d));
+      return out.slice(0, 2);
+    }
+    function docCtx(list, max) {
+      return list.map((d) => "=== DOCUMENTO: " + d.titulo + " (" + d.cat + (d.data ? ", " + brDate(d.data) : "") + ") ===\n" + String(docTexts[d.id] || "").slice(0, max || 40000)).join("\n\n");
+    }
+    function openDocViewer(id) {
+      const d = docList().find((x) => x.id === id); if (!d) return;
+      const old = document.getElementById("docViewer"); if (old) old.remove();
+      const ov = document.createElement("div"); ov.id = "docViewer";
+      ov.className = "fixed inset-0 z-[210] bg-slate-950 flex flex-col";
+      const presets = [["📝 Resumo", "Faça um resumo objetivo deste documento em tópicos."], ["📌 Decisões", "Liste todas as decisões/deliberações deste documento, uma por linha, com o resultado (aprovado, negado, adiado) e condições."], ["⏰ Pendências e prazos", "Liste as pendências, responsáveis e prazos citados neste documento."], ["💰 Valores", "Liste todos os valores, custos, rateios e orçamentos citados, com o contexto de cada um."]];
+      ov.innerHTML = `<div class="flex items-center justify-between gap-2 p-3 border-b border-slate-800" style="padding-top:calc(.75rem + env(safe-area-inset-top,0px))"><div class="min-w-0"><p class="text-sm font-bold text-white truncate">📖 ${esc(d.titulo)}</p><p class="text-[10px] text-slate-400">${esc(d.cat)}${d.data ? " • " + brDate(d.data) : ""}${d.pages ? " • " + d.pages + " pág." : ""}</p></div><button type="button" id="dvX" class="text-slate-300 text-xl px-2">✕</button></div>
+        <div class="p-3 space-y-2 border-b border-slate-800">
+          <div class="flex gap-2"><input id="dvQ" class="flex-1 ${inpCls}" placeholder="Pergunte sobre este documento..." /><button type="button" id="dvAsk" class="btn-primary px-3 rounded-xl text-xs">✨ Perguntar</button></div>
+          <div class="flex gap-1.5 overflow-x-auto" data-noswipe>${presets.map((p, i) => `<button type="button" data-dv-pre="${i}" class="ai-chip whitespace-nowrap">${p[0]}</button>`).join("")}</div>
+          <div id="dvOut" class="text-xs text-slate-200"></div>
+          <div class="flex gap-2"><input id="dvFind" class="flex-1 ${inpCls}" placeholder="🔎 Procurar palavra no texto" /><span id="dvCount" class="text-[10px] text-slate-400 self-center"></span></div>
+          <div class="flex gap-1.5 flex-wrap">${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">📄 Abrir arquivo original</a>` : ""}<button type="button" id="dvLink" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">🔗 ${d.url ? "Trocar" : "Adicionar"} link do arquivo (Drive)</button><button type="button" id="dvCopy" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">📋 Copiar texto</button></div>
+        </div>
+        <div id="dvText" class="flex-1 overflow-y-auto p-3 text-[12px] leading-relaxed text-slate-200 whitespace-pre-wrap break-words" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))">Carregando...</div>`;
+      document.body.appendChild(ov);
+      const g = (i) => document.getElementById(i), tx = (docTexts && docTexts[id]) || "";
+      g("dvText").textContent = tx || "Este documento não tem texto indexado.";
+      const ask = (q) => {
+        if (!q) return;
+        const prompt = "Você é assistente do síndico do condomínio Horizon Residence (Caxias do Sul/RS). Responda em português, de forma objetiva, usando SOMENTE o documento abaixo. Quando possível, cite o trecho ou item do documento. Se a informação não estiver no documento, diga claramente que não consta.\n\nPERGUNTA: " + q + "\n\n" + docCtx([d], 120000);
+        iaAskWith(prompt, g("dvOut"));
+      };
+      g("dvX").onclick = () => ov.remove();
+      g("dvAsk").onclick = () => ask(g("dvQ").value.trim());
+      g("dvQ").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(g("dvQ").value.trim()); });
+      ov.querySelectorAll("[data-dv-pre]").forEach((b) => b.onclick = () => ask(presets[+b.dataset.dvPre][1]));
+      g("dvCopy").onclick = async () => { try { await navigator.clipboard.writeText(tx); alert("Texto copiado."); } catch (_) {} };
+      g("dvLink").onclick = async () => { const u = prompt("Cole o link do arquivo (ex.: Google Drive → Compartilhar → Copiar link):", d.url || ""); if (u === null) return; d.url = u.trim(); await saveState(); ov.remove(); openDocViewer(id); try { renderDocs(); } catch (_) {} };
+      let tmr = null;
+      g("dvFind").addEventListener("input", () => {
+        clearTimeout(tmr); tmr = setTimeout(() => {
+          const w = g("dvFind").value.trim(), box = g("dvText");
+          if (w.length < 2) { box.textContent = tx; g("dvCount").textContent = ""; return; }
+          const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"); let n = 0;
+          box.innerHTML = esc(tx).replace(re, (m) => { n++; return '<mark class="bg-amber-300 text-black rounded px-0.5">' + m + "</mark>"; });
+          g("dvCount").textContent = n + " encontrado(s)";
+          const f = box.querySelector("mark"); if (f) f.scrollIntoView({ block: "center" });
+        }, 300);
+      });
+    }
+
     async function renderDocs() {
       const root = document.getElementById("docsRoot"); if (!root) return;
       await docsEnsureTexts();
@@ -4387,6 +4454,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     document.getElementById("docsRoot").addEventListener("click", async (e) => {
       const t = e.target.closest("button"); if (!t) return; const d = t.dataset, g = (id) => ((document.getElementById(id) || {}).value || "").trim();
       if (d.dcView) { docsView = d.dcView; return renderDocs(); }
+      if (d.dcRead) return openDocViewer(d.dcRead);
       if (d.dcCat) { docsCat = d.dcCat; return renderDocs(); }
       if (t.id === "dcGo") { docsQuery = g("dcQ"); docsSearchTxt = docsQuery; return renderDocs(); }
       if (t.id === "dcCopy" || t.id === "dcGem") { const v = document.getElementById("dcPrompt").value; try { await navigator.clipboard.writeText(v); } catch (_) { document.getElementById("dcPrompt").select(); document.execCommand("copy"); } if (t.id === "dcGem") window.open("https://gemini.google.com/app", "_blank"); else alert("Copiado!"); return; }
@@ -4604,13 +4672,15 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     async function assistAnswer(q) {
       const blocks = assistAnswerBlocks(q), n = vozNorm(q);
       let hits = [], decs = [];
-      if (!blocks.length || /ata|decid|decisao|convencao|regra|regimento|pode|proibid|aprovad|negad|assembleia|permit/.test(n)) {
-        await docsEnsureTexts(); hits = docSearch(q); decs = decSearch(q);
+      let picks = [];
+      if (!blocks.length || /ata|decid|decisao|convencao|regra|regimento|pode|proibid|aprovad|negad|assembleia|permit|document|manual|previsao|prestacao/.test(n)) {
+        await docsEnsureTexts(); hits = docSearch(q); decs = decSearch(q); picks = docPick(q);
+        if (picks.length) blocks.push("<b>📄 Documento(s) usado(s)</b>" + picks.map((d) => `<div class="mt-1"><button type="button" class="ai-chip" data-doc-open="${esc(d.id)}">📖 ${esc(d.titulo)}</button></div>`).join("") + "<span class='text-[10px] text-slate-400'>Toque em ⚡ Responder aqui para o Gemini ler o documento inteiro.</span>");
         if (decs.length) blocks.push("<b>📌 Decisões registradas</b><ul class='list-disc list-inside space-y-0.5'>" + decs.map((d) => "<li><b>" + esc(d.assunto) + "</b> — " + esc(d.decisao) + " (" + esc(d.vigencia) + (d.ate ? " até " + brDate(d.ate) : "") + ")" + (d.obs ? " • " + esc(d.obs) : "") + "</li>").join("") + "</ul>");
         if (hits.length) blocks.push("<b>📖 Nas atas e documentos</b>" + hits.slice(0, 3).map((h) => "<div class='mt-1 p-2 rounded-lg bg-black/20'><span class='text-sky-300 text-[10px]'>" + esc(h.d.cat) + (h.d.data ? " • " + brDate(h.d.data) : "") + " • " + esc(h.d.titulo) + "</span><br>" + esc(h.c.slice(0, 380)) + "…</div>").join(""));
       }
       if (!blocks.length) blocks.push("Não achei isso nos dados do app. Posso levar a pergunta ao Gemini com o contexto do condomínio.");
-      return { html: blocks.join("<hr class='my-2 border-slate-700'>"), hits, decs };
+      return { html: blocks.join("<hr class='my-2 border-slate-700'>"), hits, decs, picks };
     }
     function openAi(opts) {
       opts = opts || {};
@@ -4630,12 +4700,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           const slot = document.createElement("div"); slot.className = "ai-a"; slot.textContent = "Consultando os dados..."; log.appendChild(slot); log.scrollTop = log.scrollHeight;
           let r; try { r = await assistAnswer(q); } catch (e) { r = { html: "Não consegui consultar agora: " + esc(e.message), hits: [] }; }
           slot.innerHTML = r.html + `<div class="flex gap-2 mt-2"><button type="button" class="ai-chip" data-ai-gem>✨ Perguntar ao Gemini</button><button type="button" class="ai-chip" data-ai-here>⚡ Responder aqui</button></div><div data-ai-out class="mt-2"></div>`;
-          const prep = () => { iaMode = "livre"; iaQuestion = q; iaExtra = (r.hits && r.hits.length ? "TRECHOS DE ATAS RELEVANTES:\n" + r.hits.map((h) => "[" + h.d.cat + (h.d.data ? " " + brDate(h.d.data) : "") + "] " + h.c).join("\n") + "\n\n" : "") + (r.decs && r.decs.length ? "DECISÕES REGISTRADAS:\n" + r.decs.map((d) => "- " + d.assunto + " | " + d.decisao + " | " + d.vigencia).join("\n") + "\n\n" : ""); return iaPrompt(); };
+          const prep = () => { iaMode = "livre"; iaQuestion = q; iaExtra = (r.hits && r.hits.length ? "TRECHOS DE ATAS RELEVANTES:\n" + r.hits.map((h) => "[" + h.d.cat + (h.d.data ? " " + brDate(h.d.data) : "") + "] " + h.c).join("\n") + "\n\n" : "") + (r.decs && r.decs.length ? "DECISÕES REGISTRADAS:\n" + r.decs.map((d) => "- " + d.assunto + " | " + d.decisao + " | " + d.vigencia).join("\n") + "\n\n" : "") + (r.picks && r.picks.length ? "DOCUMENTOS COMPLETOS (use-os para responder):\n" + docCtx(r.picks, 45000) + "\n\n" : ""); return iaPrompt(); };
           slot.querySelector("[data-ai-gem]").addEventListener("click", async () => { const v = prep(); try { await navigator.clipboard.writeText(v); } catch (_) {} window.open("https://gemini.google.com/app", "_blank"); alert("Pergunta e contexto copiados. Cole no Gemini."); });
           slot.querySelector("[data-ai-here]").addEventListener("click", () => iaAskWith(prep(), slot.querySelector("[data-ai-out]")));
           log.scrollTop = log.scrollHeight;
         };
-        pn.addEventListener("click", (e) => { if (e.target === pn || e.target.closest("#aiClose")) { pn.remove(); return; } const c = e.target.closest("[data-ai-chip]"); if (c) ask(c.dataset.aiChip); });
+        pn.addEventListener("click", (e) => { if (e.target === pn || e.target.closest("#aiClose")) { pn.remove(); return; } const dop = e.target.closest("[data-doc-open]"); if (dop) { openDocViewer(dop.dataset.docOpen); return; } const c = e.target.closest("[data-ai-chip]"); if (c) ask(c.dataset.aiChip); });
         pn.querySelector("#aiSend").addEventListener("click", () => ask(inp.value));
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") ask(inp.value); });
         pn.querySelector("#aiMic").addEventListener("click", () => {
@@ -4658,7 +4728,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       let un = null; const to = setTimeout(() => { if (un) un(); out.innerHTML = '<p class="text-xs text-amber-300">O leitor do Apps Script ainda não respondeu (ele precisa estar instalado). Use "✨ Perguntar ao Gemini".</p>'; }, 150000);
       un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
         const d = sn.data(); if (!d) return;
-        if (d.status === "pronto") { clearTimeout(to); un(); out.innerHTML = `<div class="p-2 rounded-lg bg-black/20 whitespace-pre-line">${esc(d.resposta || "")}</div>`; }
+        if (d.status === "pronto") { clearTimeout(to); un(); out.innerHTML = `<div class="p-2 rounded-lg bg-black/20 whitespace-pre-line">${mdLite(d.resposta || "")}</div>`; }
         else if (d.status === "erro") { clearTimeout(to); un(); out.innerHTML = '<p class="text-xs text-rose-300">Erro: ' + esc(d.resposta || "falha") + "</p>"; }
       });
     }
