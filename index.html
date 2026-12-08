@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v28</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v29</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1643,7 +1643,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v28 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v29 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -2442,6 +2442,21 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       requestAnimationFrame(() => {
         resetResidentRulesAndSignature();
       });
+      if (paramApto && paramData) {
+        try {
+          const lk = await getDoc(doc(db, "salaoCheckinLock", checkinLockKey(paramApto, paramData)));
+          if (lk.exists()) showCheckinJaFeito();
+        } catch (_) {}
+      }
+    }
+    const checkinLockKey = (apto, data) => String(apto).replace(/\D/g, "") + "_" + String(data).slice(0, 10);
+    function showCheckinJaFeito() {
+      document.getElementById("residentSalaoCheckinForm").classList.add("hidden");
+      const box = document.getElementById("residentSalaoSuccessBox");
+      box.classList.remove("hidden");
+      const t = box.querySelector("p"); if (t) t.textContent = "✅ O check-in desta reserva já foi registrado";
+      const d = document.getElementById("residentSalaoSuccessDetail");
+      if (d) d.textContent = "Por segurança, o check-in só pode ser feito uma única vez por reserva. Se precisar corrigir algo, fale com a administração.";
     }
 
     function renderResidentSalaoChecklist() {
@@ -2520,8 +2535,16 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         };
       });
 
+      const lockKey = checkinLockKey(apto, dataEvento);
+      try {
+        try { await auth.authStateReady(); } catch (_) {}
+        await ensureResidentAuth();
+        const ex = await getDoc(doc(db, "salaoCheckinLock", lockKey));
+        if (ex.exists()) { showCheckinJaFeito(); btn.disabled = false; btn.textContent = "✅ Confirmar Check-in do Salão de Festas"; return; }
+      } catch (_) {}
       const booking = {
         id: "sal_" + Date.now(),
+        lockKey,
         apartment: apto,
         residentName: nome,
         eventDate: dataEvento,
@@ -2551,6 +2574,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         const wb = writeBatch(db);
         wb.set(doc(db, "salaoBookings", booking.id), booking);
         wb.set(doc(db, "salaoPendentes", booking.id), lite);
+        wb.set(doc(db, "salaoCheckinLock", lockKey), { bookingId: booking.id, at: new Date().toISOString() });
         await wb.commit();
         document.getElementById("residentSalaoCheckinForm").classList.add("hidden");
         document.getElementById("residentSalaoSuccessBox").classList.remove("hidden");
@@ -4874,6 +4898,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }
       for (const id of Object.keys(bookingCache)) {
         if (!cur.some((b) => b.id === id)) {
+          try { const lk = JSON.parse(bookingCache[id]).lockKey; if (lk) await deleteDoc(doc(db, "salaoCheckinLock", lk)).catch(() => {}); } catch (_) {}
           await deleteDoc(doc(db, "salaoBookings", id)).catch(() => {});
           await deleteDoc(doc(db, "salaoPendentes", id)).catch(() => {});
           delete bookingCache[id];
@@ -5153,8 +5178,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                 salaoReservas: Array.isArray(data.salaoReservas) ? data.salaoReservas : [],
                 decisoes: Array.isArray(data.decisoes) ? data.decisoes : [],
                 documentos: Array.isArray(data.documentos) ? data.documentos : [],
-                mural: data.mural && typeof data.mural === "object" ? data.mural : undefined,
-                financeiro: data.financeiro && typeof data.financeiro === "object" ? data.financeiro : undefined,
+                ...(data.mural && typeof data.mural === "object" ? { mural: data.mural } : {}),
+                ...(data.financeiro && typeof data.financeiro === "object" ? { financeiro: data.financeiro } : {}),
                 weeklyHistory: Array.isArray(data.weeklyHistory) ? data.weeklyHistory : defaultState.weeklyHistory
               };
             } else {
@@ -5184,6 +5209,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       try {
         await syncBookings();
         const { salaoBookings: _sb, ...stateNoBookings } = appState;
+        Object.keys(stateNoBookings).forEach((k) => { if (stateNoBookings[k] === undefined) delete stateNoBookings[k]; });
         await setDoc(DOC_REF, {
           ...stateNoBookings,
           salaoBookings: [],
