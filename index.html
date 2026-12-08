@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v30</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v31</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1664,7 +1664,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v30 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v31 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -4117,16 +4117,18 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function setSyncMsg(t) { mailSyncMsg = t; const el = document.getElementById("mailSyncMsg"); if (el) el.textContent = t; }
     async function mailCmd(tipo) {
       const dias = Number((document.getElementById("mailDias") || {}).value) || 10, id = "cmd_" + Date.now();
+      const termo = ((document.getElementById("mailTermo") || {}).value || "").trim();
+      if (tipo === "diag" && termo.length < 3) { setSyncMsg("Digite pelo menos 3 letras para procurar (ex.: vanessa)."); return; }
       setSyncMsg("⏳ Pedido enviado. O leitor atende em até 1 minuto...");
       let un = null, to = null;
       try {
-        await setDoc(doc(db, "iaPedidos", id), { id, tipo, dias, status: "novo", prompt: "", createdAt: new Date().toISOString() });
+        await setDoc(doc(db, "iaPedidos", id), { id, tipo, dias: tipo === "diag" ? Math.max(dias, 60) : dias, termo, status: "novo", prompt: "", createdAt: new Date().toISOString() });
         un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
           const d = sn.data(); if (!d) return;
           if (d.status === "processando") setSyncMsg("⚙️ Lendo o Gmail agora...");
           if (d.status === "pronto" || d.status === "erro") { setSyncMsg((d.status === "pronto" ? "✅ " : "⚠️ ") + (d.resposta || d.status)); if (un) un(); clearTimeout(to); }
         });
-        to = setTimeout(() => { if (un) un(); setSyncMsg("⚠️ O leitor não respondeu. Confira se o gatilho processarPedidosIA está instalado e se o Código.gs novo foi colado."); }, 240000);
+        to = setTimeout(() => { if (un) un(); setSyncMsg("⚠️ O leitor não respondeu em 2 minutos. Confira no Apps Script: (1) o Código.gs novo foi colado e salvo (procure a palavra comando_ no código); (2) em Acionadores existe processarPedidosIA a cada 1 minuto. O pedido fica guardado e é atendido assim que o leitor voltar."); }, 120000);
       } catch (e) { setSyncMsg("⚠️ Não foi possível enviar o pedido: " + e.message); }
     }
     function renderEmails() {
@@ -4140,7 +4142,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <div class="grid grid-cols-3 gap-2"><select id="mailDias" class="${inpCls}"><option value="3">3 dias</option><option value="10" selected>10 dias</option><option value="30">30 dias</option><option value="60">60 dias</option></select>
           <button type="button" data-mi-cmd="sync" class="btn-primary py-2 rounded-lg text-[11px]">🔄 Buscar agora</button>
           <button type="button" data-mi-cmd="reler" class="btn-secondary py-2 rounded-lg text-[11px]">📚 Reler tudo</button></div>
-          <p id="mailSyncMsg" class="text-[11px] text-sky-300">${esc(mailSyncMsg)}</p>
+          <div class="grid grid-cols-3 gap-2"><input id="mailTermo" class="${inpCls} col-span-2" placeholder="🔎 Procurar e-mail: nome, e-mail ou assunto" /><button type="button" data-mi-cmd="diag" class="btn-secondary py-2 rounded-lg text-[11px]">🔎 Procurar</button></div>
+          <p id="mailSyncMsg" class="text-[11px] text-sky-300 whitespace-pre-wrap break-words">${esc(mailSyncMsg)}</p>
           <p class="text-[10px] text-slate-500">"Reler tudo" atualiza também o texto completo dos e-mails já lidos. Dica: no Gmail, a etiqueta <strong>CondoLeve-ler</strong> manda qualquer e-mail para esta fila.</p></div>
         <p class="text-xs font-bold text-white px-1">Fila de revisão</p>
         ${pend.length > 1 ? `<div class="card p-3 space-y-2 border-emerald-500/30"><p class="text-[11px] text-slate-300">Atalhos para a fila inteira (os e-mails do sistema de agendamento são confiáveis):</p><div class="grid grid-cols-2 gap-2"><button type="button" data-mi-bulk="all" class="btn-primary py-2 rounded-lg text-[11px]">✅ Processar todos</button><button type="button" data-mi-bulk="past" class="btn-secondary py-2 rounded-lg text-[11px]">🧹 Ignorar os passados</button></div><p class="text-[10px] text-slate-500">Processar todos: reservas viram reservas, cancelamentos cancelam, e-mails com data que já passou são ignorados. Os sem apartamento ou data ficam para você conferir.</p></div>` : ""}
