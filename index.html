@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v25</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v26</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1021,6 +1021,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       </div>
 
       <div id="panelSalaoReservas" class="space-y-4">
+        <div id="salaoReservasAgenda" class="space-y-3"></div>
         <div id="adminNewSalaoBookingCard" class="card p-4 space-y-3 border-emerald-500/30">
           <h3 class="text-xs sm:text-sm font-bold text-white">➕ Registrar / Gerar Link de Reserva para o Morador</h3>
           <form id="adminNewSalaoBookingForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -1642,7 +1643,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v25 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v26 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -2834,7 +2835,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     // =========================================================================
     let parcels = [], unsubParcels = null, parcelFilter = "pendentes", parcelWeekOffset = 0;
     const normPhone = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length === 10 || d.length === 11 ? "55" + d : d; };
-    const sameApt = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+    const aptKeyN = (x) => String(x == null ? "" : x).toLowerCase().trim().replace(/^(apartamento|apto|unidade|ap)[^0-9a-z]*/, "").replace(/[^0-9a-z]/g, "");
+    const sameApt = (a, b) => aptKeyN(a) === aptKeyN(b);
     const fmtDT = (iso) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     const nowLocalInput = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     function weekStart(off) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return d; }
@@ -4047,18 +4049,18 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const tOpts = Object.keys(MAIL_TIPOS).map((k) => `<option value="${k}" ${m.tipo === k ? "selected" : ""}>${MAIL_TIPOS[k]}</option>`).join("");
       const btn = m.tipo === "reserva" ? `<button type="button" data-mi-act="confirm" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">✅ Confirmar reserva</button>`
         : m.tipo === "cancelamento" ? `<button type="button" data-mi-act="cancel" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">❌ Confirmar cancelamento</button>`
-        : `<button type="button" data-mi-act="sug" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">💡 Virar solicitação</button>`;
+        : `<button type="button" data-mi-act="analyze" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">🔎 Analisar por temas</button><button type="button" data-mi-act="sug" data-mi-id="${esc(m.id)}" class="btn-secondary px-2 py-2 rounded-lg text-[11px]">💡 1 solicitação</button>`;
       return `<div class="card p-3 space-y-2" data-card-id="${esc(m.id)}">
         <div class="flex justify-between gap-2"><p class="text-xs font-bold text-white">${esc(m.assunto || "(sem assunto)")}</p><span class="text-[10px] text-slate-400 whitespace-nowrap">${brDate((m.recebidoEm || "").slice(0, 10))}</span></div>
         <p class="text-[10px] text-slate-400">${esc(m.nome || "")} ${esc(m.email || "")} ${res ? '<b class="text-emerald-300">• ✅ e-mail cadastrado: apto ' + esc(res.apartment) + "</b>" : ""}</p>
-        <p class="text-[11px] text-slate-300 whitespace-pre-line">${esc(m.trecho || "")}</p>
+        ${m.texto && String(m.texto).length > String(m.trecho || "").length + 20 ? `<details><summary class="text-[11px] text-slate-300 cursor-pointer whitespace-pre-line">${esc(m.trecho || "")} <span class="text-sky-300">… ver e-mail completo</span></summary><p class="text-[11px] text-slate-300 whitespace-pre-line mt-1">${esc(m.texto)}</p></details>` : `<p class="text-[11px] text-slate-300 whitespace-pre-line">${esc(m.trecho || "")}</p>`}
         <div class="grid grid-cols-2 gap-2">
           <label class="text-[10px] text-slate-400">Tipo<select data-mi-f="tipo" data-mi-id="${esc(m.id)}" class="${inpCls}">${tOpts}</select></label>
           <label class="text-[10px] text-slate-400">Apto<input data-mi-f="apt" data-mi-id="${esc(m.id)}" value="${esc(apt)}" class="${inpCls}" /></label>
           <label class="text-[10px] text-slate-400">Data<input type="date" data-mi-f="data" data-mi-id="${esc(m.id)}" value="${esc(m.data || "")}" class="${inpCls}" /></label>
           <label class="text-[10px] text-slate-400">Horário<input data-mi-f="hora" data-mi-id="${esc(m.id)}" value="${esc(m.hora || "")}" placeholder="9h às 16h" class="${inpCls}" /></label>
         </div>
-        <div class="flex gap-2">${btn}<button type="button" data-mi-act="ign" data-mi-id="${esc(m.id)}" class="btn-secondary px-3 py-2 rounded-lg text-[11px]">Ignorar</button></div></div>`;
+        <div class="flex gap-2">${btn}<button type="button" data-mi-act="ign" data-mi-id="${esc(m.id)}" class="btn-secondary px-3 py-2 rounded-lg text-[11px]">Ignorar</button></div>${mailAnPanel(m)}</div>`;
     }
     function rsvCard(r) {
       const d = daysTo(r.date), done = rsvHasCheckin(r), st = r.status === "Cancelada" ? ["Cancelada", "text-rose-400"] : done ? ["✅ check-in feito", "text-emerald-300"] : d < 0 ? ["⚠️ sem check-in", "text-amber-300"] : ["⏳ aguardando check-in", "text-sky-300"];
@@ -4073,6 +4075,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <p class="text-[11px] text-slate-400">O leitor do Gmail do condomínio traz os e-mails para esta fila. Você confere e confirma antes de valer. Nada é criado ou cancelado sozinho.</p>
         <div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold ${pend.length ? "text-amber-300" : "text-emerald-300"}">${pend.length}</p><p class="text-[10px] text-slate-400">Para revisar</p></div><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold text-sky-300">${rsvList().filter((r) => r.status === "Confirmada" && r.date >= t0).length}</p><p class="text-[10px] text-slate-400">Reservas futuras</p></div><div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2"><p class="text-lg font-extrabold text-rose-300">${rsvList().filter((r) => r.status === "Cancelada").length}</p><p class="text-[10px] text-slate-400">Canceladas</p></div></div></div>
         <p class="text-xs font-bold text-white px-1">Fila de revisão</p>
+        ${pend.length > 1 ? `<div class="card p-3 space-y-2 border-emerald-500/30"><p class="text-[11px] text-slate-300">Atalhos para a fila inteira (os e-mails do sistema de agendamento são confiáveis):</p><div class="grid grid-cols-2 gap-2"><button type="button" data-mi-bulk="all" class="btn-primary py-2 rounded-lg text-[11px]">✅ Processar todos</button><button type="button" data-mi-bulk="past" class="btn-secondary py-2 rounded-lg text-[11px]">🧹 Ignorar os passados</button></div><p class="text-[10px] text-slate-500">Processar todos: reservas viram reservas, cancelamentos cancelam, e-mails com data que já passou são ignorados. Os sem apartamento ou data ficam para você conferir.</p></div>` : ""}
         ${pend.map(mailCard).join("") || '<p class="text-xs text-slate-400 text-center py-4">Nenhum e-mail pendente.</p>'}
         <p class="text-xs font-bold text-white px-1 pt-2">Agenda do salão</p>
         <details class="card p-3"><summary class="text-xs text-white cursor-pointer">➕ Lançar reserva manualmente</summary><div class="grid grid-cols-2 gap-2 mt-2">
@@ -4087,6 +4090,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     });
     document.getElementById("emailsRoot").addEventListener("click", async (e) => {
       const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+      if (d.miBulk) return mailBulk(d.miBulk);
       if (t.id === "rsAdd") {
         const g = (id) => (document.getElementById(id).value || "").trim(), apt = g("rsApt"), date = g("rsDate");
         if (!apt || !date) return alert("Informe apartamento e data.");
@@ -4099,12 +4103,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (d.rsWa) {
         const r = rsvList().find((x) => x.id === d.rsWa); if (!r) return;
         const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, r.apt)), ph = c ? normPhone(c.phone) : "";
-        const msg = `Olá${r.name ? ", " + r.name : ""}! Sua reserva do salão de festas do Horizon Residence está confirmada para ${brDate(r.date)}${r.hora ? " (" + r.hora + ")" : ""}. No dia, faça o check-in pelo link: ${location.origin + location.pathname}?salao=1 e lembre-se: silêncio a partir das 22h e devolução do salão limpo. 🎉`;
+        const msg = `Olá${r.name ? ", " + r.name : ""}! Sua reserva do salão de festas do Horizon Residence está confirmada para ${brDate(r.date)}${r.hora ? " (" + r.hora + ")" : ""}. Antes do evento, faça o check-in (checklist) pelo link: ${rsvLink(r)} e lembre-se: silêncio a partir das 22h e devolução do salão limpo. 🎉`;
         return window.open(ph.length >= 12 ? "https://wa.me/" + ph + "?text=" + encodeURIComponent(msg) : "https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
       }
       const m = mailItems.find((x) => x.id === d.miId); if (!m || !d.miAct) return;
       const res = mailResident(m), apt = m.apt || (res ? res.apartment : "");
       if (d.miAct === "ign") return mailMark(m.id, { status: "ignorado", tratadoEm: new Date().toISOString() });
+      if (String(d.miAct).startsWith("an-") || String(d.miAct).startsWith("re-") || d.miAct === "analyze") return mailAnAct(m, d, apt, res);
       if (d.miAct === "confirm") {
         if (!apt || !m.data) return alert("Preencha o apartamento e a data antes de confirmar.");
         if (rsvList().some((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data)) return alert("Já existe reserva confirmada para esse apartamento nessa data.");
@@ -4598,6 +4603,177 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         document.querySelectorAll("#lnGrid .more-tile").forEach((t) => { t.style.display = !q || vozNorm(t.textContent).includes(q) ? "" : "none"; });
       });
     })();
+
+
+    // ============ AGENDA DE RESERVAS NA ABA SALÃO + LINK DO CHECK-IN + PROCESSAR EM MASSA ============
+    function rsvContact(r) { return (appState.residentContacts || []).find((x) => sameApt(x.apartment, r.apt)); }
+    function rsvLink(r) {
+      const u = new URL(window.location.origin + window.location.pathname);
+      u.searchParams.set("salao", "1");
+      const num = String(r.apt || "").replace(/[^0-9]/g, "");
+      if (num) u.searchParams.set("apto", "Apartamento " + num);
+      const c = rsvContact(r), nome = r.name || (c && c.name) || "";
+      if (nome) u.searchParams.set("nome", nome);
+      if (r.date) u.searchParams.set("data", r.date);
+      return u.toString();
+    }
+    function rsvMsg(r) {
+      const c = rsvContact(r), nome = r.name || (c && c.name) || "";
+      return `Olá${nome ? ", " + nome : ""}! Sua reserva do Salão de Festas do Horizon Residence está confirmada para ${brDate(r.date)}${r.hora ? " (" + r.hora + ")" : ""}.\n\nAntes do evento, faça o check-in (checklist de itens e regras) neste link — seu apartamento e a data já vêm preenchidos:\n${rsvLink(r)}\n\nDepois do evento, a conferência de saída é feita pela nossa equipe. Lembrete: silêncio a partir das 22h e devolução do salão limpo. 🎉`;
+    }
+    function renderSalaoAgenda() {
+      const box = document.getElementById("salaoReservasAgenda"); if (!box) return;
+      if (!currentUser || isAnyStaffRestricted()) { box.innerHTML = ""; return; }
+      const t0 = todayIso();
+      const list = rsvList().filter((r) => r.status === "Confirmada" && r.date >= addDays(t0, -1)).sort((a, b) => (a.date + (a.hora || "")).localeCompare(b.date + (b.hora || "")));
+      const cards = list.map((r) => {
+        const d = daysTo(r.date), done = rsvHasCheckin(r), c = rsvContact(r), nome = r.name || (c && c.name) || "";
+        const when = d === 0 ? "hoje" : d === 1 ? "amanhã" : d < 0 ? "passou" : "em " + d + " dias";
+        const st = done ? '<span class="text-emerald-300">✅ Check-in feito</span>' : d < 0 ? '<span class="text-amber-300">⚠️ sem check-in</span>' : '<span class="text-violet-300">🟣 Reservado</span>';
+        return `<div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2" data-card-id="${esc(r.id)}">
+          <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-white">${brDate(r.date)} <span class="text-slate-400 font-normal">(${when})</span></p><p class="text-[11px] text-slate-300">Apto ${esc(r.apt)}${nome ? " • " + esc(nome) : ""}${r.hora ? " • " + esc(r.hora) : ""}</p></div><p class="text-[11px] font-semibold whitespace-nowrap">${st}</p></div>
+          ${done ? "" : `<div class="grid grid-cols-2 gap-2"><button type="button" data-rsv-wa="${esc(r.id)}" class="btn-primary py-2 rounded-lg text-[11px]">📲 Enviar checklist (WhatsApp)</button><button type="button" data-rsv-copy="${esc(r.id)}" class="btn-secondary py-2 rounded-lg text-[11px]">🔗 Copiar link</button></div>`}</div>`;
+      }).join("");
+      box.innerHTML = `<div class="card p-4 space-y-3 border-violet-500/30"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white">📅 Reservas do salão</h3><span class="text-xs px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-300 font-semibold">${list.length} reservada(s)</span></div>
+        <p class="text-[11px] text-slate-400">Cada reserva já tem o link do check-in com apartamento e data preenchidos. Envie ao morador pelo WhatsApp: quando ele concluir o check-in, a reserva muda para ✅ e aparece abaixo para o check-out.</p>
+        ${cards || '<p class="text-xs text-slate-400 text-center py-3">Nenhuma reserva futura. Confirme as reservas em Mais → E-mails e reservas.</p>'}</div>`;
+    }
+    document.getElementById("salaoReservasAgenda").addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const id = b.dataset.rsvWa || b.dataset.rsvCopy, r = rsvList().find((x) => x.id === id); if (!r) return;
+      if (b.dataset.rsvCopy) {
+        try { await navigator.clipboard.writeText(rsvLink(r)); alert("🔗 Link do check-in copiado (apartamento e data já preenchidos):\n\n" + rsvLink(r)); } catch (_) { prompt("Copie o link:", rsvLink(r)); }
+        return;
+      }
+      const c = rsvContact(r), ph = c ? normPhone(c.phone) : "";
+      window.open(ph.length >= 12 ? "https://wa.me/" + ph + "?text=" + encodeURIComponent(rsvMsg(r)) : "https://wa.me/?text=" + encodeURIComponent(rsvMsg(r)), "_blank");
+    });
+    async function mailBulk(kind) {
+      const t0 = todayIso(), now = new Date().toISOString();
+      const pend = mailPend().slice().sort((a, b) => String(a.recebidoEm).localeCompare(String(b.recebidoEm)));
+      const marks = []; let nC = 0, nX = 0, nI = 0, nS = 0;
+      if (!pend.length) return;
+      if (!confirm(kind === "past" ? "Ignorar os e-mails de reserva/cancelamento com data que já passou?" : "Processar a fila em ordem de chegada?\n\n• reserva aprovada vira reserva no salão\n• cancelamento cancela a reserva correspondente\n• data que já passou é ignorada\n• sem apartamento ou data fica para você conferir")) return;
+      for (const m of pend) {
+        if (m.tipo !== "reserva" && m.tipo !== "cancelamento") continue;
+        const res = mailResident(m), apt = m.apt || (res ? res.apartment : ""), past = m.data && m.data < t0;
+        if (past) { marks.push([m.id, { status: "ignorado", resultado: "Data já passou", tratadoEm: now }]); nI++; continue; }
+        if (kind === "past") continue;
+        if (!apt || !m.data) { nS++; continue; }
+        if (m.tipo === "reserva") {
+          const dup = rsvList().some((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data && (r.hora || "") === (m.hora || ""));
+          if (!dup) { const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt)); rsvList().push({ id: "rs_" + Date.now() + "_" + nC, apt: String(apt).replace(/[^0-9a-zA-Z]/g, ""), name: (c && c.name) || "", date: m.data, hora: m.hora || "", status: "Confirmada", origem: "email", mailId: m.id }); nC++; }
+          marks.push([m.id, { status: "tratado", resultado: dup ? "Reserva já existia" : "Reserva criada", tratadoEm: now }]);
+        } else {
+          const cand = rsvList().filter((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data), r = cand.find((x) => (x.hora || "") === (m.hora || "")) || cand[0];
+          if (r) { r.status = "Cancelada"; r.canceladaPor = "email"; nX++; }
+          marks.push([m.id, { status: "tratado", resultado: r ? "Reserva cancelada" : "Sem reserva correspondente", tratadoEm: now }]);
+        }
+      }
+      if (nC || nX) await saveState();
+      for (const [id, patch] of marks) await mailMark(id, patch);
+      renderAlerts(); renderEmails();
+      alert(kind === "past" ? `Ignorados: ${nI}` : `Reservas criadas: ${nC}\nCancelamentos aplicados: ${nX}\nIgnorados (data passada): ${nI}\nPara conferir manualmente: ${nS}`);
+    }
+
+
+    // ============ E-MAIL DE MORADOR: ANALISAR POR TEMAS, 5W2H, SOLICITAÇÕES E RESPOSTA ============
+    const mailAn = {};
+    function mailTipoTxt(t) {
+      const n = vozNorm(t);
+      if (/(reclam|absurdo|inadmissivel|descaso|pessimo|revoltad|insatisf)/.test(n)) return "Reclamação";
+      if (/(parabens|agradec.*(servico|trabalho)|elogio|excelente trabalho)/.test(n) && !/(sugest|melhoria|invest)/.test(n)) return "Elogio";
+      if (/(sugest|melhoria|investiment|proposta|gostaria de compartilhar|seria interessante)/.test(n)) return "Sugestão";
+      return "Solicitação";
+    }
+    function mailTopics(m) {
+      const text = String(m.texto || m.trecho || ""), lines = text.split("\n"), tp = [];
+      let cur = null;
+      lines.forEach((ln) => {
+        const h = ln.match(/^\s*(\d{1,2})\s*[.)\-–]\s+(\S.{2,90})$/);
+        if (h && !/[.;:]$/.test(h[2].trim())) { cur = { title: h[2].trim(), body: [] }; tp.push(cur); }
+        else if (cur && ln.trim()) cur.body.push(ln.trim());
+      });
+      if (!tp.length) tp.push({ title: m.assunto || "Solicitação", body: lines.map((x) => x.trim()).filter(Boolean) });
+      return tp.map((x) => ({ title: x.title, body: x.body.join(" ").slice(0, 900), sel: true }));
+    }
+    function mailSimilar(tp) {
+      const tk = docTokens(tp.title + " " + tp.body); if (tk.length < 2) return null;
+      const pool = [];
+      (appState.plans5w2h || []).forEach((p) => pool.push({ src: "5W2H", label: p.what, extra: p.status, txt: [p.what, p.why, p.how, p.where].join(" ") }));
+      (vozItems || []).filter((i) => i.status !== "Resolvida" && i.status !== "Arquivada").forEach((i) => pool.push({ src: "Solicitações", label: i.assunto || (i.texto || "").slice(0, 60), extra: i.status, txt: (i.assunto || "") + " " + (i.texto || "") }));
+      let best = null;
+      pool.forEach((c) => { const set = new Set(docTokens(c.txt)), sh = tk.filter((w) => set.has(w)); if (sh.length >= 3 && (!best || sh.length > best.n)) best = { n: sh.length, c, sh }; });
+      return best;
+    }
+    function mailAnPanel(m) {
+      const a = mailAn[m.id]; if (!a) return "";
+      const tc = { "Reclamação": "text-rose-300", "Sugestão": "text-sky-300", "Elogio": "text-emerald-300", "Solicitação": "text-amber-300" };
+      const rows = a.topics.map((t, i) => {
+        const tr = vozTriage(t.title + " " + t.body, a.tipo), sim = t.sim;
+        return `<div class="rounded-xl bg-slate-950/60 border ${t.sel ? "border-emerald-500/40" : "border-slate-800"} p-2 space-y-1">
+          <button type="button" data-mi-act="an-toggle" data-mi-id="${esc(m.id)}" data-mi-idx="${i}" class="w-full text-left"><p class="text-xs font-bold text-white">${t.sel ? "☑️" : "⬜"} ${i + 1}. ${esc(t.title)}</p></button>
+          <p class="text-[10px] text-slate-400">${esc(t.body.slice(0, 220))}${t.body.length > 220 ? "…" : ""}</p>
+          <p class="text-[10px]"><span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">${esc(tr.cat)}</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">${vozUrgLbl[tr.urg]}</span> ${sim ? `<span class="text-amber-300">⚠️ parecido já existe em ${esc(sim.c.src)}: “${esc(String(sim.c.label).slice(0, 60))}” (${esc(sim.c.extra || "")})</span>` : '<span class="text-emerald-300">✅ tema novo</span>'}</p></div>`;
+      }).join("");
+      const n = a.topics.filter((t) => t.sel).length;
+      return `<div class="rounded-xl bg-slate-900/80 border border-sky-500/30 p-3 space-y-2">
+        <p class="text-xs font-bold text-white">🔎 Análise: <span class="${tc[a.tipo] || ""}">${esc(a.tipo)}</span> com ${a.topics.length} tema(s)</p>
+        <p class="text-[10px] text-slate-400">Toque num tema para marcar/desmarcar. Os parecidos já existentes vêm desmarcados.</p>${rows}
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-mi-act="an-sug" data-mi-id="${esc(m.id)}" class="btn-primary py-2 rounded-lg text-[11px]">💡 Registrar ${n} como ${esc(a.tipo.toLowerCase())}</button><button type="button" data-mi-act="an-5w" data-mi-id="${esc(m.id)}" class="btn-primary py-2 rounded-lg text-[11px]">📋 Criar ${n} no 5W2H</button></div>
+        <button type="button" data-mi-act="an-reply" data-mi-id="${esc(m.id)}" class="btn-secondary w-full py-2 rounded-lg text-[11px]">✉️ Preparar resposta ao morador</button>
+        ${a.reply != null ? `<textarea id="mrTxt_${esc(m.id)}" rows="12" class="${inpCls} text-[11px]">${esc(a.reply)}</textarea><div class="grid grid-cols-2 gap-2"><button type="button" data-mi-act="re-gmail" data-mi-id="${esc(m.id)}" class="btn-primary py-2 rounded-lg text-[11px]">✉️ Abrir no Gmail</button><button type="button" data-mi-act="re-copy" data-mi-id="${esc(m.id)}" class="btn-secondary py-2 rounded-lg text-[11px]">📋 Copiar resposta</button></div>` : ""}
+        <button type="button" data-mi-act="an-close" data-mi-id="${esc(m.id)}" class="text-[10px] text-slate-400 underline">fechar análise</button></div>`;
+    }
+    function mailReplyDraft(m, a) {
+      const hr = new Date().getHours(), sau = hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite";
+      const primeiro = String(m.nome || "").split(" ")[0], sel = a.topics.filter((t) => t.sel || t.sim);
+      const tema = (t) => "• " + t.title + (t.sim && /andamento|execu/i.test(t.sim.c.extra || "") ? " (já está em andamento)" : t.sim ? " (já estava em nosso radar)" : "");
+      const abre = a.tipo === "Reclamação" ? "Recebemos o seu e-mail e lamentamos o transtorno relatado. Registramos a sua reclamação e ela será tratada com prioridade." : a.tipo === "Elogio" ? "Muito obrigado pelo carinho e pelas palavras. Elas reforçam o nosso compromisso com o condomínio." : "Agradecemos o seu e-mail e o cuidado com o nosso condomínio.";
+      return `${sau}${primeiro ? ", " + primeiro : ""}!\n\n${abre}\n\n${a.topics.length > 1 || a.tipo === "Sugestão" ? "Registramos os seguintes pontos:\n" + (sel.length ? sel : a.topics).map(tema).join("\n") + "\n\n" : ""}Eles serão analisados pela síndico e pelo conselho, com avaliação de custos e definição de prioridades${a.tipo === "Sugestão" ? ", inclusive no planejamento do orçamento do próximo ano" : ""}. Assim que tivermos avanços, orçamentos ou uma decisão, retornaremos a você.\n\nSe quiser complementar alguma informação, é só responder este e-mail.\n\nAtenciosamente,\nSamuel — Síndico\nCondomínio Horizon Residence`.replace("pela síndico", "pelo síndico");
+    }
+    async function mailAnAct(m, d, apt, res) {
+      const act = d.miAct, now = new Date().toISOString();
+      if (act === "analyze") {
+        const tipo = mailTipoTxt((m.assunto || "") + " " + (m.texto || m.trecho || "")), topics = mailTopics(m);
+        topics.forEach((t) => { t.sim = mailSimilar(t); t.sel = !t.sim; });
+        mailAn[m.id] = { tipo, topics };
+        return renderEmails();
+      }
+      const a = mailAn[m.id]; if (!a) return;
+      if (act === "an-close") { delete mailAn[m.id]; return renderEmails(); }
+      if (act === "an-toggle") { const t = a.topics[Number(d.miIdx)]; if (t) t.sel = !t.sel; return renderEmails(); }
+      if (act === "an-reply") { a.reply = mailReplyDraft(m, a); return renderEmails(); }
+      if (act === "re-copy" || act === "re-gmail") {
+        const el = document.getElementById("mrTxt_" + m.id), txt = el ? el.value : a.reply || ""; a.reply = txt;
+        if (act === "re-copy") { try { await navigator.clipboard.writeText(txt); alert("Resposta copiada."); } catch (_) { prompt("Copie a resposta:", txt); } return; }
+        const to = encodeURIComponent(m.email || ""), su = encodeURIComponent("Re: " + (m.assunto || "")), body = encodeURIComponent(txt);
+        return window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + to + "&su=" + su + "&body=" + body, "_blank");
+      }
+      const sel = a.topics.filter((t) => t.sel);
+      if (!sel.length) return alert("Marque pelo menos um tema.");
+      if (act === "an-sug") {
+        try {
+          for (let i = 0; i < sel.length; i++) {
+            const t = sel[i], tr = vozTriage(t.title + " " + t.body, a.tipo), id = "sg_" + Date.now() + "_" + i + Math.random().toString(36).slice(2, 5);
+            await setDoc(doc(db, "sugestoes", id), { id, apt: apt || "", name: (res && res.name) || m.nome || "", tipo: a.tipo, assunto: t.title, texto: t.body.slice(0, 1200) || t.title, createdAt: m.recebidoEm || now, status: "Nova", consent: false, verified: !!res, origem: "email", cat: tr.cat, urg: tr.urg, prazo: addDays(todayIso(), VOZ_PRAZO[tr.urg]), updatedAt: now });
+          }
+          await mailMark(m.id, { status: "tratado", resultado: sel.length + " tema(s) registrados em Sugestões", tratadoEm: now });
+          delete mailAn[m.id]; alert(sel.length + " tema(s) registrados na aba Sugestões."); renderEmails();
+        } catch (er) { alert("Não foi possível registrar: " + er.message); }
+        return;
+      }
+      if (act === "an-5w") {
+        if (!Array.isArray(appState.plans5w2h)) appState.plans5w2h = [];
+        sel.forEach((t, i) => {
+          const tr = vozTriage(t.title + " " + t.body, a.tipo), due = new Date(Date.now() + 30 * 86400000);
+          appState.plans5w2h.unshift({ id: "w_" + Date.now() + "_" + i, apartment: "Área Comum (Sem Apto)", where: tr.cat === "Outros" ? "Áreas comuns" : tr.cat, what: t.title, why: "Sugestão de morador" + (apt ? " (apto " + apt + ")" : "") + ": " + (t.body.slice(0, 160) || t.title), who: "Síndico (Samuel)", daysToResolve: 30, createdAt: now, dueDate: due.toISOString(), how: "Levantar custos e orçamentos, priorizar com o conselho e incluir no planejamento do orçamento", cost: "A definir", status: "Pendente Síndico", photoData: "" });
+        });
+        renderAll(); await saveState();
+        await mailMark(m.id, { status: "tratado", resultado: sel.length + " tema(s) criados no 5W2H", tratadoEm: now });
+        delete mailAn[m.id]; alert(sel.length + " tema(s) criados no 5W2H (status: Em análise / Orçamento)."); renderEmails();
+      }
+    }
 
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
@@ -5292,6 +5468,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     };
 
     function renderSalaoModule() {
+      if (typeof renderSalaoAgenda === "function") renderSalaoAgenda();
       const isConf = isConferenteRestricted();
       const shareBtns = document.getElementById("salaoAdminShareBtns");
       const subTabs = document.getElementById("salaoAdminSubTabs");
