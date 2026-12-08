@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v36</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v37</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1445,6 +1445,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
     <section id="tab-planos" class="tab-panel hidden space-y-4">
       <div id="panelSub5w2h" class="space-y-4">
+        <div id="w5Dash"></div>
         <div class="card p-4 space-y-3 border-purple-500/30">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1665,7 +1666,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v36 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v37 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -5137,6 +5138,65 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       } catch (err) { alert("Não foi possível importar: " + err.message); }
     });
 
+
+    // ============ 5W2H: PAINEL (indicadores, rosca por status, barras por responsável e por local) ============
+    var w5Resp = "Todos";
+    function w5People(p) {
+      if (/ultima gestao|gestao anterior/.test(vozNorm(p.who))) return ["Gestão anterior"];
+      return [...new Set(String(p.who || "").replace(/\(.*?\)/g, "").split(/\/|,|;|\be\b|&/i).map((x) => x.trim()).filter(Boolean)
+        .map((x) => { const n = vozNorm(x); if (/^sindic/.test(n)) return "Samuel"; if (/^subsindic/.test(n)) return "Everson"; if (/definir/.test(n)) return "A definir"; return x.charAt(0).toUpperCase() + x.slice(1); }))];
+    }
+    function w5Money(c) { const m = String(c || "").match(/[\d.]+,\d{2}|\d+(?:[.,]\d+)?/); if (!m || !/\d/.test(m[0])) return 0; const v = parseFloat(m[0].replace(/\./g, "").replace(",", ".")); return isNaN(v) ? 0 : v; }
+    function renderW5Dash() {
+      const box = document.getElementById("w5Dash"); if (!box) return;
+      const all = appState.plans5w2h || [];
+      const base = all.filter((p) => (w5Resp || "Todos") === "Todos" || w5People(p).includes(w5Resp));
+      const ST = [["Concluído", "Concluído", "#22c55e"], ["Em andamento", "Em execução", "#3b82f6"], ["Triagem", "Planejamento", "#f472b6"], ["Pendente Síndico", "Análise Síndico", "#a855f7"]];
+      const cnt = ST.map(([k]) => base.filter((p) => p.status === k).length), tot = base.length || 0;
+      const pct = (n) => (tot ? Math.round((n / tot) * 100) : 0);
+      const hoje = new Date();
+      const atras = base.filter((p) => p.status !== "Concluído" && p.dueDate && new Date(p.dueDate) < hoje).length;
+      const semPrazo = base.filter((p) => p.status !== "Concluído" && !p.dueDate).length;
+      const custo = base.reduce((a, p) => a + w5Money(p.cost), 0), aDef = base.filter((p) => /definir/i.test(p.cost || "") || !p.cost).length;
+      const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const R = 38, C = 2 * Math.PI * R; let off = 0;
+      const arcs = cnt.map((n, i) => { if (!n) return ""; const len = (n / (tot || 1)) * C; const a = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${ST[i][2]}" stroke-width="14" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`; off += len; return a; }).join("");
+      const ppl = {}; all.forEach((p) => w5People(p).forEach((n) => { ppl[n] = ppl[n] || { t: 0, c: 0 }; ppl[n].t++; if (p.status === "Concluído") ppl[n].c++; }));
+      const pList = Object.entries(ppl).sort((a, b) => b[1].t - a[1].t);
+      const maxP = Math.max(1, ...pList.map(([, v]) => v.t));
+      const locs = {}; base.forEach((p) => { const k = (p.where || "Sem local").trim() || "Sem local"; locs[k] = (locs[k] || 0) + 1; });
+      const lList = Object.entries(locs).sort((a, b) => b[1] - a[1]).slice(0, 6), maxL = Math.max(1, ...lList.map(([, v]) => v));
+      const kpi = (t, v, sub, cor) => `<div class="rounded-xl bg-slate-950/70 border-t-4 p-2.5" style="border-color:${cor}"><p class="text-[10px] text-slate-400">${t}</p><p class="text-lg font-black text-white leading-tight">${v}</p><p class="text-[10px] text-slate-500">${sub}</p></div>`;
+      const chip = (attr, val, lab, on) => `<button type="button" ${attr}="${esc(val)}" class="px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap ${on ? "bg-sky-700 text-white font-bold" : "bg-slate-800 text-slate-300 border border-slate-700"}">${esc(lab)}</button>`;
+      box.innerHTML = `<div class="card overflow-hidden">
+        <div class="p-3" style="background:linear-gradient(90deg,#163a63,#0f2744)"><p class="text-sm font-bold text-white">📊 Painel do Plano de Ação</p><p class="text-[10px] text-sky-200">Visão geral de ${tot} ação(ões)${w5Resp !== "Todos" ? " de " + esc(w5Resp) : ""} • ${brDate(todayIso())}</p></div>
+        <div class="p-3 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${kpi("Total de ações", tot, "no plano atual", "#1e3a8a")}
+            ${kpi("Concluídas", cnt[0], pct(cnt[0]) + "% do total", "#22c55e")}
+            ${kpi("Em aberto", tot - cnt[0], (atras ? atras + " atrasada(s) • " : "") + semPrazo + " sem prazo", atras ? "#ef4444" : "#f59e0b")}
+            ${kpi("Custo informado", brl(custo), aDef + " ação(ões) com custo a definir", "#0ea5e9")}
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto pb-1" data-noswipe><span class="text-[10px] text-slate-400 self-center">Status:</span>${chip("data-w5-st", "Todos", "Todos", current5w2hFilter === "Todos")}${ST.map(([k, l]) => chip("data-w5-st", k, l, current5w2hFilter === k)).join("")}</div>
+          <div class="flex gap-1.5 overflow-x-auto pb-1" data-noswipe><span class="text-[10px] text-slate-400 self-center">Quem:</span>${chip("data-w5-who", "Todos", "Todos", w5Resp === "Todos")}${pList.map(([n]) => chip("data-w5-who", n, n, w5Resp === n)).join("")}</div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3"><p class="text-xs font-bold text-white mb-2">Ações por status</p>
+              <div class="flex items-center gap-3"><svg width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="#1e293b" stroke-width="14"/>${arcs}<text x="50" y="50" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${tot}</text><text x="50" y="64" text-anchor="middle" font-size="8" fill="#94a3b8">ações</text></svg>
+              <div class="space-y-1">${ST.map(([k, l, c], i) => `<p class="text-[11px] text-slate-300"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1" style="background:${c}"></span>${l}: <b>${cnt[i]}</b> (${pct(cnt[i])}%)</p>`).join("")}</div></div></div>
+            <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3"><p class="text-xs font-bold text-white mb-2">Ações por responsável</p>
+              ${pList.map(([n, v]) => `<div class="flex items-center gap-2 mb-1.5"><span class="text-[10px] text-slate-300 w-20 truncate">${esc(n)}</span><div class="flex-1 h-4 rounded bg-slate-800 overflow-hidden flex" style="max-width:${Math.max(18, (v.t / maxP) * 100)}%">${v.c ? `<div style="width:${(v.c / v.t) * 100}%;background:#22c55e" class="text-[9px] text-white text-center leading-4">${v.c}</div>` : ""}<div style="width:${((v.t - v.c) / v.t) * 100}%;background:#3b82f6" class="text-[9px] text-white text-center leading-4">${v.t - v.c || ""}</div></div><span class="text-[10px] font-bold text-white w-4 text-right">${v.t}</span></div>`).join("") || '<p class="text-[11px] text-slate-500">Sem responsáveis informados.</p>'}
+              <p class="text-[9px] text-slate-500 mt-1">🟩 concluídas • 🟦 em aberto. Ação com mais de um responsável conta para cada um.</p></div>
+          </div>
+          <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3"><p class="text-xs font-bold text-white mb-2">Onde (principais locais)</p>
+            ${lList.map(([n, v]) => `<div class="flex items-center gap-2 mb-1"><span class="text-[10px] text-slate-300 w-28 truncate">${esc(n)}</span><div class="flex-1 h-3 rounded bg-slate-800"><div class="h-3 rounded" style="width:${(v / maxL) * 100}%;background:#0ea5e9"></div></div><span class="text-[10px] font-bold text-white w-4 text-right">${v}</span></div>`).join("") || '<p class="text-[11px] text-slate-500">Sem dados.</p>'}</div>
+        </div></div>`;
+    }
+    document.getElementById("w5Dash").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-w5-st],[data-w5-who]"); if (!b) return;
+      if (b.dataset.w5Who) { w5Resp = b.dataset.w5Who; render5W2HList(); return; }
+      const f = document.querySelector('.filter-5w2h[data-filter="' + b.dataset.w5St + '"]'); if (f) f.click(); else { current5w2hFilter = b.dataset.w5St; render5W2HList(); }
+    });
+
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
     const bookingCache = {};
@@ -7741,9 +7801,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function render5W2HList() {
       const container = document.getElementById("w5hListContainer");
-      const list = current5w2hFilter === "Todos"
+      const list = (current5w2hFilter === "Todos"
         ? appState.plans5w2h
-        : appState.plans5w2h.filter((p) => p.status === current5w2hFilter);
+        : appState.plans5w2h.filter((p) => p.status === current5w2hFilter)).filter((p) => (w5Resp || "Todos") === "Todos" || w5People(p).includes(w5Resp));
+      try { renderW5Dash(); } catch (e) { console.error("w5Dash", e); }
 
       container.innerHTML = list.length
         ? list.map((p) => {
