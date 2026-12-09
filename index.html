@@ -673,7 +673,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="hdrBack" class="hidden" aria-label="Voltar" style="flex:none;width:38px;height:38px;border-radius:19px;border:1px solid #2b4a70;background:#102741;color:#e2e8f0;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <img src="logo-emblema.png" alt="" style="height:34px;width:34px;object-fit:contain;background:#f4f9f2;border-radius:10px;padding:3px" />
         <div class="flex-1 min-w-0">
-          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span class="text-[10px] font-extrabold" style="color:#4ade80">0.50</span> <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
+          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span class="text-[10px] font-extrabold" style="color:#4ade80">0.60</span> <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
           <p id="hdrQuem" class="text-[10px] text-slate-400 truncate leading-tight">Síndico Samuel · Subsíndico Everson</p>
           <span id="roleModeBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">🔧 Modo Zelador (Acesso Restrito)</span>
         </div>
@@ -694,7 +694,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve 0.50</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve 0.60</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -733,6 +733,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     <!-- ABA 1: VISÃO GERAL & GRÁFICOS -->
     <main id="tab-overview" class="tab-panel space-y-4">
+      <div id="ovPanorama" class="space-y-3"></div>
       <div id="ovExtras" class="space-y-2"></div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="card p-4">
@@ -1656,7 +1657,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve 0.50 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve 0.60 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1885,7 +1886,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 50; const APP_VERSAO = "0.50"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 60; const APP_VERSAO = "0.60"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -2037,7 +2038,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       window.scrollTo({ top: 0 });
       if (typeof navDots === "function") navDots();
 
-      if (target === "overview") renderCharts();
+      if (target === "overview") { renderCharts(); try { renderPanorama(); } catch (e) { console.warn("painel:", e); } }
       if (target === "planos") { try { render5W2HList(); } catch (_) {} }
       if (target === "qrcodes") renderQrCards();
       if (target === "salao") renderSalaoModule();
@@ -3113,7 +3114,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex justify-between items-start gap-2">
           <div><p class="text-sm font-bold text-white">Apto ${k} <span class="text-[10px] font-normal text-slate-400">• ${esc(c.type || "")}</span></p>
             <p class="text-xs text-slate-300">${esc(c.name)}${c.phone ? " • " + esc(c.phone) : ""}</p></div>
-          <div class="flex gap-1.5 shrink-0">${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
+          <div class="flex gap-1.5 shrink-0"><button type="button" data-mor-ficha="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]" title="Ficha do morador">📇</button>${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">💬</a>` : ""}
             ${waW ? `<a href="${waW}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]" title="Enviar boas-vindas">📩</a>` : ""}
             <button type="button" data-mor-edit="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">✏️</button>
             <button type="button" data-mor-del="${k}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">🗑</button></div></div>
@@ -3132,7 +3133,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (!root || !currentUser) return;
       root.innerHTML = `<div class="card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2"><div><h2 class="text-base font-bold text-white">👥 Moradores</h2><p id="morCount" class="text-[11px] text-slate-400"></p></div>
-            <div class="flex gap-2"><button type="button" id="morNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Novo</button><button type="button" id="morCsv" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬇ CSV</button><button type="button" id="morImp" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬆ Importar</button><input type="file" id="morFile" accept=".csv,text/csv,text/plain" class="hidden" /></div></div>
+            <div class="flex gap-2 flex-wrap justify-end"><button type="button" id="morNotif" class="btn-primary text-xs px-3 py-2 rounded-xl">📣 Notificar</button><button type="button" id="morNew" class="btn-secondary text-xs px-3 py-2 rounded-xl">+ Novo</button><button type="button" id="morCsv" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬇ CSV</button><button type="button" id="morImp" class="btn-secondary text-xs px-3 py-2 rounded-xl">⬆ Importar</button><input type="file" id="morFile" accept=".csv,text/csv,text/plain" class="hidden" /></div></div>
           <input id="morSearch" type="search" value="${esc(morQuery)}" placeholder="Buscar por apto, nome ou placa" class="w-full ${inpCls} py-2" />
         </div>
         <div id="morExtra"></div><div id="morFormBox">${morEditing ? morForm(morEditing) : ""}</div><div id="morList" class="space-y-2"></div>`;
@@ -3175,6 +3176,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           alert("Dados salvos."); return;
         }
         if (t.id === "morNew") return open(morEmpty());
+        if (t.id === "morNotif") return openNotificar();
+        if (t.dataset.morFicha !== undefined) return morFicha(t.dataset.morFicha);
         if (t.id === "morCsv") return morCsv();
         if (t.id === "morImp") { const f = document.getElementById("morFile"); f.value = ""; f.click(); return; }
         if (t.id === "morCancel") { morEditing = null; document.getElementById("morFormBox").innerHTML = ""; return; }
@@ -3868,7 +3871,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function vozSubscribe() {
       vozUnsubs.forEach((u) => { try { u(); } catch (_) {} }); vozUnsubs = [];
       if (isAnyStaffRestricted()) return;
-      const on = (name, fn) => vozUnsubs.push(onSnapshot(collection(db, name), (qs) => { fn(qs.docs.map((d) => d.data())); vozSweep(); renderAlerts(); if (activeTabName === "voz") renderVoz(); if (activeTabName === "emails") renderEmails(); }, (e) => console.error(name + ":", e)));
+      const on = (name, fn) => vozUnsubs.push(onSnapshot(collection(db, name), (qs) => { fn(qs.docs.map((d) => d.data())); vozSweep(); renderAlerts(); if (activeTabName === "voz") renderVoz(); if (activeTabName === "emails") renderEmails(); painelTick(); }, (e) => console.error(name + ":", e)));
       on("sugestoes", (a) => { vozItems = a; });
       on("enquetes", (a) => { vozPolls = a; });
       on("votos", (a) => { vozVotes = a; });
@@ -4682,6 +4685,202 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }).join("");
     }
 
+
+    // ============ 0.60: PANORAMA (SAÚDE, GARGALOS E ÁREAS), FICHA DO MORADOR E NOTIFICAR MORADORES ============
+    const clamp100 = (v) => Math.max(0, Math.min(100, Math.round(v)));
+    function painelDados() {
+      const t0 = todayIso(), asc = (k) => (a, b) => String(a[k] || "").localeCompare(String(b[k] || ""));
+      const mt = (appState.maintItems || []).filter((m) => m.status !== "Concluída" && m.nextDue), mtAtr = mt.filter((m) => m.nextDue < t0).sort(asc("nextDue"));
+      const plans = (appState.plans5w2h || []).filter((p) => p.status !== "Concluído"), w5Venc = plans.filter((p) => p.dueDate && p.dueDate.slice(0, 10) < t0).sort(asc("dueDate"));
+      const vi = typeof vozItems !== "undefined" ? vozItems : [], sug = vi.filter(vozOpen);
+      const sugAtr = sug.filter((i) => (i.prazo && i.prazo < t0) || (i.status === "Nova" && String(i.createdAt || "").slice(0, 10) <= addDays(t0, -7)));
+      const mi = typeof mailItems !== "undefined" ? mailItems : [], mail = mi.filter((m) => m.status === "pendente"), mailVelho = mail.filter((m) => String(m.recebidoEm || "").slice(0, 10) <= addDays(t0, -2));
+      const pc = typeof parcels !== "undefined" ? parcels : [], enc = pc.filter((p) => p.status === "Recebida"), encVelha = enc.filter((p) => String(p.receivedAt || "").slice(0, 10) <= addDays(t0, -3));
+      const rsvProx = rsvList().filter((r) => r.status === "Confirmada" && r.date >= t0 && r.date <= addDays(t0, 7)), rsvSemCk = rsvProx.filter((r) => daysTo(r.date) <= 2 && !rsvHasCheckin(r));
+      const coPend = (appState.salaoBookings || []).filter((b) => b.status === "Aguardando Check-out" && String(b.eventDate || "").slice(0, 10) < t0);
+      const res = appState.residentContacts || [], semTel = res.filter((c) => normPhone(c.phone).length < 12);
+      const [zd, zt] = eqDia("zeladoria"), [ld, lt] = eqDia("limpeza"), zP = getPct(appState.zeladoria || []), lP = getPct(appState.limpeza || []);
+      const dw = new Date().getDay(), esperado = dw === 0 ? 100 : Math.max(17, Math.round((dw / 6) * 100));
+      const sMan = mt.length ? clamp100(100 * (1 - mtAtr.length / mt.length) - Math.min(20, mtAtr.filter((m) => daysTo(m.nextDue) < -30).length * 5)) : 100;
+      const sPlan = plans.length ? clamp100(100 * (1 - w5Venc.length / plans.length)) : 100;
+      const sMor = clamp100(100 - sugAtr.length * 10 - mailVelho.length * 5 - encVelha.length * 5 - rsvSemCk.length * 5 - coPend.length * 5);
+      const sEq = clamp100((((zP + lP) / 2) / esperado) * 100);
+      const comp = [["Manutenção", sMan, 0.3], ["Plano de ação", sPlan, 0.25], ["Moradores e salão", sMor, 0.25], ["Rotina da equipe", sEq, 0.2]];
+      const nota = Math.round(comp.reduce((a, c) => a + c[1] * c[2], 0));
+      return { t0, mt, mtAtr, plans, w5Venc, sug, sugAtr, mail, mailVelho, enc, encVelha, rsvProx, rsvSemCk, coPend, res, semTel, zd, zt, ld, lt, zP, lP, sEq, comp, nota };
+    }
+    function painelGargalos(d) {
+      const G = [], SEV = { Alta: ["#f87171", 3], "Média": ["#fb923c", 2], Leve: ["#60a5fa", 1] };
+      const add = (o) => G.push(Object.assign(o, { cor: SEV[o.sev][0], peso: SEV[o.sev][1] }));
+      if (d.mtAtr.length) { const max = -daysTo(d.mtAtr[0].nextDue); add({ id: "man", sev: max > 15 ? "Alta" : "Média", n: d.mtAtr.length, titulo: `${d.mtAtr.length} manutenção(ões) atrasada(s)`, sub: `a mais antiga há ${max} dia(s): ${d.mtAtr[0].title}`, oque: "Preventivas fora do prazo aumentam o risco de pane (bombas, portões, elevadores) e podem ser cobradas pelo seguro e pela norma.", itens: d.mtAtr.slice(0, 6).map((m) => `${m.title} — ${-daysTo(m.nextDue)} dia(s) de atraso`), acao: "Agende primeiro as mais antigas com os fornecedores cadastrados (o botão 💬 de cada item manda WhatsApp) e marque como feita assim que concluir.", botao: "Abrir manutenção", tab: "manutencao" }); }
+      if (d.w5Venc.length) add({ id: "w5", sev: d.w5Venc.length >= 3 ? "Alta" : "Média", n: d.w5Venc.length, titulo: `${d.w5Venc.length} ação(ões) do 5W2H vencida(s)`, sub: "prazo passou sem conclusão", oque: "Ações combinadas com o Conselho e os moradores estão fora do prazo. Isso aparece no relatório e na assembleia.", itens: d.w5Venc.slice(0, 6).map((p) => `${p.what} • ${(w5People(p).join(", ") || p.who || "sem responsável")} • prazo ${brDate(p.dueDate.slice(0, 10))}`), acao: "Registre o andamento de cada uma ou defina um prazo novo realista. As que dependem de decisão vão para a próxima reunião do Conselho.", botao: "Abrir 5W2H", tab: "planos" });
+      if (d.sugAtr.length) add({ id: "sug", sev: "Média", n: d.sugAtr.length, titulo: `${d.sugAtr.length} solicitação(ões) de morador sem retorno`, sub: "prazo vencido ou mais de 7 dias sem resposta", oque: "Morador que não recebe retorno volta a reclamar no grupo e na assembleia.", itens: d.sugAtr.slice(0, 6).map((i) => `${i.apt ? "Apto " + i.apt : "Sem apto"}: ${i.assunto || String(i.texto || "").slice(0, 60)}`), acao: "Responda com um prazo, mesmo que a solução demore. O que precisar de orçamento pode virar ação no 5W2H.", botao: "Abrir sugestões", tab: "voz" });
+      if (d.rsvSemCk.length) add({ id: "rsv", sev: "Média", n: d.rsvSemCk.length, titulo: `${d.rsvSemCk.length} reserva(s) do salão sem check-in`, sub: "evento em até 2 dias", oque: "Sem o check-in, não fica registrado como o morador recebeu o salão.", itens: d.rsvSemCk.map((r) => `${brDate(r.date)} • apto ${r.apt}${r.hora ? " • " + r.hora : ""}`), acao: "Envie o link do checklist pelo WhatsApp (botão na agenda do Salão).", botao: "Abrir salão", tab: "salao" });
+      if (d.coPend.length) add({ id: "co", sev: "Média", n: d.coPend.length, titulo: `${d.coPend.length} check-out(s) do salão pendente(s)`, sub: "evento já aconteceu", oque: "Sem a conferência de saída, avarias e limpeza não ficam registradas.", itens: d.coPend.map((b) => `${brDate(String(b.eventDate).slice(0, 10))} • ${b.apartment}`), acao: "Peça à equipe de limpeza as fotos e faça a conferência de saída.", botao: "Abrir salão", tab: "salao" });
+      if (d.sEq < 70) add({ id: "eq", sev: "Média", n: 1, titulo: "Rotina da equipe abaixo do esperado", sub: `semana: zelador ${d.zP}% • limpeza ${d.lP}%`, oque: "Pelo dia da semana, a rotina já deveria estar mais adiantada.", itens: [`Zelador: ${d.zP}% da semana • hoje ${d.zd}/${d.zt}`, `Limpeza: ${d.lP}% da semana • hoje ${d.ld}/${d.lt}`], acao: "Veja na Equipe quais áreas ficaram para trás e mande um recado.", botao: "Abrir equipe", tab: "equipe" });
+      if (d.mail.length) add({ id: "mail", sev: d.mailVelho.length ? "Média" : "Leve", n: d.mail.length, titulo: `${d.mail.length} e-mail(s) para revisar`, sub: d.mailVelho.length ? `${d.mailVelho.length} há mais de 2 dias` : "chegaram recentemente", oque: "Reservas, cancelamentos e pedidos de moradores aguardam sua confirmação.", itens: d.mail.slice(0, 6).map((m) => (m.assunto || "(sem assunto)") + (m.nome ? " • " + m.nome : "")), acao: "Abra a fila e use \"Processar todos\" para reservas e cancelamentos; analise as solicitações.", botao: "Abrir e-mails", tab: "emails" });
+      if (d.encVelha.length) add({ id: "enc", sev: "Leve", n: d.encVelha.length, titulo: `${d.encVelha.length} encomenda(s) parada(s) há 3+ dias`, sub: "na portaria", oque: "Encomendas acumuladas ocupam espaço e geram cobrança.", itens: d.encVelha.slice(0, 6).map((p) => `Apto ${p.apartment} • desde ${new Date(p.receivedAt).toLocaleDateString("pt-BR")}`), acao: "Mande um lembrete ao morador pelo botão 💬 da encomenda.", botao: "Abrir encomendas", tab: "encomendas" });
+      const falta = Math.max(0, 100 - d.res.length);
+      if (d.semTel.length || falta) add({ id: "cad", sev: "Leve", n: d.semTel.length + falta, titulo: "Cadastro de moradores incompleto", sub: `${falta ? falta + " apto(s) sem cadastro • " : ""}${d.semTel.length} sem telefone`, oque: "Sem telefone, o morador não recebe avisos de encomenda, reserva e manutenção.", itens: d.semTel.slice(0, 8).map((c) => `Apto ${c.apartment}${c.name ? " • " + c.name : ""}`), acao: "Complete pelo botão ✏️ de cada morador ou importe a planilha atualizada.", botao: "Abrir moradores", tab: "moradores" });
+      return G.sort((a, b) => b.peso - a.peso || b.n - a.n);
+    }
+    let painelTodos = false, painelLast = [];
+    function renderPanorama() {
+      const box = document.getElementById("ovPanorama"); if (!box || !currentUser || isAnyStaffRestricted()) { if (box) box.innerHTML = ""; return; }
+      const d = painelDados(), G = painelGargalos(d); painelLast = G;
+      let hist = {}; try { hist = JSON.parse(localStorage.getItem("cl_saude") || "{}"); } catch (_) {}
+      hist[d.t0] = d.nota; const dias = Object.keys(hist).sort().slice(-30); const h2 = {}; dias.forEach((k) => { h2[k] = hist[k]; }); try { localStorage.setItem("cl_saude", JSON.stringify(h2)); } catch (_) {}
+      const ant = dias.filter((k) => k < d.t0).pop(), dif = ant !== undefined ? d.nota - h2[ant] : null;
+      const cor = d.nota >= 80 ? "#4ade80" : d.nota >= 60 ? "#fbbf24" : "#f87171", C = 2 * Math.PI * 40, len = (d.nota / 100) * C;
+      const pior = d.comp.slice().sort((a, b) => a[1] - b[1])[0];
+      const sn = appState.staffNames || {}, em = String((currentUser && currentUser.email) || "").toLowerCase(), du = (appState.users || []).find((x) => String(x.email || "").toLowerCase() === em);
+      const nome = (du && du.name) || (activeUserRole === "subsindico" ? sn.subsindico : sn.sindico) || "";
+      const hr = new Date().getHours(), saud = hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite";
+      const tile = (area, num, sub, c, tab) => `<button type="button" data-pn-go="${tab}" class="text-left rounded-2xl p-3 flex flex-col gap-0.5" style="min-height:78px;background:#0d2038;border:1px solid #1c3657;border-top:3px solid ${c}"><span class="text-[11px] text-slate-400">${area}</span><span class="text-base font-extrabold text-white leading-tight">${num}</span><span class="text-[11px]" style="color:${c}">${sub}</span></button>`;
+      const lista = painelTodos ? G : G.slice(0, 5);
+      box.innerHTML = `<div><p class="text-xl font-extrabold text-white">${saud}${nome ? ", " + esc(nome) : ""}</p><p class="text-xs text-slate-400">Panorama do condomínio • toque numa área para entrar</p></div>
+        <div class="card p-4 flex items-center gap-4">
+          <svg width="104" height="104" viewBox="0 0 100 100" role="img" aria-label="Saúde do condomínio ${d.nota} de 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#1e3350" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="${cor}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${len} ${C - len}" transform="rotate(-90 50 50)"/><text x="50" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${d.nota}</text><text x="50" y="67" text-anchor="middle" font-size="9" fill="#94a3b8">de 100</text></svg>
+          <div class="flex-1 min-w-0 space-y-1.5"><p class="text-sm font-bold text-white">Saúde do condomínio</p>
+            ${dif !== null && dif !== 0 ? `<p class="text-[11px]" style="color:${dif > 0 ? "#86efac" : "#fca5a5"}">${dif > 0 ? "+" : ""}${dif} desde ${brDate(ant)}</p>` : ""}
+            ${d.comp.map(([n, v]) => `<div><div class="flex justify-between text-[10px] text-slate-300"><span>${n}</span><span>${v}</span></div><div style="height:5px;background:#1e3350;border-radius:3px"><div style="height:5px;border-radius:3px;width:${v}%;background:${v >= 80 ? "#4ade80" : v >= 60 ? "#fbbf24" : "#f87171"}"></div></div></div>`).join("")}
+            <p class="text-[10px] text-slate-400">Pesa mais agora: ${pior[0].toLowerCase()}.</p></div>
+        </div>
+        <div class="flex items-baseline justify-between"><p class="text-sm font-extrabold text-white">Gargalos</p><p class="text-[11px] text-slate-400">${G.length ? "do mais grave ao mais leve" : ""}</p></div>
+        ${G.length ? lista.map((g, k) => `<button type="button" data-pn-g="${k}" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:62px;background:#0d2038;border:1px solid #1c3657"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${g.cor}"></span><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white">${esc(g.titulo)}</span><span class="block text-[11px] text-slate-400 truncate">${esc(g.sub)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${g.cor};border:1px solid ${g.cor}">${g.sev}</span></button>`).join("") + (G.length > 5 ? `<button type="button" data-pn-todos="1" class="w-full text-xs text-sky-300 py-2">${painelTodos ? "Mostrar menos" : "Ver todos os " + G.length}</button>` : "") : '<div class="card p-4 text-sm text-emerald-300">Nenhum gargalo agora. ✅</div>'}
+        <p class="text-sm font-extrabold text-white pt-1">Áreas</p>
+        <div class="grid grid-cols-2 gap-2">
+          ${tile("Equipe hoje", `${d.zd + d.ld}/${d.zt + d.lt} tarefas`, `zelador ${d.zd}/${d.zt} • limpeza ${d.ld}/${d.lt}`, "#4ade80", "equipe")}
+          ${tile("Salão", `${d.rsvProx.length} reserva(s)`, `próximos 7 dias${d.coPend.length ? " • " + d.coPend.length + " check-out" : ""}`, "#60a5fa", "salao")}
+          ${tile("Moradores", `${d.res.length} cadastrados`, `${d.semTel.length} sem telefone`, d.semTel.length ? "#fb923c" : "#4ade80", "moradores")}
+          ${tile("Manutenção", `${d.mtAtr.length} atrasada(s)`, `${d.mt.filter((m) => m.nextDue >= d.t0 && m.nextDue <= addDays(d.t0, 7)).length} vencem em 7 dias`, d.mtAtr.length ? "#f87171" : "#4ade80", "manutencao")}
+          ${tile("Plano 5W2H", `${(appState.plans5w2h || []).length} ações`, `${d.w5Venc.length} vencida(s)`, d.w5Venc.length ? "#f87171" : "#4ade80", "planos")}
+          ${tile("Encomendas", `${d.enc.length} na portaria`, `${d.encVelha.length} há 3+ dias`, d.encVelha.length ? "#fb923c" : "#60a5fa", "encomendas")}
+          ${tile("E-mails", `${d.mail.length} para revisar`, d.mailVelho.length ? d.mailVelho.length + " há 2+ dias" : "em dia", d.mailVelho.length ? "#fb923c" : "#60a5fa", "emails")}
+          ${tile("Sugestões", `${d.sug.length} aberta(s)`, `${d.sugAtr.length} sem retorno`, d.sugAtr.length ? "#fb923c" : "#60a5fa", "voz")}
+        </div>
+        <p class="text-sm font-extrabold text-white pt-2">Detalhes e gráficos</p>`;
+    }
+    function painelSheet(g) {
+      const old = document.getElementById("pnSheet"); if (old) old.remove();
+      const ov = document.createElement("div"); ov.id = "pnSheet"; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9990;background:rgba(2,8,18,.72)";
+      ov.innerHTML = `<div class="w-full sm:max-w-md max-h-[82vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-3" style="background:#0b1b30;border-top:1px solid #2b4a70">
+        <div class="flex items-start justify-between gap-3"><p class="text-lg font-extrabold text-white">${esc(g.titulo)}</p><button type="button" data-pn-x="1" aria-label="Fechar" class="shrink-0 w-11 h-11 rounded-full text-slate-200" style="background:#102741;border:1px solid #2b4a70">✕</button></div>
+        <p class="text-xs text-slate-300 leading-relaxed">${esc(g.oque)}</p>
+        <div class="space-y-1.5">${g.itens.map((t) => `<p class="text-xs text-slate-100 rounded-xl px-3 py-2" style="background:#102741">${esc(t)}</p>`).join("")}</div>
+        <div class="rounded-xl p-3 space-y-1" style="background:#0b3324;border:1px solid #1f7a52"><p class="text-[11px] font-extrabold" style="color:#86efac">AÇÃO SUGERIDA</p><p class="text-xs leading-relaxed" style="color:#dcfce7">${esc(g.acao)}</p></div>
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-pn-area="${g.tab}" class="btn-primary py-3 rounded-xl text-xs font-bold">${esc(g.botao)}</button><button type="button" data-pn-ia="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">Perguntar à IA</button></div></div>`;
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => {
+        if (e.target === ov || e.target.closest("[data-pn-x]")) return ov.remove();
+        const a = e.target.closest("[data-pn-area]"); if (a) { ov.remove(); return goTab(a.dataset.pnArea); }
+        if (e.target.closest("[data-pn-ia]")) {
+          ov.remove(); iaMode = "livre";
+          iaQuestion = `O painel apontou o gargalo "${g.titulo}". O que devo fazer, em que ordem, e que informação falta para decidir melhor?`;
+          iaExtra = "GARGALO APONTADO PELO PAINEL:\n" + g.titulo + " (" + g.sub + ")\n" + g.itens.map((t) => "- " + t).join("\n") + "\n\n";
+          return goTab("ia");
+        }
+      });
+    }
+    document.getElementById("ovPanorama").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+      if (d.pnGo) return goTab(d.pnGo);
+      if (d.pnG !== undefined) { const g = painelLast[Number(d.pnG)]; if (g) painelSheet(g); return; }
+      if (d.pnTodos) { painelTodos = !painelTodos; return renderPanorama(); }
+    });
+    let painelT = null;
+    function painelTick() { clearTimeout(painelT); painelT = setTimeout(() => { if (activeTabName === "overview") { try { renderPanorama(); } catch (e) { console.warn("painel:", e); } } }, 400); }
+
+    // ---- Ficha do morador
+    function morFicha(apt) {
+      const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt)); if (!c) return;
+      const ph = normPhone(c.phone), t0 = todayIso();
+      const pc = (typeof parcels !== "undefined" ? parcels : []).filter((p) => sameApt(p.apartment, apt)).sort((a, b) => String(b.receivedAt).localeCompare(String(a.receivedAt)));
+      const rs = rsvList().filter((r) => sameApt(r.apt, apt)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const sg = (typeof vozItems !== "undefined" ? vozItems : []).filter((i) => i.apt && sameApt(i.apt, apt)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const mv = (appState.moves || []).filter((m) => sameApt(m.apt, apt)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const H = [];
+      pc.slice(0, 4).forEach((p) => H.push([String(p.receivedAt).slice(0, 10), `📦 Encomenda ${p.status === "Recebida" ? "na portaria" : "entregue"}${p.description ? " • " + p.description : ""}`]));
+      rs.slice(0, 4).forEach((r) => H.push([r.date, `🎉 Salão ${brDate(r.date)}${r.hora ? " • " + r.hora : ""} • ${r.status === "Cancelada" ? "cancelada" : r.date < t0 ? "realizada" : "reservada"}`]));
+      sg.slice(0, 4).forEach((i) => H.push([String(i.createdAt).slice(0, 10), `💬 ${i.tipo || "Solicitação"}: ${i.assunto || String(i.texto || "").slice(0, 50)} • ${i.status}`]));
+      mv.slice(0, 3).forEach((m) => H.push([m.date, `🚚 ${m.type || "Mudança"} ${brDate(m.date)}${m.damage ? " • com dano registrado" : ""}`]));
+      H.sort((a, b) => String(b[0]).localeCompare(String(a[0])));
+      const lin = (l, v) => v ? `<p class="text-xs text-slate-200"><span class="text-slate-400">${l}:</span> ${v}</p>` : "";
+      const old = document.getElementById("mfSheet"); if (old) old.remove();
+      const ov = document.createElement("div"); ov.id = "mfSheet"; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9990;background:rgba(2,8,18,.72)";
+      ov.innerHTML = `<div class="w-full sm:max-w-md max-h-[85vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-3" style="background:#0b1b30;border-top:1px solid #2b4a70">
+        <div class="flex items-start justify-between gap-3"><div><p class="text-lg font-extrabold text-white">Apto ${esc(c.apartment)} • ${esc(c.name || "sem nome")}</p><p class="text-[11px] text-slate-400">${esc(c.type || "")}${c.moveIn ? " • desde " + esc(brDate(c.moveIn)) : ""}</p></div><button type="button" data-mf-x="1" aria-label="Fechar" class="shrink-0 w-11 h-11 rounded-full text-slate-200" style="background:#102741;border:1px solid #2b4a70">✕</button></div>
+        <div class="card p-3 space-y-1">${lin("WhatsApp", esc(c.phone || "não cadastrado"))}${lin("E-mail", esc(c.email || ""))}${lin("Outros moradores", esc((c.others || []).join(", ")))}${lin("Veículos", esc((c.vehicles || []).map((v) => (v.plate + " " + v.model).trim()).join(", ")))}${lin("Pets", esc(c.pets || ""))}${lin("Emergência", esc((c.emergency || []).map((x) => (x.name + " " + x.phone).trim()).join(", ")))}${c.consent ? "" : '<p class="text-[11px] text-amber-300">⚠ consentimento não registrado</p>'}</div>
+        <p class="text-xs font-extrabold text-white">Histórico</p>
+        ${H.length ? H.slice(0, 10).map((h) => `<p class="text-xs text-slate-100 rounded-xl px-3 py-2" style="background:#102741">${esc(h[1])}</p>`).join("") : '<p class="text-xs text-slate-400">Nada registrado ainda.</p>'}
+        <div class="grid grid-cols-2 gap-2">
+          ${ph.length >= 12 ? `<a href="https://wa.me/${ph}" target="_blank" rel="noopener" class="btn-primary py-3 rounded-xl text-xs font-bold text-center">WhatsApp</a>` : '<span class="btn-secondary py-3 rounded-xl text-xs text-center opacity-50">Sem WhatsApp</span>'}
+          ${c.email ? `<a href="mailto:${esc(c.email)}" class="btn-secondary py-3 rounded-xl text-xs font-bold text-center">E-mail</a>` : '<span class="btn-secondary py-3 rounded-xl text-xs text-center opacity-50">Sem e-mail</span>'}
+          <button type="button" data-mf-edit="${esc(c.apartment)}" class="btn-secondary py-3 rounded-xl text-xs font-bold col-span-2">✏️ Editar cadastro</button>
+        </div></div>`;
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => {
+        if (e.target === ov || e.target.closest("[data-mf-x]")) return ov.remove();
+        const ed = e.target.closest("[data-mf-edit]");
+        if (ed) { ov.remove(); const b = document.querySelector(`#morList [data-mor-edit="${CSS.escape(ed.dataset.mfEdit)}"]`); if (b) b.click(); }
+      });
+    }
+
+    // ---- Notificar moradores (WhatsApp um a um, cópia para o grupo e e-mail em cópia oculta)
+    const NOTIF_MODELOS = [
+      ["Interrupção de água", "Olá! Informamos que no dia [DATA], das [HORA] às [HORA], o abastecimento de água será interrompido para [MOTIVO]. Obrigado pela compreensão."],
+      ["Manutenção", "Olá! No dia [DATA] haverá manutenção em [LOCAL], das [HORA] às [HORA]. Pedimos atenção e desculpe o transtorno."],
+      ["Aviso geral", "Olá! "]
+    ];
+    let notifPub = "todos", notifAndar = "", notifAptos = "", notifMsg = NOTIF_MODELOS[0][1], notifEnviados = new Set();
+    function notifDestinos() {
+      const res = (appState.residentContacts || []).slice(), t0 = todayIso();
+      const andarDe = (a) => { const n = parseInt(String(a).replace(/\D/g, ""), 10); return isNaN(n) ? "" : String(Math.floor(n / 100)); };
+      let alvo = res;
+      if (notifPub === "andar") alvo = res.filter((c) => notifAndar && andarDe(c.apartment) === String(Number(notifAndar)));
+      if (notifPub === "enc") { const s = (typeof parcels !== "undefined" ? parcels : []).filter((p) => p.status === "Recebida"); alvo = res.filter((c) => s.some((p) => sameApt(p.apartment, c.apartment))); }
+      if (notifPub === "salao") { const s = rsvList().filter((r) => r.status === "Confirmada" && r.date >= t0 && r.date <= addDays(t0, 7)); alvo = res.filter((c) => s.some((r) => sameApt(r.apt, c.apartment))); }
+      if (notifPub === "aptos") { const ls = notifAptos.split(/[^0-9a-zA-Z]+/).filter(Boolean); alvo = res.filter((c) => ls.some((a) => sameApt(a, c.apartment))); }
+      return alvo.sort((a, b) => String(a.apartment).localeCompare(String(b.apartment), "pt-BR", { numeric: true }));
+    }
+    function notifTexto(c) { const ass = appState.staffNames && appState.staffNames.sindico ? ` — ${appState.staffNames.sindico}, síndico` : ""; return notifMsg.replace(/^Olá!/, `Olá${c && c.name ? ", " + c.name.split(" ")[0] : ""}!`) + ass; }
+    function openNotificar() {
+      const old = document.getElementById("ntSheet"); if (old) old.remove();
+      const ov = document.createElement("div"); ov.id = "ntSheet"; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9990;background:rgba(2,8,18,.72)";
+      document.body.appendChild(ov);
+      const draw = () => {
+        const ds = notifDestinos(), comTel = ds.filter((c) => normPhone(c.phone).length >= 12), semTel = ds.length - comTel.length, mails = ds.map((c) => c.email).filter(Boolean);
+        const chip = (k, t) => `<button type="button" data-nt-pub="${k}" class="px-3 rounded-full text-[11px] font-bold" style="min-height:36px;border:1px solid ${notifPub === k ? "#4ade80" : "#2b4a70"};background:${notifPub === k ? "#0b3324" : "#102741"};color:${notifPub === k ? "#bbf7d0" : "#cbd5e1"}">${t}</button>`;
+        ov.innerHTML = `<div class="w-full sm:max-w-md max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-3" style="background:#0b1b30;border-top:1px solid #2b4a70">
+          <div class="flex items-center justify-between gap-3"><p class="text-lg font-extrabold text-white">Notificar moradores</p><button type="button" data-nt-x="1" aria-label="Fechar" class="shrink-0 w-11 h-11 rounded-full text-slate-200" style="background:#102741;border:1px solid #2b4a70">✕</button></div>
+          <p class="text-[11px] text-slate-400">Para quem</p>
+          <div class="flex flex-wrap gap-1.5">${chip("todos", "Todos")}${chip("andar", "Um andar")}${chip("enc", "Com encomenda")}${chip("salao", "Reserva em 7 dias")}${chip("aptos", "Escolher aptos")}</div>
+          ${notifPub === "andar" ? `<input id="ntAndar" type="number" min="1" max="20" value="${esc(notifAndar)}" placeholder="Número do andar (ex.: 7)" class="w-full ${inpCls} py-2" />` : ""}
+          ${notifPub === "aptos" ? `<input id="ntAptos" value="${esc(notifAptos)}" placeholder="Ex.: 302, 504, 1007" class="w-full ${inpCls} py-2" />` : ""}
+          <p class="text-[11px] text-slate-400 pt-1">Modelo</p>
+          <div class="flex flex-wrap gap-1.5">${NOTIF_MODELOS.map((m, k) => `<button type="button" data-nt-mod="${k}" class="px-3 rounded-full text-[11px]" style="min-height:34px;border:1px solid #2b4a70;background:#102741;color:#cbd5e1">${m[0]}</button>`).join("")}</div>
+          <textarea id="ntMsg" rows="4" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white">${esc(notifMsg)}</textarea>
+          <p class="text-[11px] text-slate-300">${ds.length} apartamento(s) • ${comTel.length} com WhatsApp${semTel ? " • " + semTel + " sem telefone" : ""} • ${mails.length} com e-mail</p>
+          <div class="grid grid-cols-2 gap-2"><button type="button" data-nt-copy="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">Copiar para o grupo</button>${mails.length ? `<a href="mailto:?bcc=${encodeURIComponent(mails.join(","))}&subject=${encodeURIComponent("Aviso do condomínio Horizon Residence")}&body=${encodeURIComponent(notifTexto(null))}" class="btn-secondary py-3 rounded-xl text-xs font-bold text-center">E-mail (cópia oculta)</a>` : '<span class="btn-secondary py-3 rounded-xl text-xs text-center opacity-50">Sem e-mails</span>'}</div>
+          <p class="text-[11px] text-slate-400 pt-1">WhatsApp: toque em cada um para enviar (${[...notifEnviados].filter((a) => comTel.some((c) => c.apartment === a)).length} de ${comTel.length} enviados)</p>
+          <div class="space-y-1.5">${comTel.map((c) => `<a href="https://wa.me/${normPhone(c.phone)}?text=${encodeURIComponent(notifTexto(c))}" target="_blank" rel="noopener" data-nt-env="${esc(c.apartment)}" class="flex items-center gap-3 rounded-xl px-3 py-2" style="min-height:48px;background:#102741;border:1px solid ${notifEnviados.has(c.apartment) ? "#1f7a52" : "#1c3657"}"><span class="text-xs font-extrabold text-white" style="width:44px">${esc(c.apartment)}</span><span class="flex-1 text-xs text-slate-200 truncate">${esc(c.name || "")}</span><span class="text-[11px] font-bold" style="color:${notifEnviados.has(c.apartment) ? "#86efac" : "#7dd3fc"}">${notifEnviados.has(c.apartment) ? "✓ enviado" : "Enviar"}</span></a>`).join("") || '<p class="text-xs text-slate-400">Ninguém com WhatsApp nesse filtro.</p>'}</div></div>`;
+      };
+      ov.addEventListener("click", async (e) => {
+        if (e.target === ov || e.target.closest("[data-nt-x]")) return ov.remove();
+        const env = e.target.closest("[data-nt-env]"); if (env) { notifEnviados.add(env.dataset.ntEnv); setTimeout(draw, 300); return; }
+        const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+        if (d.ntPub) { notifPub = d.ntPub; return draw(); }
+        if (d.ntMod !== undefined) { notifMsg = NOTIF_MODELOS[Number(d.ntMod)][1]; return draw(); }
+        if (d.ntCopy) { const t = notifTexto(null); try { await navigator.clipboard.writeText(t); alert("Mensagem copiada. Cole no grupo dos moradores."); } catch (_) { prompt("Copie a mensagem:", t); } }
+      });
+      ov.addEventListener("input", (e) => {
+        if (e.target.id === "ntMsg") notifMsg = e.target.value;
+        if (e.target.id === "ntAndar") { notifAndar = e.target.value; clearTimeout(ov._t); ov._t = setTimeout(() => { draw(); const i = document.getElementById("ntAndar"); if (i) { i.focus(); i.setSelectionRange && i.type !== "number" && i.setSelectionRange(99, 99); } }, 700); }
+        if (e.target.id === "ntAptos") { notifAptos = e.target.value; clearTimeout(ov._t); ov._t = setTimeout(() => { draw(); const i = document.getElementById("ntAptos"); if (i) { i.focus(); i.setSelectionRange(99, 99); } }, 900); }
+      });
+      draw();
+    }
+
     // Histórico de navegação: o botão ‹ do topo volta para a tela anterior
     var tabHist = [];
     function goTab(t) { if (activeTabName && activeTabName !== t) tabHist.push(activeTabName); tabHist = tabHist.slice(-10); switchMainTab(t); }
@@ -4699,15 +4898,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       try { localStorage.setItem("cl_novidades", APP_VERSAO); } catch (_) {}
       const restrito = isAnyStaffRestricted();
       const itens = restrito ? [
-        ["Visual novo", "Cabeçalho com seu nome e a barra de baixo só com o que é seu."],
-        ["Avaliações", "Agora você vê a nota e o comentário do síndico de cada semana."],
-        activeUserRole === "gestaolimpeza" ? ["Painel da limpeza", "O que foi feito, o que ficou para trás, a evolução por semana e os check-outs do salão."] : ["Mesma rotina", "Suas tarefas e a leitura dos QR codes continuam iguais."]
+        ["Melhorias internas", "Nada muda na sua rotina: as tarefas e os QR codes continuam iguais."]
       ] : [
-        ["Visual novo", "Cabeçalho com seu nome e perfil, ícones novos na barra e o botão ‹ para voltar."],
-        ["Mais organizado", "Todas as funções agrupadas em Operação, Moradores, Gestão e Condomínio."],
-        ["Equipe", "O dia do zelador e da limpeza, as leituras de QR e a avaliação da semana com estrelas e comentário."],
-        ["Perfis", "Cada pessoa vê só a sua parte. Novo perfil: Gestão da limpeza, para a empresa terceirizada (cadastre em Configurações)."],
-        ["Avaliações", "Zelador e limpeza veem a nota da semana; a gestão da limpeza também."]
+        ["Panorama na tela inicial", "Nota de saúde do condomínio (0 a 100) com o que mais pesa: manutenção, plano de ação, moradores e salão, rotina da equipe."],
+        ["Gargalos", "O app aponta o que está travando, do mais grave ao mais leve. Toque num gargalo para ver os itens, a ação sugerida e perguntar à IA."],
+        ["Áreas clicáveis", "Equipe, Salão, Moradores, Manutenção, 5W2H, Encomendas, E-mails e Sugestões: toque no quadro e entre direto."],
+        ["Ficha do morador", "Em Moradores, o botão 📇 mostra contatos e histórico: encomendas, salão, solicitações e mudanças."],
+        ["Notificar moradores", "Em Moradores → 📣 Notificar: escolha todos, um andar, quem tem encomenda ou reserva, use um modelo e envie pelo WhatsApp, copie para o grupo ou mande e-mail em cópia oculta."]
       ];
       const old = document.getElementById("novOv"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "novOv"; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9995;background:rgba(0,0,0,.7)";
@@ -5803,7 +6000,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }, (err) => console.error("salaoBookings:", err));
       if (unsubParcels) unsubParcels();
       unsubParcels = onSnapshot(collection(db, "encomendas"), (qs) => {
-        parcels = qs.docs.map((d) => d.data());
+        parcels = qs.docs.map((d) => d.data()); painelTick();
         if (activeTabName === "encomendas") renderEncomendas();
       }, (err) => console.error("encomendas:", err));
       vozSubscribe();
@@ -8078,6 +8275,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
 
     function renderAll() {
+      painelTick();
       try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); } catch (_) {}
       document.getElementById("currentWeekLabel").textContent = appState.activeWeek || getWeekKey();
 
