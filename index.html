@@ -692,7 +692,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v41</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v43</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1667,7 +1667,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v41 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v43 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1826,23 +1826,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       salaoInventory: defaultSalaoInventory,
       salaoBookings: [],
       evidenceCases: [],
-      triageItems: [
-        {
-          id: "tr1",
-          category: "Manutenção / Garantia",
-          apartment: "Área Comum (Sem Apto)",
-          area: "Abrigo de Resíduos (Lixeira)",
-          draft: "Adequação estrutural do abrigo de resíduos e ligação de gás (verificar garantia construtora)",
-          aiClassification: "Manutenção / Garantia Construtora (Viezzer / Sulgás)",
-          who: "Garantia Construtora (Viezzer)",
-          daysToResolve: 7,
-          createdAt: new Date().toISOString(),
-          dueDate: new Date(Date.now() + 7 * 86400000).toISOString(),
-          actionNote: "Alinhamento técnico com Viezzer Engenharia e Sulgás",
-          status: "Pendente Síndico",
-          photoData: ""
-        }
-      ],
+      triageItems: [],
       zeladoria: [
         { id: "z1", title: "Vistoria Casa de Bombas, Pressurizadores e Reservatórios", areaId: "HR-BOMBAS", areaName: "Casa de Bombas, Gás & Máquinas", dayOfWeek: "Todos", done: false, updatedAt: "" },
         { id: "z2", title: "Inspeção Subsolos G1, G2 e G3 (Iluminação, Portões e Sensores)", areaId: "HR-G1G2G3", areaName: "Subsolos G1, G2 e G3", dayOfWeek: "Todos", done: false, updatedAt: "" },
@@ -1857,49 +1841,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         { id: "l4", title: "Limpeza Guarita, Portaria e Acessos Externos", areaId: "HR-GUARITA", areaName: "Guarita & Portaria", dayOfWeek: "Todos", done: false, updatedAt: "" },
         { id: "l5", title: "Higienização Corredores, Escadas e Hall dos Andares (1º ao 13º)", areaId: "HR-ANDAR-01", areaName: "Andar 1 (Corredor & Escada)", dayOfWeek: "Todos", done: false, updatedAt: "" }
       ],
-      plans5w2h: [
-        {
-          id: "p1",
-          apartment: "Área Comum (Sem Apto)",
-          what: "Revisão e encurtamento de cabos dos elevadores",
-          why: "Manutenção preventiva e segurança operacional",
-          who: "Síndico (Samuel)",
-          daysToResolve: 5,
-          createdAt: new Date().toISOString(),
-          dueDate: new Date(Date.now() + 5 * 86400000).toISOString(),
-          where: "Casa de Máquinas / Elevadores",
-          how: "Acompanhamento técnico com Elevadores Otis",
-          cost: "Contrato / Garantia",
-          status: "Em andamento",
-          photoData: ""
-        },
-        {
-          id: "p2",
-          apartment: "Área Comum (Sem Apto)",
-          what: "Adequação do abrigo de resíduos e ligação de gás",
-          why: "Conformidade técnica e garantia da construtora",
-          who: "Síndico (Samuel)",
-          daysToResolve: 7,
-          createdAt: new Date().toISOString(),
-          dueDate: new Date(Date.now() + 7 * 86400000).toISOString(),
-          where: "Abrigo de Resíduos / Central de Gás",
-          how: "Alinhamento técnico com Viezzer Engenharia e Sulgás",
-          cost: "Garantia Construtora",
-          status: "Pendente Síndico",
-          photoData: ""
-        }
-      ],
-      weeklyHistory: [
-        {
-          week: "Semana Anterior",
-          savedAt: "Fechamento de referência",
-          zeladoriaPct: 80,
-          limpezaPct: 85,
-          w2hOpen: 2,
-          w2hDone: 1,
-          notes: "Rotina acompanhada pela gestão; pendências encaminhadas com prazo."
-        }
-      ]
+      plans5w2h: [],
+      weeklyHistory: []
     };
 
     let currentUser = null;
@@ -1952,7 +1895,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 41; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 43; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -1967,15 +1910,47 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex justify-between items-center"><p class="text-sm font-bold text-white">☁️ Verificar nuvem</p><button type="button" id="ccX" class="text-slate-300 text-lg px-2">✕</button></div>
         <p class="text-xs text-slate-200">${modo}</p>
         <table class="w-full text-[11px] text-slate-300"><tr class="text-slate-400"><th class="text-left">Área</th><th>No app</th><th>Na nuvem</th><th></th></tr>${linhas}</table>
-        <p class="text-[10px] text-slate-500">✅ igual à nuvem • ⚠️ diferente (ainda não salvo) • ⚪ ainda não existe na nuvem. Versão do app: CondoLeve v41 • usuário: ${esc((currentUser && currentUser.email) || "")}</p>
+        <p class="text-[10px] text-slate-500">✅ igual à nuvem • ⚠️ diferente (ainda não salvo) • ⚪ ainda não existe na nuvem. Versão do app: CondoLeve v43 • usuário: ${esc((currentUser && currentUser.email) || "")}</p>
         <button type="button" id="ccSave" class="btn-primary w-full py-2.5 rounded-xl text-sm font-bold">💾 Gravar tudo na nuvem agora</button>
-        <p id="ccMsg" class="text-[11px] text-sky-300"></p></div>`;
+        <p id="ccMsg" class="text-[11px] text-sky-300"></p>
+        <div class="rounded-xl border border-slate-700 p-3 space-y-2"><p class="text-xs font-bold text-white">🛟 Backup</p>
+          <p class="text-[10px] text-slate-400">O leitor do Gmail salva um backup completo todo dia às 3h na pasta <b>CondoLeve Backups</b> do Google Drive do condomínio (guarda os últimos 30).</p>
+          <div class="grid grid-cols-2 gap-2"><button type="button" id="ccBkDrive" class="btn-secondary py-2 rounded-lg text-[11px]">☁️ Backup no Drive agora</button><button type="button" id="ccBkDown" class="btn-secondary py-2 rounded-lg text-[11px]">⬇ Baixar backup (arquivo)</button></div>
+          <button type="button" id="ccBkRest" class="w-full py-2 rounded-lg text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/40">📥 Restaurar de um backup (.json)</button><input type="file" id="ccBkFile" accept=".json,application/json" class="hidden" />
+          <p id="ccBkMsg" class="text-[11px] text-sky-300 whitespace-pre-wrap break-words"></p></div></div>`;
       document.body.appendChild(ov);
       document.getElementById("ccX").onclick = () => ov.remove();
+      document.getElementById("ccBkDown").onclick = () => bkBaixar("CondoLeve-backup-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".json");
+      document.getElementById("ccBkDrive").onclick = () => scriptCmd("backup", {}, document.getElementById("ccBkMsg"));
+      document.getElementById("ccBkRest").onclick = () => { const f = document.getElementById("ccBkFile"); f.value = ""; f.click(); };
+      document.getElementById("ccBkFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (f) bkRestaurar(f); };
       document.getElementById("ccSave").onclick = async () => { document.getElementById("ccMsg").textContent = "⏳ Gravando..."; await saveState(); ov.remove(); cloudCheck(); };
     }
     function partsApply() { PART_KEYS.forEach((k) => { if (k in partsData) appState[k] = partsData[k]; }); }
+    let exemplosChecados = false;
+    function limparExemplos() {
+      if (exemplosChecados || !partsServer || partsDenied || !mainLoaded || !currentUser || isAnyStaffRestricted()) return;
+      exemplosChecados = true;
+      try { if (localStorage.getItem("cl_exemplos_ok") === "1") return; } catch (_) {}
+      const ehEx = {
+        plans5w2h: (x) => (x.id === "p1" && /^Revisão e encurtamento de cabos dos elevadores$/.test(x.what || "") && !(x.log || []).length) || (x.id === "p2" && /^Adequação do abrigo de resíduos e ligação de gás$/.test(x.what || "") && !(x.log || []).length),
+        triageItems: (x) => x.id === "tr1" && /^Adequação estrutural do abrigo de resíduos/.test(x.draft || ""),
+        weeklyHistory: (x) => x.week === "Semana Anterior" && x.savedAt === "Fechamento de referência"
+      };
+      const achados = [];
+      Object.entries(ehEx).forEach(([k, f]) => (appState[k] || []).forEach((x) => { if (f(x)) achados.push([k, x]); }));
+      if (!achados.length) { try { localStorage.setItem("cl_exemplos_ok", "1"); } catch (_) {} return; }
+      setTimeout(async () => {
+        const lista = achados.map(([k, x]) => "• " + (PART_NAMES[k] || k) + ": " + (x.what || x.draft || x.notes || x.week || "").slice(0, 70)).join("\n");
+        if (confirm("Encontrei " + achados.length + " item(ns) de EXEMPLO que vieram junto com o app (não são dados reais):\n\n" + lista + "\n\nRemover agora? (Cancelar = manter e não perguntar de novo)")) {
+          Object.keys(ehEx).forEach((k) => { if (Array.isArray(appState[k])) appState[k] = appState[k].filter((x) => !ehEx[k](x)); });
+          renderAll(); await saveState();
+        }
+        try { localStorage.setItem("cl_exemplos_ok", "1"); } catch (_) {}
+      }, 1500);
+    }
     function partsMaybeMigrate() {
+      limparExemplos();
       if (partsMigrated || !partsServer || partsDenied || !mainLoaded || !currentUser) return;
       if (PART_KEYS.some((k) => !(k in partsData))) { partsMigrated = true; saveState(); }
     }
@@ -5263,6 +5238,119 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const f = document.querySelector('.filter-5w2h[data-filter="' + b.dataset.w5St + '"]'); if (f) f.click(); else { current5w2hFilter = b.dataset.w5St; render5W2HList(); }
     });
 
+
+    // ============ ATUALIZAÇÃO AUTOMÁTICA E RECARGA POR INATIVIDADE ============
+    // • Voltou ao app depois de 10 min fora → recarrega (código novo + dados frescos da nuvem).
+    // • 30 min parado na tela → recarrega.
+    // • A cada 5 min (e ao voltar ao app) confere se há versão nova publicada; se houver, atualiza sozinho
+    //   (ou mostra um aviso, se você estiver digitando algo).
+    (function () {
+      let hiddenAt = 0, lastAct = Date.now(), avisado = false;
+      ["pointerdown", "keydown", "touchstart", "scroll"].forEach((ev) => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+      const ocupado = () => {
+        if (location.search.length > 1) return true; // links de morador / check-out / convites: nunca recarregar sozinho
+        try { if (isResidentMode) return true; } catch (_) {}
+        if (document.querySelector("#w2hEdit,#docViewer,#cloudChk")) return true;
+        const a = document.activeElement;
+        return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && String(a.value || "").trim());
+      };
+      const recarregar = async () => {
+        try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (_) {}
+        location.reload();
+      };
+      const aviso = (v) => {
+        if (avisado) return; avisado = true;
+        const b = document.createElement("div");
+        b.className = "fixed left-3 right-3 z-[300] rounded-xl bg-emerald-600 text-white text-sm font-bold p-3 shadow-lg text-center";
+        b.style.top = "calc(10px + env(safe-area-inset-top,0px))";
+        b.textContent = "🔄 Nova versão do CondoLeve (" + v + "). Toque aqui para atualizar.";
+        b.onclick = recarregar; document.body.appendChild(b);
+      };
+      async function conferirVersao(autoRecarregar) {
+        try {
+          const t = await (await fetch("./sw.js?ts=" + Date.now(), { cache: "no-store" })).text();
+          const m = t.match(/VERSION = "v(\d+)"/);
+          if (m && Number(m[1]) > APP_VER) { if (autoRecarregar && !ocupado()) recarregar(); else aviso("v" + m[1]); }
+        } catch (_) {}
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        const fora = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+        if (fora > 10 * 60 * 1000 && !ocupado()) { recarregar(); return; }
+        conferirVersao(true);
+      });
+      setInterval(() => {
+        if (document.hidden) return;
+        const parado = Date.now() - lastAct;
+        if (parado > 30 * 60 * 1000 && !ocupado()) { recarregar(); return; }
+        conferirVersao(parado > 60 * 1000);
+      }, 5 * 60 * 1000);
+      setTimeout(() => conferirVersao(false), 15000);
+    })();
+
+
+    // ============ BACKUP: baixar, restaurar e pedir backup no Drive ============
+    const CORE_KEYS = ["staffNames", "roleEmails", "condoAreas", "areasQr", "salaoInventory", "users", "mural", "financeiro"];
+    const CORE_NAMES = { staffNames: "Nomes da equipe", roleEmails: "E-mails da equipe", condoAreas: "Áreas do condomínio", areasQr: "Áreas com QR", salaoInventory: "Inventário do salão", users: "Usuários", mural: "Mural", financeiro: "Financeiro" };
+    function bkMontar() {
+      const main = {}; CORE_KEYS.forEach((k) => { if (appState[k] !== undefined) main[k] = appState[k]; });
+      const parts = {}; PART_KEYS.forEach((k) => { if (Array.isArray(appState[k])) parts[k] = appState[k]; });
+      return { tipo: "CondoLeve-backup", versao: 1, geradoEm: new Date().toISOString(), origem: "app " + (currentUser && currentUser.email || ""), main, parts, colecoes: { salaoBookings: collBookings || [] } };
+    }
+    function bkBaixar(nome) {
+      try {
+        const blob = new Blob([JSON.stringify(bkMontar())], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        return true;
+      } catch (e) { alert("Não foi possível gerar o arquivo: " + e.message); return false; }
+    }
+    async function bkRestaurar(file) {
+      let bk; try { bk = JSON.parse(await file.text()); } catch (_) { return alert("Arquivo inválido: não é um backup do CondoLeve."); }
+      if (!bk || bk.tipo !== "CondoLeve-backup") return alert("Arquivo inválido: não é um backup do CondoLeve.");
+      const parts = bk.parts || {}, main = bk.main || {};
+      const op = [...PART_KEYS.filter((k) => Array.isArray(parts[k])).map((k) => ({ k, nome: PART_NAMES[k] || k, n: parts[k].length, atual: (appState[k] || []).length, part: true })),
+        ...CORE_KEYS.filter((k) => main[k] !== undefined && main[k] !== null).map((k) => ({ k, nome: CORE_NAMES[k] || k, n: Array.isArray(main[k]) ? main[k].length : "", atual: Array.isArray(appState[k]) ? appState[k].length : "", part: false }))];
+      if (!op.length) return alert("O backup não tem dados para restaurar.");
+      const old = document.getElementById("bkRest"); if (old) old.remove();
+      const ov = document.createElement("div"); ov.id = "bkRest"; ov.className = "fixed inset-0 z-[230] bg-black/70 flex items-end sm:items-center justify-center";
+      const data = bk.geradoEm ? new Date(bk.geradoEm).toLocaleString("pt-BR") : "?";
+      ov.innerHTML = `<div class="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-slate-950 border border-amber-500/40 p-4 space-y-3">
+        <div class="flex justify-between items-center"><p class="text-sm font-bold text-white">📥 Restaurar backup</p><button type="button" id="brX" class="text-slate-300 text-lg px-2">✕</button></div>
+        <p class="text-xs text-slate-300">Backup de <b>${esc(data)}</b>. Marque as áreas que quer <b>voltar para como estavam no backup</b>. As áreas marcadas são <b>substituídas</b>; as outras ficam como estão.</p>
+        <table class="w-full text-[11px] text-slate-300"><tr class="text-slate-400"><th></th><th class="text-left">Área</th><th>No backup</th><th>Hoje</th></tr>
+        ${op.map((o, i) => `<tr class="border-t border-slate-800"><td class="py-1"><input type="checkbox" data-br="${i}" class="w-4 h-4"></td><td>${esc(o.nome)}</td><td class="text-center">${o.n}</td><td class="text-center">${o.atual}</td></tr>`).join("")}</table>
+        <p class="text-[10px] text-amber-300">Antes de restaurar, o app baixa automaticamente um arquivo com os dados de AGORA (para desfazer, se precisar).</p>
+        <button type="button" id="brOk" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 text-black">Restaurar áreas marcadas</button></div>`;
+      document.body.appendChild(ov);
+      document.getElementById("brX").onclick = () => ov.remove();
+      document.getElementById("brOk").onclick = async () => {
+        const sel = [...ov.querySelectorAll("[data-br]")].filter((c) => c.checked).map((c) => op[+c.dataset.br]);
+        if (!sel.length) return alert("Marque pelo menos uma área.");
+        if (!confirm("Substituir " + sel.map((o) => o.nome).join(", ") + " pelos dados do backup de " + data + "?")) return;
+        bkBaixar("CondoLeve-antes-de-restaurar-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".json");
+        sel.forEach((o) => { appState[o.k] = JSON.parse(JSON.stringify(o.part ? parts[o.k] : main[o.k])); });
+        ov.remove(); renderAll(); await saveState();
+        alert("✅ Restaurado: " + sel.map((o) => o.nome).join(", ") + ". Confira em ⋮ → ☁️ Verificar nuvem.");
+        try { cloudCheck(); } catch (_) {}
+      };
+    }
+    // Envia um comando para o leitor do Gmail (Apps Script) e mostra a resposta
+    async function scriptCmd(tipo, extra, el) {
+      const id = "cmd_" + Date.now(), msg = (t) => { if (el) el.textContent = t; };
+      msg("⏳ Pedido enviado. O leitor atende em até 1 minuto...");
+      try {
+        await setDoc(doc(db, "iaPedidos", id), Object.assign({ id, tipo, status: "novo", prompt: "", createdAt: new Date().toISOString() }, extra || {}));
+        let to = null;
+        const un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
+          const d = sn.data(); if (!d) return;
+          if (d.status === "processando") msg("⚙️ Processando...");
+          if (d.status === "pronto" || d.status === "erro") { msg((d.status === "pronto" ? "✅ " : "⚠️ ") + (d.resposta || d.status)); un(); clearTimeout(to); }
+        });
+        to = setTimeout(() => { un(); msg("⚠️ O leitor não respondeu em 2 minutos. Confira se o Código.gs novo foi colado e se os gatilhos estão instalados."); }, 120000);
+      } catch (e) { msg("⚠️ Não foi possível enviar: " + e.message); }
+    }
+
     // RESERVAS DO SALÃO EM COLEÇÃO PRÓPRIA (admin)
     let collBookings = [], unsubBookings = null, lastInv = "";
     const bookingCache = {};
@@ -5623,7 +5711,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           for (const k of PART_KEYS) {
             if (!Array.isArray(stateNoBookings[k])) continue;
             if (partsJson[k] === JSON.stringify(stateNoBookings[k])) continue;
-            if (k in partsData && partsData[k].length && JSON.stringify(stateNoBookings[k]) === JSON.stringify(defaultState[k] || null)) { console.warn("Ignorado: dados de exemplo em " + k); continue; }
+            if (k in partsData && partsData[k].length && (defaultState[k] || []).length && JSON.stringify(stateNoBookings[k]) === JSON.stringify(defaultState[k])) { console.warn("Ignorado: dados de exemplo em " + k); continue; }
             try { await savePart(k, stateNoBookings[k]); partsLastOk[k] = new Date().toISOString(); delete partsLastErr[k]; }
             catch (e) {
               if (/permission|insufficient/i.test(String(e.code || "") + " " + e.message)) { partsDenied = true; break; }
