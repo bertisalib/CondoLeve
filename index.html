@@ -691,7 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v37</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v38</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1666,7 +1666,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v37 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v38 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1692,7 +1692,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       where,
       updateDoc,
       deleteDoc,
-      writeBatch
+      writeBatch,
+      deleteField
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1914,6 +1915,36 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let activeLimpezaAreaName = "";
     let limpezaHtml5QrScanner = null;
     let unsubscribeFirestore = null;
+    // ---- Dados grandes em documentos separados (coleção condoParts): evita o limite de 1 MB por documento e
+    //      faz cada aparelho gravar só a parte que mudou (um aparelho não apaga o que o outro salvou em outra área).
+    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory"];
+    let unsubParts = null, partsData = {}, partsJson = {}, partIds = {}, partsReady = false, partsServer = false, partsDenied = false, partsMigrated = false, mainLoaded = false, partsWarned = false;
+    function partsFromSnap(qs) {
+      const g = {}, ids = {};
+      qs.docs.forEach((d) => { const x = d.data(); if (!x || !x.key) return; (g[x.key] = g[x.key] || []).push(x); (ids[x.key] = ids[x.key] || []).push(d.id); });
+      const data = {};
+      Object.entries(g).forEach(([k, arr]) => {
+        const byVer = {}; arr.forEach((c) => (byVer[c.ver] = byVer[c.ver] || []).push(c));
+        const vers = Object.keys(byVer).sort().reverse();
+        for (const v of vers) { const cs = byVer[v].sort((a, b) => a.i - b.i); if (cs.length === cs[0].n) { data[k] = cs.flatMap((c) => c.items || []); break; } }
+      });
+      return { data, ids };
+    }
+    async function savePart(k, arr) {
+      const items = JSON.parse(JSON.stringify(arr || [])), chunks = []; let cur = [], size = 2;
+      items.forEach((it) => { const z = JSON.stringify(it).length + 1; if (cur.length && size + z > 650000) { chunks.push(cur); cur = []; size = 2; } cur.push(it); size += z; });
+      chunks.push(cur);
+      const ver = String(Date.now()).padStart(15, "0"), at = new Date().toISOString(), by = (currentUser && currentUser.email) || "", b = writeBatch(db), novos = [];
+      chunks.forEach((c, i) => { const id = k + "~" + i; novos.push(id); b.set(doc(db, "condoParts", id), { key: k, i, n: chunks.length, ver, items: c, at, by }); });
+      (partIds[k] || []).filter((id) => !novos.includes(id)).forEach((id) => b.delete(doc(db, "condoParts", id)));
+      await b.commit();
+      partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
+    }
+    function partsApply() { PART_KEYS.forEach((k) => { if (k in partsData) appState[k] = partsData[k]; }); }
+    function partsMaybeMigrate() {
+      if (partsMigrated || !partsServer || partsDenied || !mainLoaded || !currentUser) return;
+      if (PART_KEYS.some((k) => !(k in partsData))) { partsMigrated = true; saveState(); }
+    }
     let appState = deepCopy(defaultState);
     let current5w2hFilter = "Todos";
     let currentTriageFilter = "Todos";
@@ -5389,6 +5420,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           unsubscribeFirestore();
           unsubscribeFirestore = null;
         }
+        if (unsubParts) { unsubParts(); unsubParts = null; }
         appState = deepCopy(defaultState);
         activeZeladorAreaId = null;
         activeZeladorAreaName = "";
@@ -5451,6 +5483,14 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (unsubscribeFirestore) unsubscribeFirestore();
 
       syncBadge.textContent = "🔄 Sincronizando...";
+      partsData = {}; partsJson = {}; partIds = {}; partsReady = false; partsServer = false; partsDenied = false; partsMigrated = false; mainLoaded = false;
+      if (unsubParts) unsubParts();
+      unsubParts = onSnapshot(collection(db, "condoParts"), (qs) => {
+        const r = partsFromSnap(qs); partsData = r.data; partIds = r.ids;
+        Object.keys(partsData).forEach((k) => { partsJson[k] = JSON.stringify(partsData[k]); });
+        partsReady = true; if (!qs.metadata.fromCache) partsServer = true;
+        if (mainLoaded) { partsApply(); try { renderAll(); } catch (_) {} partsMaybeMigrate(); }
+      }, (err) => { console.error("condoParts:", err); partsDenied = true; partsReady = true; });
       if (unsubBookings) unsubBookings();
       unsubBookings = onSnapshot(collection(db, "salaoBookings"), (qs) => {
         collBookings = qs.docs.map((d) => {
@@ -5506,10 +5546,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                 ...(data.financeiro && typeof data.financeiro === "object" ? { financeiro: data.financeiro } : {}),
                 weeklyHistory: Array.isArray(data.weeklyHistory) ? data.weeklyHistory : defaultState.weeklyHistory
               };
+              partsApply();
             } else {
               await setDoc(DOC_REF, appState);
             }
-            stateLoaded = true; window.__clReady = true;
+            stateLoaded = true; window.__clReady = true; mainLoaded = true;
+            setTimeout(partsMaybeMigrate, 0);
             appShell.classList.remove("hidden");
             mirrorInventory();
             applyRoleAccessControl();
@@ -5534,6 +5576,19 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         await syncBookings();
         const { salaoBookings: _sb, ...stateNoBookings } = appState;
         Object.keys(stateNoBookings).forEach((k) => { if (stateNoBookings[k] === undefined) delete stateNoBookings[k]; });
+        if (partsReady && partsServer && !partsDenied) {
+          for (const k of PART_KEYS) {
+            if (!Array.isArray(stateNoBookings[k])) continue;
+            if (partsJson[k] === JSON.stringify(stateNoBookings[k])) continue;
+            try { await savePart(k, stateNoBookings[k]); }
+            catch (e) {
+              if (/permission|insufficient/i.test(String(e.code || "") + " " + e.message)) { partsDenied = true; break; }
+              throw e;
+            }
+          }
+          if (!partsDenied) PART_KEYS.forEach((k) => { if (k in partsData) stateNoBookings[k] = deleteField(); });
+        }
+        if (partsDenied && !partsWarned) { partsWarned = true; alert("Atenção: publique as regras novas do Firestore (bloco condoParts). Até lá o app grava do jeito antigo, que tem limite de tamanho."); }
         await setDoc(DOC_REF, {
           ...stateNoBookings,
           salaoBookings: [],
@@ -5543,7 +5598,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         syncBadge.textContent = "🟢 Sincronizado";
       } catch (err) {
         syncBadge.textContent = "⚠️ Falha ao salvar";
-        alert("Erro ao gravar no Firestore: " + err.message);
+        const grande = /maximum|exceeds|too large|size/i.test(err.message || "");
+        alert(grande ? "⚠️ NÃO SALVOU: os dados passaram do limite de tamanho do Firestore (geralmente por causa das fotos). Publique as regras novas (bloco condoParts) e abra o app de novo. Detalhe: " + err.message : "Erro ao gravar no Firestore: " + err.message);
       }
     }
 
