@@ -689,9 +689,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex flex-wrap gap-2 pt-1">
           <button id="exportWeekBtn" class="btn-secondary text-xs px-3 py-1.5 rounded-xl">📄 Painel Semanal</button>
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
+          <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v38</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v39</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1666,7 +1667,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v38 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v39 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1939,6 +1940,28 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       (partIds[k] || []).filter((id) => !novos.includes(id)).forEach((id) => b.delete(doc(db, "condoParts", id)));
       await b.commit();
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
+    }
+    const partsLastErr = {}, partsLastOk = {};
+    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal" };
+    function cloudCheck() {
+      const old = document.getElementById("cloudChk"); if (old) old.remove();
+      const ov = document.createElement("div"); ov.id = "cloudChk"; ov.className = "fixed inset-0 z-[220] bg-black/70 flex items-end sm:items-center justify-center";
+      const modo = partsDenied ? "🔴 As regras do Firestore BLOQUEIAM o formato novo (falta publicar o bloco condoParts). O app está gravando do jeito antigo." : !partsReady ? "🟡 Ainda carregando as partes da nuvem..." : !partsServer ? "🟡 Partes vieram só do cache do celular (sem confirmação do servidor ainda)." : "🟢 Formato novo ativo: cada área é gravada separadamente.";
+      const linhas = PART_KEYS.map((k) => {
+        const loc = Array.isArray(appState[k]) ? appState[k].length : 0, nuv = k in partsData ? partsData[k].length : null;
+        const igual = nuv !== null && partsJson[k] === JSON.stringify(appState[k] || []);
+        return `<tr class="border-t border-slate-800"><td class="py-1 pr-2">${PART_NAMES[k] || k}</td><td class="text-center">${loc}</td><td class="text-center">${nuv === null ? "—" : nuv}</td><td class="text-center">${nuv === null ? "⚪" : igual ? "✅" : "⚠️"}</td></tr>${partsLastErr[k] ? `<tr><td colspan="4" class="text-[10px] text-rose-300 pb-1">Erro: ${esc(partsLastErr[k])}</td></tr>` : ""}`;
+      }).join("");
+      ov.innerHTML = `<div class="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-slate-950 border border-slate-700 p-4 space-y-3">
+        <div class="flex justify-between items-center"><p class="text-sm font-bold text-white">☁️ Verificar nuvem</p><button type="button" id="ccX" class="text-slate-300 text-lg px-2">✕</button></div>
+        <p class="text-xs text-slate-200">${modo}</p>
+        <table class="w-full text-[11px] text-slate-300"><tr class="text-slate-400"><th class="text-left">Área</th><th>No app</th><th>Na nuvem</th><th></th></tr>${linhas}</table>
+        <p class="text-[10px] text-slate-500">✅ igual à nuvem • ⚠️ diferente (ainda não salvo) • ⚪ ainda não existe na nuvem. Versão do app: CondoLeve v39 • usuário: ${esc((currentUser && currentUser.email) || "")}</p>
+        <button type="button" id="ccSave" class="btn-primary w-full py-2.5 rounded-xl text-sm font-bold">💾 Gravar tudo na nuvem agora</button>
+        <p id="ccMsg" class="text-[11px] text-sky-300"></p></div>`;
+      document.body.appendChild(ov);
+      document.getElementById("ccX").onclick = () => ov.remove();
+      document.getElementById("ccSave").onclick = async () => { document.getElementById("ccMsg").textContent = "⏳ Gravando..."; await saveState(); ov.remove(); cloudCheck(); };
     }
     function partsApply() { PART_KEYS.forEach((k) => { if (k in partsData) appState[k] = partsData[k]; }); }
     function partsMaybeMigrate() {
@@ -5061,34 +5084,34 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const ov = document.createElement("div");
       ov.id = "w2hEdit"; ov.className = "fixed inset-0 z-[200] bg-black/70 flex items-end sm:items-center justify-center";
       ov.innerHTML = `<div class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-slate-950 border border-slate-700 p-4 space-y-3">
-        <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">✏️ Editar ação 5W2H</h3><button type="button" id="w2hX" class="text-slate-400 text-lg px-2">✕</button></div>
-        <div><label class="${lab}">O quê (título)</label><input id="w2hWhat" class="${inp}" value="${esc(p.what)}"></div>
+        <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">✏️ Editar ação 5W2H</h3><button type="button" id="e2hX" class="text-slate-400 text-lg px-2">✕</button></div>
+        <div><label class="${lab}">O quê (título)</label><input id="e2hWhat" class="${inp}" value="${esc(p.what)}"></div>
         <div class="grid grid-cols-2 gap-2">
-          <div><label class="${lab}">Status</label><select id="w2hSt" class="${inp}">${st.map((x) => `<option value="${x}" ${p.status === x ? "selected" : ""}>${stl[x]}</option>`).join("")}</select></div>
-          <div><label class="${lab}">Prazo (data)</label><input id="w2hDue" type="date" class="${inp}" value="${esc(due)}"></div>
+          <div><label class="${lab}">Status</label><select id="e2hSt" class="${inp}">${st.map((x) => `<option value="${x}" ${p.status === x ? "selected" : ""}>${stl[x]}</option>`).join("")}</select></div>
+          <div><label class="${lab}">Prazo (data)</label><input id="e2hDue" type="date" class="${inp}" value="${esc(due)}"></div>
         </div>
         <p class="text-[10px] text-slate-500 -mt-2">Sem data definida? Deixe o prazo vazio: aparece "Prazo a definir".</p>
-        <div><label class="${lab}">Tipo / categoria (Onde)</label><input id="w2hWhere" list="w2hCats" class="${inp}" value="${esc(p.where)}"><datalist id="w2hCats">${cats.map((c) => `<option value="${c}">`).join("")}</datalist></div>
-        <div><label class="${lab}">Por quê</label><textarea id="w2hWhy" rows="3" class="${inp}">${esc(p.why)}</textarea></div>
+        <div><label class="${lab}">Tipo / categoria (Onde)</label><input id="e2hWhere" list="e2hCats" class="${inp}" value="${esc(p.where)}"><datalist id="e2hCats">${cats.map((c) => `<option value="${c}">`).join("")}</datalist></div>
+        <div><label class="${lab}">Por quê</label><textarea id="e2hWhy" rows="3" class="${inp}">${esc(p.why)}</textarea></div>
         <div class="grid grid-cols-2 gap-2">
-          <div><label class="${lab}">Quem</label><input id="w2hWho" class="${inp}" value="${esc(p.who)}"></div>
-          <div><label class="${lab}">Quanto custa</label><input id="w2hCost" class="${inp}" value="${esc(p.cost)}"></div>
+          <div><label class="${lab}">Quem</label><input id="e2hWho" class="${inp}" value="${esc(p.who)}"></div>
+          <div><label class="${lab}">Quanto custa</label><input id="e2hCost" class="${inp}" value="${esc(p.cost)}"></div>
         </div>
-        <div><label class="${lab}">Como</label><textarea id="w2hHow" rows="3" class="${inp}">${esc(p.how)}</textarea></div>
+        <div><label class="${lab}">Como</label><textarea id="e2hHow" rows="3" class="${inp}">${esc(p.how)}</textarea></div>
         <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 space-y-2">
           <label class="${lab}">📝 O que foi feito / andamento (opcional)</label>
-          <textarea id="w2hNote" rows="3" class="${inp}" placeholder="Ex.: Pedi 3 orçamentos; aguardando retorno até dia 15."></textarea>
+          <textarea id="e2hNote" rows="3" class="${inp}" placeholder="Ex.: Pedi 3 orçamentos; aguardando retorno até dia 15."></textarea>
           ${Array.isArray(p.log) && p.log.length ? `<div class="space-y-1 pt-1">${p.log.map((l) => `<p class="text-[11px] text-slate-300"><span class="text-slate-500">${esc(brDate(String(l.at).slice(0, 10)))}${l.by ? " • " + esc(l.by) : ""}:</span> ${esc(l.text)}</p>`).join("")}</div>` : ""}
         </div>
-        <div class="grid grid-cols-2 gap-2"><button type="button" id="w2hCancel" class="btn-secondary py-2.5 rounded-xl text-sm">Cancelar</button><button type="button" id="w2hSave" class="btn-primary py-2.5 rounded-xl text-sm font-bold">💾 Salvar</button></div></div>`;
+        <div class="grid grid-cols-2 gap-2"><button type="button" id="e2hCancel" class="btn-secondary py-2.5 rounded-xl text-sm">Cancelar</button><button type="button" id="e2hSave" class="btn-primary py-2.5 rounded-xl text-sm font-bold">💾 Salvar</button></div></div>`;
       document.body.appendChild(ov);
       const close = () => ov.remove(), g = (i) => document.getElementById(i);
-      g("w2hX").onclick = close; g("w2hCancel").onclick = close;
-      g("w2hSave").onclick = async () => {
-        const what = g("w2hWhat").value.trim(); if (!what) { alert("Informe o título da ação."); return; }
-        const oldSt = p.status, newSt = g("w2hSt").value, dv = g("w2hDue").value, note = g("w2hNote").value.trim(), now = new Date().toISOString();
-        p.what = what; p.where = g("w2hWhere").value.trim() || p.where; p.why = g("w2hWhy").value.trim(); p.who = g("w2hWho").value.trim();
-        p.cost = g("w2hCost").value.trim(); p.how = g("w2hHow").value.trim(); p.status = newSt;
+      g("e2hX").onclick = close; g("e2hCancel").onclick = close;
+      g("e2hSave").onclick = async () => {
+        const what = g("e2hWhat").value.trim(); if (!what) { alert("Informe o título da ação."); return; }
+        const oldSt = p.status, newSt = g("e2hSt").value, dv = g("e2hDue").value, note = g("e2hNote").value.trim(), now = new Date().toISOString();
+        p.what = what; p.where = g("e2hWhere").value.trim() || p.where; p.why = g("e2hWhy").value.trim(); p.who = g("e2hWho").value.trim();
+        p.cost = g("e2hCost").value.trim(); p.how = g("e2hHow").value.trim(); p.status = newSt;
         if (dv) { p.dueDate = new Date(dv + "T23:59:00").toISOString(); p.daysToResolve = Math.max(0, Math.round((new Date(dv + "T12:00:00") - new Date(String(p.createdAt || now).slice(0, 10) + "T12:00:00")) / 86400000)); }
         else { p.dueDate = ""; p.daysToResolve = 0; }
         if (!Array.isArray(p.log)) p.log = [];
@@ -5222,6 +5245,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
             ${lList.map(([n, v]) => `<div class="flex items-center gap-2 mb-1"><span class="text-[10px] text-slate-300 w-28 truncate">${esc(n)}</span><div class="flex-1 h-3 rounded bg-slate-800"><div class="h-3 rounded" style="width:${(v / maxL) * 100}%;background:#0ea5e9"></div></div><span class="text-[10px] font-bold text-white w-4 text-right">${v}</span></div>`).join("") || '<p class="text-[11px] text-slate-500">Sem dados.</p>'}</div>
         </div></div>`;
     }
+    document.getElementById("cloudChkBtn").addEventListener("click", () => cloudCheck());
     document.getElementById("w5Dash").addEventListener("click", (e) => {
       const b = e.target.closest("[data-w5-st],[data-w5-who]"); if (!b) return;
       if (b.dataset.w5Who) { w5Resp = b.dataset.w5Who; render5W2HList(); return; }
@@ -5490,7 +5514,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         Object.keys(partsData).forEach((k) => { partsJson[k] = JSON.stringify(partsData[k]); });
         partsReady = true; if (!qs.metadata.fromCache) partsServer = true;
         if (mainLoaded) { partsApply(); try { renderAll(); } catch (_) {} partsMaybeMigrate(); }
-      }, (err) => { console.error("condoParts:", err); partsDenied = true; partsReady = true; });
+      }, (err) => { console.error("condoParts:", err); partsDenied = true; partsReady = true; syncBadge.textContent = "⚠️ Regras do Firestore desatualizadas"; });
       if (unsubBookings) unsubBookings();
       unsubBookings = onSnapshot(collection(db, "salaoBookings"), (qs) => {
         collBookings = qs.docs.map((d) => {
@@ -5577,15 +5601,17 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         const { salaoBookings: _sb, ...stateNoBookings } = appState;
         Object.keys(stateNoBookings).forEach((k) => { if (stateNoBookings[k] === undefined) delete stateNoBookings[k]; });
         if (partsReady && partsServer && !partsDenied) {
+          const falhas = [];
           for (const k of PART_KEYS) {
             if (!Array.isArray(stateNoBookings[k])) continue;
             if (partsJson[k] === JSON.stringify(stateNoBookings[k])) continue;
-            try { await savePart(k, stateNoBookings[k]); }
+            try { await savePart(k, stateNoBookings[k]); partsLastOk[k] = new Date().toISOString(); delete partsLastErr[k]; }
             catch (e) {
               if (/permission|insufficient/i.test(String(e.code || "") + " " + e.message)) { partsDenied = true; break; }
-              throw e;
+              partsLastErr[k] = e.message; falhas.push(PART_NAMES[k] || k);
             }
           }
+          if (falhas.length) alert("⚠️ NÃO SALVOU na nuvem: " + falhas.join(", ") + ".\nToque em ⋮ → ☁️ Verificar nuvem e me mande um print.");
           if (!partsDenied) PART_KEYS.forEach((k) => { if (k in partsData) stateNoBookings[k] = deleteField(); });
         }
         if (partsDenied && !partsWarned) { partsWarned = true; alert("Atenção: publique as regras novas do Firestore (bloco condoParts). Até lá o app grava do jeito antigo, que tem limite de tamanho."); }
