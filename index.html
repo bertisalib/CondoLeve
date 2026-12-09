@@ -691,6 +691,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex flex-wrap gap-2 pt-1">
           <button id="exportWeekBtn" class="btn-secondary text-xs px-3 py-1.5 rounded-xl">📄 Painel Semanal</button>
           <button id="toggleLgpdBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🔒 LGPD</button>
+          <button id="iaRapBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-violet-500/15 text-violet-300 border border-violet-500/30">⚡ IA rápida</button>
           <button id="novBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🆕 Novidades</button>
           <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
@@ -4327,15 +4328,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     // Pedido ao Gemini dentro do app (respondido pelo script do Google Apps Script)
     async function iaAsk() {
       const out = document.getElementById("iaOut"); if (!out) return;
-      const id = "ia_" + Date.now();
-      out.innerHTML = '<p class="text-xs text-slate-300">⏳ Pedido enviado. O Gemini costuma responder em até 1–2 minutos...</p>';
-      try { await setDoc(doc(db, "iaPedidos", id), { id, prompt: document.getElementById("iaText").value, status: "novo", createdAt: new Date().toISOString() }); } catch (e) { out.innerHTML = '<p class="text-xs text-rose-300">Não foi possível enviar: ' + esc(e.message) + "</p>"; return; }
-      let un = null; const to = setTimeout(() => { if (un) un(); out.innerHTML = '<p class="text-xs text-amber-300">O script ainda não respondeu. Confira se o gatilho do Apps Script está ativo ou use "Copiar e abrir Gemini".</p>'; }, 150000);
-      un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
-        const d = sn.data(); if (!d) return;
-        if (d.status === "pronto") { clearTimeout(to); un(); out.innerHTML = `<p class="text-xs font-bold text-white">Resposta do Gemini</p><textarea rows="18" class="${inpCls} text-[11px]">${esc(d.resposta || "")}</textarea><button type="button" id="iaCopyOut" class="btn-secondary w-full py-2 rounded-xl text-xs mt-2">📋 Copiar resposta</button>`; document.getElementById("iaCopyOut").addEventListener("click", async () => { try { await navigator.clipboard.writeText(d.resposta || ""); alert("Copiado!"); } catch (_) {} }); }
-        else if (d.status === "erro") { clearTimeout(to); un(); out.innerHTML = '<p class="text-xs text-rose-300">Erro do script: ' + esc(d.resposta || "falha") + "</p>"; }
-      });
+      out.innerHTML = '<p class="text-xs text-slate-300">⏳ Pedido enviado à IA...</p>';
+      try {
+        const txt = await iaPedir(document.getElementById("iaText").value, (t) => { out.innerHTML = '<p class="text-xs text-slate-300">' + esc(t) + "</p>"; });
+        out.innerHTML = `<p class="text-xs font-bold text-white">Resposta do Gemini</p><textarea rows="18" class="${inpCls} text-[11px]">${esc(txt)}</textarea><button type="button" id="iaCopyOut" class="btn-secondary w-full py-2 rounded-xl text-xs mt-2">📋 Copiar resposta</button>`;
+        document.getElementById("iaCopyOut").addEventListener("click", async () => { try { await navigator.clipboard.writeText(txt); alert("Copiado!"); } catch (_) {} });
+      } catch (e) { out.innerHTML = '<p class="text-xs text-rose-300">⚠️ ' + esc(e.message) + "</p>"; }
     }
 
 
@@ -4889,13 +4887,39 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
 
     // ============ 0.80: IA CONSULTORA (respostas estruturadas do Gemini dentro do app) ============
-    function iaPedir(prompt, onStatus) {
+    // IA rápida: o app chama direto o Apps Script publicado como "App da Web" (resposta em segundos).
+    // Sem o endereço configurado, ou se ele falhar, usa a fila antiga (o gatilho de 1 minuto).
+    let iaUrlCache = null;
+    async function iaUrl() {
+      if (iaUrlCache !== null) return iaUrlCache;
+      try { const sn = await getDoc(doc(db, "publico", "ia")); iaUrlCache = sn.exists() ? String(sn.data().url || "") : ""; } catch (_) { iaUrlCache = ""; }
+      return iaUrlCache;
+    }
+    async function iaDireto(url, prompt, json) {
+      const tok = await auth.currentUser.getIdToken();
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 70000);
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ idToken: tok, prompt, json: !!json }), signal: ctl.signal });
+        const j = await r.json();
+        if (!j.ok) { const e = new Error(j.erro || "falha da IA"); e.final = true; throw e; }
+        return j.resposta || "";
+      } finally { clearTimeout(to); }
+    }
+    async function iaPedir(prompt, onStatus, json) {
+      const url = await iaUrl();
+      if (url) {
+        try { if (onStatus) onStatus("⚡ A IA está analisando (IA rápida)..."); return await iaDireto(url, prompt, json); }
+        catch (e) { if (e.final) throw e; console.warn("IA rápida falhou, usando a fila:", e); if (onStatus) onStatus("⏳ A IA rápida não respondeu; enviando pela fila (até 2 minutos)..."); }
+      }
+      return iaFila(prompt, onStatus);
+    }
+    function iaFila(prompt, onStatus) {
       return new Promise(async (resolve, reject) => {
         const id = "ia_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
         try { await setDoc(doc(db, "iaPedidos", id), { id, prompt, status: "novo", createdAt: new Date().toISOString(), origem: "consultora" }); }
         catch (e) { return reject(new Error("não foi possível enviar o pedido (" + e.message + ")")); }
         let un = null;
-        const to = setTimeout(() => { if (un) un(); reject(new Error("o leitor do Apps Script não respondeu em 2 minutos. Confira se o gatilho processarPedidosIA está ativo e se a chave do Gemini está configurada.")); }, 150000);
+        const to = setTimeout(() => { if (un) un(); reject(new Error("a IA não respondeu em 4 minutos. Configure a ⚡ IA rápida (menu ⋮) para respostas em segundos.")); }, 240000);
         un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
           const d = sn.data(); if (!d) return;
           if (d.status === "processando" && onStatus) onStatus("⚙️ A IA está analisando os dados...");
@@ -4903,6 +4927,33 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           else if (d.status === "erro") { clearTimeout(to); un(); reject(new Error(d.resposta || "falha do Gemini")); }
         }, (e) => { clearTimeout(to); reject(e); });
       });
+    }
+    function openIaRapida() {
+      const { body } = iaSheet("iaRapOv", "⚡ IA rápida");
+      const draw = async (msg) => {
+        const url = await iaUrl();
+        body.innerHTML = `<p class="text-xs text-slate-300">${url ? "✅ Ligada: as respostas chegam em segundos." : "⚪ Desligada: as respostas vão pela fila (1 a 2 minutos)."}</p>
+          <div class="card p-3 space-y-1 text-[11px] text-slate-300"><p class="font-bold text-white">Como ligar (uma vez):</p>
+          <p>1. No Apps Script, cole o Código.gs novo e salve.</p><p>2. Toque em <b>Implantar → Nova implantação</b>.</p><p>3. Na engrenagem, escolha <b>App da Web</b>. Executar como: <b>Eu</b>. Quem pode acessar: <b>Qualquer pessoa</b>.</p><p>4. Toque em Implantar, autorize e copie o <b>URL do app da Web</b> (termina em /exec).</p><p>5. Cole abaixo e toque em Testar e salvar.</p>
+          <p class="text-slate-400">Só quem tem login no app consegue usar: o script confere o seu acesso a cada pergunta.</p></div>
+          <input id="iaUrlIn" value="${esc(url)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full ${inpCls} py-2.5" />
+          <div class="grid grid-cols-2 gap-2"><button type="button" data-iar-save="1" class="btn-primary py-3 rounded-xl text-xs font-bold">Testar e salvar</button><button type="button" data-iar-off="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">Desligar</button></div>
+          <p id="iaRapMsg" class="text-xs text-slate-200">${esc(msg || "")}</p>`;
+      };
+      body.onclick = async (e) => {
+        const m = (t) => { const el = document.getElementById("iaRapMsg"); if (el) el.textContent = t; };
+        if (e.target.closest("[data-iar-off]")) { await setDoc(doc(db, "publico", "ia"), { url: "", at: new Date().toISOString() }); iaUrlCache = ""; return draw("IA rápida desligada."); }
+        if (e.target.closest("[data-iar-save]")) {
+          const u = document.getElementById("iaUrlIn").value.trim();
+          if (!/^https:[/][/]script[.]google[.]com[/]macros[/]s[/].+[/]exec$/.test(u)) return m("⚠️ O endereço deve começar com https://script.google.com/macros/s/ e terminar em /exec.");
+          m("⏳ Testando...");
+          try { const t = await iaDireto(u, 'Responda só com o JSON {"ok":true}', true); if (!/ok/.test(t)) throw new Error("resposta inesperada"); }
+          catch (er) { return m("⚠️ Não funcionou: " + er.message + ". Confira se colou o Código.gs novo, se a implantação é App da Web com acesso para Qualquer pessoa e se autorizou."); }
+          await setDoc(doc(db, "publico", "ia"), { url: u, at: new Date().toISOString() }); iaUrlCache = u;
+          return draw("✅ Funcionou! A IA agora responde em segundos.");
+        }
+      };
+      draw();
     }
     function iaJson(txt) {
       const t = String(txt || ""), a = t.indexOf("{"), b = t.lastIndexOf("}");
@@ -4953,7 +5004,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-ias-x]")) ov.remove(); });
       return { ov, body: ov.querySelector("[data-ias-body]") };
     }
-    const iaCarregando = (t) => `<div class="card p-4 space-y-2"><p class="text-xs text-slate-200">${esc(t || "⏳ Pedido enviado. A IA costuma responder em até 1 minuto...")}</p><div style="height:4px;background:#1e3350;border-radius:2px;overflow:hidden"><div class="ia-load" style="height:4px;width:40%;background:#4ade80;border-radius:2px"></div></div></div>`;
+    const iaCarregando = (t) => `<div class="card p-4 space-y-2"><p class="text-xs text-slate-200">${esc(t || "⏳ Pedido enviado à IA...")}</p><div style="height:4px;background:#1e3350;border-radius:2px;overflow:hidden"><div class="ia-load" style="height:4px;width:40%;background:#4ade80;border-radius:2px"></div></div></div>`;
     const iaCache = {};
 
     // Análise de um gargalo
@@ -4971,7 +5022,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       box.innerHTML = iaCarregando();
       const prompt = IA_REGRAS + "\n\nCONTEXTO:\n" + iaContexto() + "\n\nGARGALO A ANALISAR: " + g.titulo + " (" + g.sub + ")\nItens:\n" + g.itens.map((t) => "- " + t).join("\n") + "\nSugestão automática do app: " + g.acao +
         '\n\nFORMATO DA RESPOSTA: {"diagnostico":"2 a 4 frases: o que está acontecendo e qual o risco","falta":["informação que o síndico deve levantar"],"passos":[{"acao":"passo concreto começando com verbo","quem":"Síndico, Subsíndico, Zelador, Limpeza, Administradora ou Fornecedor","prazoDias":7}],"atencao":["ponto de atenção sobre impostos, normas, seguro ou convenção, só se houver"]}\nNo máximo 5 passos, 4 itens em falta e 3 de atenção.';
-      try { const r = iaJson(await iaPedir(prompt, (t) => { box.innerHTML = iaCarregando(t); })); iaCache[key] = r; mostrar(r); }
+      try { const r = iaJson(await iaPedir(prompt, (t) => { box.innerHTML = iaCarregando(t); }, true)); iaCache[key] = r; mostrar(r); }
       catch (e) { box.innerHTML = `<p class="text-xs text-rose-300">⚠️ ${esc(e.message)}</p><button type="button" data-ia-again="1" class="btn-secondary w-full py-2.5 rounded-xl text-xs">Tentar de novo</button>`; box.onclick = (ev) => { if (ev.target.closest("[data-ia-again]")) iaAnalisarGargalo(g, box, true); }; }
     }
 
@@ -4998,7 +5049,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const prompt = IA_REGRAS + "\n\nCONTEXTO:\n" + iaContexto() +
         '\n\nTAREFA: escolha as 3 prioridades desta semana para o síndico, pensando em risco, impacto para os moradores e esforço. Junte gargalos parecidos.\n\nFORMATO DA RESPOSTA: {"resumo":"2 frases sobre a situação geral do condomínio","prioridades":[{"titulo":"curto","porque":"1 frase","passos":[{"acao":"passo concreto começando com verbo","quem":"Síndico, Subsíndico, Zelador, Limpeza, Administradora ou Fornecedor","prazoDias":7}]}]}\nExatamente 3 prioridades, cada uma com 1 a 3 passos.';
       try {
-        const r = iaJson(await iaPedir(prompt, (t) => { body.innerHTML = iaCarregando(t); }));
+        const r = iaJson(await iaPedir(prompt, (t) => { body.innerHTML = iaCarregando(t); }, true));
         const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         try { localStorage.setItem("cl_prio", JSON.stringify({ dia: todayIso(), hora, r })); } catch (_) {}
         mostrar(r, "hoje, " + hora);
@@ -5015,7 +5066,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const prompt = IA_REGRAS + "\n\nSOLICITAÇÃO DE MORADOR:\nTipo: " + (it.tipo || "") + "\nApartamento: " + (it.apt || "não informado") + "\nNome: " + (it.name || (c && c.name) || "") + "\nAssunto: " + (it.assunto || "") + "\nTexto: " + String(it.texto || "").slice(0, 1200) + "\nCategoria: " + (it.cat || "") + " • urgência: " + (it.urg || "") + " • status: " + (it.status || "") + (it.prazo ? " • prazo interno: " + brDate(it.prazo) : "") + (it.nota ? "\nAnotação interna do síndico (use só como contexto, NÃO mencione ao morador): " + it.nota : "") +
         '\n\nTAREFA: escreva a mensagem de WhatsApp que o síndico vai mandar ao morador. Cordial, curta (até 6 linhas), agradecendo o contato, dizendo o que será feito e um prazo realista. Não prometa o que depende de assembleia, orçamento ou terceiros: nesses casos diga o próximo passo. Assine "' + (sn.sindico || "Samuel") + ', síndico".\n\nFORMATO DA RESPOSTA: {"resposta":"texto da mensagem"}';
       try {
-        const r = iaJson(await iaPedir(prompt, (t) => { body.innerHTML = iaCarregando(t); }));
+        const r = iaJson(await iaPedir(prompt, (t) => { body.innerHTML = iaCarregando(t); }, true));
         body.innerHTML = `<p class="text-[11px] text-slate-400">${esc(it.apt ? "Apto " + it.apt : "Sem apartamento")}${c && c.name ? " • " + esc(c.name) : ""} • revise antes de enviar</p>
           <textarea id="iaRespTxt" rows="9" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white">${esc(r.resposta || "")}</textarea>
           <div class="grid grid-cols-2 gap-2">${ph.length >= 12 ? '<button type="button" data-resp-wa="1" class="btn-primary py-3 rounded-xl text-xs font-bold">Enviar pelo WhatsApp</button>' : '<span class="btn-secondary py-3 rounded-xl text-xs text-center opacity-50">Morador sem WhatsApp</span>'}<button type="button" data-resp-copy="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">Copiar</button></div>
@@ -5054,7 +5105,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ["IA consultora nos gargalos", "No Painel, toque num gargalo e em ✨ Analisar com IA: vem o diagnóstico, o que falta levantar, o caminho sugerido e os pontos de atenção."],
         ["Do conselho à ação", "O botão Criar ações no 5W2H transforma os passos sugeridos em ações com responsável e prazo."],
         ["Prioridades da semana", "No Painel, ✨ Prioridades da semana: a IA olha todos os gargalos juntos e sugere as 3 prioridades."],
-        ["Resposta ao morador", "Em Sugestões, ✨ Sugerir resposta escreve o retorno para você revisar e mandar pelo WhatsApp."]
+        ["Resposta ao morador", "Em Sugestões, ✨ Sugerir resposta escreve o retorno para você revisar e mandar pelo WhatsApp."],
+        ["⚡ IA rápida", "No menu ⋮, ligue a IA rápida e as respostas chegam em segundos, em vez de 1 a 2 minutos."]
       ];
       const old = document.getElementById("novOv"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "novOv"; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9995;background:rgba(0,0,0,.7)";
@@ -5065,6 +5117,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       document.body.appendChild(ov);
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.id === "novOk") ov.remove(); });
     }
+    document.getElementById("iaRapBtn").addEventListener("click", () => { document.getElementById("topMenu").classList.add("hidden"); openIaRapida(); });
     document.getElementById("novBtn").addEventListener("click", () => { document.getElementById("topMenu").classList.add("hidden"); showNovidades(true); });
     document.querySelector("[data-sheet-nov]").addEventListener("click", () => { closeMoreSheet(); showNovidades(true); });
 
@@ -5293,15 +5346,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
     async function iaAskWith(prompt, out) {
       if (!out) return;
-      const id = "ia_" + Date.now();
-      out.innerHTML = '<p class="text-xs text-slate-300">⏳ Pedido enviado ao Gemini...</p>';
-      try { await setDoc(doc(db, "iaPedidos", id), { id, prompt, status: "novo", createdAt: new Date().toISOString() }); } catch (e) { out.innerHTML = '<p class="text-xs text-rose-300">Não foi possível enviar: ' + esc(e.message) + "</p>"; return; }
-      let un = null; const to = setTimeout(() => { if (un) un(); out.innerHTML = '<p class="text-xs text-amber-300">O leitor do Apps Script ainda não respondeu (ele precisa estar instalado). Use "✨ Perguntar ao Gemini".</p>'; }, 150000);
-      un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
-        const d = sn.data(); if (!d) return;
-        if (d.status === "pronto") { clearTimeout(to); un(); out.innerHTML = `<div class="p-2 rounded-lg bg-black/20 whitespace-pre-line">${mdLite(d.resposta || "")}</div>`; }
-        else if (d.status === "erro") { clearTimeout(to); un(); out.innerHTML = '<p class="text-xs text-rose-300">Erro: ' + esc(d.resposta || "falha") + "</p>"; }
-      });
+      out.innerHTML = '<p class="text-xs text-slate-300">⏳ Pedido enviado à IA...</p>';
+      try {
+        const txt = await iaPedir(prompt, (t) => { out.innerHTML = '<p class="text-xs text-slate-300">' + esc(t) + "</p>"; });
+        out.innerHTML = `<div class="p-2 rounded-lg bg-black/20 whitespace-pre-line">${mdLite(txt)}</div>`;
+      } catch (e) { out.innerHTML = '<p class="text-xs text-rose-300">⚠️ ' + esc(e.message) + "</p>"; }
     }
     (function () {
       const dock = document.createElement("div"); dock.id = "aiDock";
