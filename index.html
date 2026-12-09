@@ -692,7 +692,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v39</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v40</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1667,7 +1667,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v39 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v40 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1927,21 +1927,32 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       Object.entries(g).forEach(([k, arr]) => {
         const byVer = {}; arr.forEach((c) => (byVer[c.ver] = byVer[c.ver] || []).push(c));
         const vers = Object.keys(byVer).sort().reverse();
-        for (const v of vers) { const cs = byVer[v].sort((a, b) => a.i - b.i); if (cs.length === cs[0].n) { data[k] = cs.flatMap((c) => c.items || []); break; } }
+        for (const v of vers) {
+          const cs = byVer[v].sort((a, b) => a.i - b.i);
+          if (cs.length !== cs[0].n) continue;
+          try { data[k] = cs.flatMap((c) => (typeof c.json === "string" ? JSON.parse(c.json) : c.items || [])); break; } catch (_) {}
+        }
       });
       return { data, ids };
     }
+    // Cada parte é gravada como TEXTO (JSON) em pedaços de até ~600 KB: sem limite de campos/índices e sem erro de "lista dentro de lista".
+    // Grava primeiro os pedaços novos (com nova versão) e só depois apaga os antigos: quem estiver lendo nunca vê a parte pela metade.
     async function savePart(k, arr) {
       const items = JSON.parse(JSON.stringify(arr || [])), chunks = []; let cur = [], size = 2;
-      items.forEach((it) => { const z = JSON.stringify(it).length + 1; if (cur.length && size + z > 650000) { chunks.push(cur); cur = []; size = 2; } cur.push(it); size += z; });
+      items.forEach((it) => { const z = JSON.stringify(it).length + 1; if (cur.length && size + z > 600000) { chunks.push(cur); cur = []; size = 2; } cur.push(it); size += z; });
       chunks.push(cur);
-      const ver = String(Date.now()).padStart(15, "0"), at = new Date().toISOString(), by = (currentUser && currentUser.email) || "", b = writeBatch(db), novos = [];
-      chunks.forEach((c, i) => { const id = k + "~" + i; novos.push(id); b.set(doc(db, "condoParts", id), { key: k, i, n: chunks.length, ver, items: c, at, by }); });
-      (partIds[k] || []).filter((id) => !novos.includes(id)).forEach((id) => b.delete(doc(db, "condoParts", id)));
-      await b.commit();
+      const ver = String(Date.now()).padStart(15, "0"), at = new Date().toISOString(), by = (currentUser && currentUser.email) || "", novos = [];
+      for (let i = 0; i < chunks.length; i += 5) {
+        const b = writeBatch(db);
+        chunks.slice(i, i + 5).forEach((c, j) => { const n = i + j, id = k + "~" + ver + "~" + n; novos.push(id); b.set(doc(db, "condoParts", id), { key: k, i: n, n: chunks.length, ver, json: JSON.stringify(c), at, by }); });
+        await b.commit();
+      }
+      const velhos = (partIds[k] || []).filter((id) => !novos.includes(id));
+      for (let i = 0; i < velhos.length; i += 400) { const b = writeBatch(db); velhos.slice(i, i + 400).forEach((id) => b.delete(doc(db, "condoParts", id))); await b.commit(); }
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
+    const APP_VER = 40; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -1956,7 +1967,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex justify-between items-center"><p class="text-sm font-bold text-white">☁️ Verificar nuvem</p><button type="button" id="ccX" class="text-slate-300 text-lg px-2">✕</button></div>
         <p class="text-xs text-slate-200">${modo}</p>
         <table class="w-full text-[11px] text-slate-300"><tr class="text-slate-400"><th class="text-left">Área</th><th>No app</th><th>Na nuvem</th><th></th></tr>${linhas}</table>
-        <p class="text-[10px] text-slate-500">✅ igual à nuvem • ⚠️ diferente (ainda não salvo) • ⚪ ainda não existe na nuvem. Versão do app: CondoLeve v39 • usuário: ${esc((currentUser && currentUser.email) || "")}</p>
+        <p class="text-[10px] text-slate-500">✅ igual à nuvem • ⚠️ diferente (ainda não salvo) • ⚪ ainda não existe na nuvem. Versão do app: CondoLeve v40 • usuário: ${esc((currentUser && currentUser.email) || "")}</p>
         <button type="button" id="ccSave" class="btn-primary w-full py-2.5 rounded-xl text-sm font-bold">💾 Gravar tudo na nuvem agora</button>
         <p id="ccMsg" class="text-[11px] text-sky-300"></p></div>`;
       document.body.appendChild(ov);
@@ -5544,6 +5555,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           try {
             if (snap.exists()) {
               const data = snap.data();
+              mainAppMin = Number(data.appMin) || 0;
+              if (mainAppMin > APP_VER && !appBlocked) { appBlocked = true; syncBadge.textContent = "⛔ Versão antiga — atualizando..."; setTimeout(() => { try { location.reload(); } catch (_) {} }, 1500); }
               appState = {
                 activeWeek: data.activeWeek || getWeekKey(),
                 staffNames: Object.assign({}, defaultState.staffNames, data.staffNames || {}),
@@ -5600,7 +5613,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         await syncBookings();
         const { salaoBookings: _sb, ...stateNoBookings } = appState;
         Object.keys(stateNoBookings).forEach((k) => { if (stateNoBookings[k] === undefined) delete stateNoBookings[k]; });
-        if (partsReady && partsServer && !partsDenied) {
+        if (appBlocked) { syncBadge.textContent = "⛔ Versão antiga — atualize"; alert("Esta é uma versão antiga do CondoLeve. Toque em Mais → Atualizar app (ou recarregue a página) antes de alterar algo."); return; }
+        if (partsReady && !partsDenied && (partsServer || Object.keys(partsData).length)) {
           const falhas = [];
           for (const k of PART_KEYS) {
             if (!Array.isArray(stateNoBookings[k])) continue;
@@ -5617,11 +5631,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         if (partsDenied && !partsWarned) { partsWarned = true; alert("Atenção: publique as regras novas do Firestore (bloco condoParts). Até lá o app grava do jeito antigo, que tem limite de tamanho."); }
         await setDoc(DOC_REF, {
           ...stateNoBookings,
+          appMin: Math.max(APP_VER, Number(mainAppMin) || 0),
           salaoBookings: [],
           updatedBy: currentUser.email,
           updatedAt: new Date().toISOString()
         }, { merge: true });
-        syncBadge.textContent = "🟢 Sincronizado";
+        syncBadge.textContent = "🟢 Salvo na nuvem " + new Date().toTimeString().slice(0, 5);
       } catch (err) {
         syncBadge.textContent = "⚠️ Falha ao salvar";
         const grande = /maximum|exceeds|too large|size/i.test(err.message || "");
