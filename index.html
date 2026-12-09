@@ -692,7 +692,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v40</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve v41</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1667,7 +1667,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button>
         <button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v40 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve v41 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1952,7 +1952,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 40; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 41; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -1967,7 +1967,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex justify-between items-center"><p class="text-sm font-bold text-white">☁️ Verificar nuvem</p><button type="button" id="ccX" class="text-slate-300 text-lg px-2">✕</button></div>
         <p class="text-xs text-slate-200">${modo}</p>
         <table class="w-full text-[11px] text-slate-300"><tr class="text-slate-400"><th class="text-left">Área</th><th>No app</th><th>Na nuvem</th><th></th></tr>${linhas}</table>
-        <p class="text-[10px] text-slate-500">✅ igual à nuvem • ⚠️ diferente (ainda não salvo) • ⚪ ainda não existe na nuvem. Versão do app: CondoLeve v40 • usuário: ${esc((currentUser && currentUser.email) || "")}</p>
+        <p class="text-[10px] text-slate-500">✅ igual à nuvem • ⚠️ diferente (ainda não salvo) • ⚪ ainda não existe na nuvem. Versão do app: CondoLeve v41 • usuário: ${esc((currentUser && currentUser.email) || "")}</p>
         <button type="button" id="ccSave" class="btn-primary w-full py-2.5 rounded-xl text-sm font-bold">💾 Gravar tudo na nuvem agora</button>
         <p id="ccMsg" class="text-[11px] text-sky-300"></p></div>`;
       document.body.appendChild(ov);
@@ -5456,6 +5456,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           unsubscribeFirestore = null;
         }
         if (unsubParts) { unsubParts(); unsubParts = null; }
+        stateLoaded = false; mainLoaded = false; partsReady = false;
         appState = deepCopy(defaultState);
         activeZeladorAreaId = null;
         activeZeladorAreaName = "";
@@ -5608,6 +5609,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     async function saveState() {
       if (!currentUser) return;
+      // NUNCA gravar antes de carregar os dados da nuvem: antes disso o app está com os dados de exemplo
+      // e gravaria por cima dos dados reais (era isso que fazia importações "sumirem" ao reabrir o app).
+      if (!stateLoaded || !mainLoaded || (!partsReady && !partsDenied)) { console.warn("saveState ignorado: dados da nuvem ainda não carregados"); return; }
       syncBadge.textContent = "💾 Salvando...";
       try {
         await syncBookings();
@@ -5619,6 +5623,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           for (const k of PART_KEYS) {
             if (!Array.isArray(stateNoBookings[k])) continue;
             if (partsJson[k] === JSON.stringify(stateNoBookings[k])) continue;
+            if (k in partsData && partsData[k].length && JSON.stringify(stateNoBookings[k]) === JSON.stringify(defaultState[k] || null)) { console.warn("Ignorado: dados de exemplo em " + k); continue; }
             try { await savePart(k, stateNoBookings[k]); partsLastOk[k] = new Date().toISOString(); delete partsLastErr[k]; }
             catch (e) {
               if (/permission|insufficient/i.test(String(e.code || "") + " " + e.message)) { partsDenied = true; break; }
@@ -5628,6 +5633,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           if (falhas.length) alert("⚠️ NÃO SALVOU na nuvem: " + falhas.join(", ") + ".\nToque em ⋮ → ☁️ Verificar nuvem e me mande um print.");
           if (!partsDenied) PART_KEYS.forEach((k) => { if (k in partsData) stateNoBookings[k] = deleteField(); });
         }
+        if (!partsDenied && !(partsReady && (partsServer || Object.keys(partsData).length))) PART_KEYS.forEach((k) => { delete stateNoBookings[k]; });
         if (partsDenied && !partsWarned) { partsWarned = true; alert("Atenção: publique as regras novas do Firestore (bloco condoParts). Até lá o app grava do jeito antigo, que tem limite de tamanho."); }
         await setDoc(DOC_REF, {
           ...stateNoBookings,
