@@ -1895,7 +1895,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 43; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 44; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -2508,12 +2508,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       });
       if (paramApto && paramData) {
         try {
-          const lk = await getDoc(doc(db, "salaoCheckinLock", checkinLockKey(paramApto, paramData)));
+          const lk = await getDoc(doc(db, "salaoCheckinLock", checkinLockKey(paramApto, paramData, urlPer())));
           if (lk.exists()) showCheckinJaFeito();
         } catch (_) {}
       }
     }
-    const checkinLockKey = (apto, data) => String(apto).replace(/\D/g, "") + "_" + String(data).slice(0, 10);
+    const checkinLockKey = (apto, data, per) => String(apto).replace(/\D/g, "") + "_" + String(data).slice(0, 10) + (per === "d" || per === "n" ? "_" + per : "");
+    const urlPer = () => { const v = new URLSearchParams(location.search).get("periodo"); return v === "d" || v === "n" ? v : ""; };
     function showCheckinJaFeito() {
       document.getElementById("residentSalaoCheckinForm").classList.add("hidden");
       const box = document.getElementById("residentSalaoSuccessBox");
@@ -2599,7 +2600,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         };
       });
 
-      const lockKey = checkinLockKey(apto, dataEvento);
+      const eventPer = dataEvento === new URLSearchParams(location.search).get("data") ? urlPer() : "";
+      const lockKey = checkinLockKey(apto, dataEvento, eventPer);
       try {
         try { await auth.authStateReady(); } catch (_) {}
         await ensureResidentAuth();
@@ -2612,6 +2614,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         apartment: apto,
         residentName: nome,
         eventDate: dataEvento,
+        eventPeriod: eventPer,
         checkinAt: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
         checkinObs: obs,
         checkinLocked: true,
@@ -2632,7 +2635,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         await ensureResidentAuth();
         if (!auth.currentUser) throw new Error("sem login anônimo (ative o método Anônimo em Authentication > Método de login)");
         const lite = {
-          id: booking.id, apartment: apto, residentName: nome, eventDate: dataEvento, status: "Aguardando Check-out",
+          id: booking.id, apartment: apto, residentName: nome, eventDate: dataEvento, eventPeriod: eventPer, status: "Aguardando Check-out",
           items: checklistSnapshot.map((i) => ({ id: i.id, category: i.category, name: i.name, expectedQty: i.expectedQty }))
         };
         const wb = writeBatch(db);
@@ -4163,7 +4166,18 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let mailItems = [];
     const MAIL_TIPOS = { reserva: "📅 Reserva", cancelamento: "❌ Cancelamento", solicitacao: "💡 Solicitação", outro: "📄 Outro" };
     const rsvList = () => (appState.salaoReservas = Array.isArray(appState.salaoReservas) ? appState.salaoReservas : []);
-    const rsvHasCheckin = (r) => (appState.salaoBookings || []).some((b) => sameApt(b.apartment, r.apt) && String(b.eventDate).slice(0, 10) === r.date);
+    const rsvPer = (h) => { const t = String(h || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); if (/notur|noite|jant/.test(t)) return "n"; if (/diurn|manha|almoc|tarde/.test(t)) return "d"; const m = t.match(/(\d{1,2})\s*(h|:)/); if (m) return Number(m[1]) >= 17 ? "n" : "d"; return ""; };
+    const RSV_PER_CURTO = { d: "Diurno", n: "Noturno" };
+    const rsvHasCheckin = (r) => { const p = rsvPer(r.hora); return (appState.salaoBookings || []).some((b) => sameApt(b.apartment, r.apt) && String(b.eventDate).slice(0, 10) === r.date && (!b.eventPeriod || !p || b.eventPeriod === p)); };
+    // Conflito: mesmo dia e mesmo período (diurno/noturno), qualquer apartamento. Sem período definido: pergunta.
+    function rsvConflito(date, hora, ignoreId) {
+      const p = rsvPer(hora), mesmos = rsvList().filter((r) => r.status === "Confirmada" && r.date === date && r.id !== ignoreId);
+      const igual = mesmos.find((r) => { const q = rsvPer(r.hora); return p && q && p === q; });
+      if (igual) { alert(`O salão já está reservado no período ${RSV_PER_CURTO[p].toLowerCase()} de ${brDate(date)} (apto ${igual.apt}). Escolha o outro período.`); return true; }
+      const vaga = mesmos.filter((r) => !rsvPer(r.hora) || !p);
+      if (vaga.length && !confirm(`Já existe reserva em ${brDate(date)} sem período definido (apto ${vaga.map((r) => r.apt).join(", ")}). Lançar mesmo assim?`)) return true;
+      return false;
+    }
     const mailResident = (m) => { const e = String(m.email || "").trim().toLowerCase(); return e ? (appState.residentContacts || []).find((c) => String(c.email || "").trim().toLowerCase() === e) : null; };
     const mailPend = () => mailItems.filter((m) => m.status === "pendente");
     function mailAlerts() {
@@ -4192,7 +4206,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <label class="text-[10px] text-slate-400">Tipo<select data-mi-f="tipo" data-mi-id="${esc(m.id)}" class="${inpCls}">${tOpts}</select></label>
           <label class="text-[10px] text-slate-400">Apto<input data-mi-f="apt" data-mi-id="${esc(m.id)}" value="${esc(apt)}" class="${inpCls}" /></label>
           <label class="text-[10px] text-slate-400">Data<input type="date" data-mi-f="data" data-mi-id="${esc(m.id)}" value="${esc(m.data || "")}" class="${inpCls}" /></label>
-          <label class="text-[10px] text-slate-400">Horário<input data-mi-f="hora" data-mi-id="${esc(m.id)}" value="${esc(m.hora || "")}" placeholder="9h às 16h" class="${inpCls}" /></label>
+          <label class="text-[10px] text-slate-400">Horário<input data-mi-f="hora" data-mi-id="${esc(m.id)}" value="${esc(m.hora || "")}" placeholder="Diurno ou Noturno" class="${inpCls}" /></label>
         </div>
         <div class="flex gap-2">${btn}<button type="button" data-mi-act="ign" data-mi-id="${esc(m.id)}" class="btn-secondary px-3 py-2 rounded-lg text-[11px]">Ignorar</button></div>${mailAnPanel(m)}</div>`;
     }
@@ -4240,7 +4254,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           return feitos.length ? `<details class="card p-3"><summary class="text-xs text-white cursor-pointer">📁 Já tratados / ignorados (${feitos.length}) — toque para ver</summary><div class="space-y-2 mt-2">${feitos.map((m) => `<div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2 space-y-1"><p class="text-[11px] font-semibold text-white">${esc(m.assunto || "(sem assunto)")}</p><p class="text-[10px] text-slate-400">${esc(m.nome || m.email || "")} • ${esc(String(m.recebidoEm || "").slice(0, 10).split("-").reverse().join("/"))}</p><p class="text-[10px] ${m.status === "tratado" ? "text-emerald-300" : "text-slate-400"}">${m.status === "tratado" ? "✅ Tratado" : "🚫 Ignorado"}${m.resultado ? ": " + esc(m.resultado) : ""}</p><button type="button" data-mi-reopen="${esc(m.id)}" class="btn-secondary px-2 py-1 rounded-lg text-[10px]">↩️ Voltar para a fila</button></div>`).join("")}</div></details>` : ""; })()}
         <p class="text-xs font-bold text-white px-1 pt-2">Agenda do salão</p>
         <details class="card p-3"><summary class="text-xs text-white cursor-pointer">➕ Lançar reserva manualmente</summary><div class="grid grid-cols-2 gap-2 mt-2">
-          <input id="rsApt" class="${inpCls}" placeholder="Apto" /><input id="rsDate" type="date" class="${inpCls}" /><input id="rsHora" class="${inpCls}" placeholder="Horário (9h às 16h)" /><input id="rsNome" class="${inpCls}" placeholder="Nome (opcional)" />
+          <input id="rsApt" class="${inpCls}" placeholder="Apto" /><input id="rsDate" type="date" class="${inpCls}" /><select id="rsHora" class="${inpCls}"><option value="Diurno (9h às 16h)">☀️ Diurno — 9h às 16h</option><option value="Noturno (18h às 22h)">🌙 Noturno — 18h às 22h</option></select><input id="rsNome" class="${inpCls}" placeholder="Nome (opcional)" />
           <button type="button" id="rsAdd" class="btn-primary col-span-2 py-2 rounded-xl text-xs">Salvar reserva</button></div></details>
         ${futuras.map(rsvCard).join("") || '<p class="text-xs text-slate-400 text-center py-4">Nenhuma reserva na agenda.</p>'}`;
     }
@@ -4257,7 +4271,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (t.id === "rsAdd") {
         const g = (id) => (document.getElementById(id).value || "").trim(), apt = g("rsApt"), date = g("rsDate");
         if (!apt || !date) return alert("Informe apartamento e data.");
-        if (rsvList().some((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === date)) return alert("Já existe reserva para esse apartamento nessa data.");
+        if (rsvConflito(date, g("rsHora"))) return;
         const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt));
         rsvList().push({ id: "rs_" + Date.now(), apt, name: g("rsNome") || (c ? c.name : ""), date, hora: g("rsHora"), status: "Confirmada", origem: "manual" });
         await saveState(); renderAlerts(); return renderEmails();
@@ -4275,7 +4289,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (String(d.miAct).startsWith("an-") || String(d.miAct).startsWith("re-") || d.miAct === "analyze") return mailAnAct(m, d, apt, res);
       if (d.miAct === "confirm") {
         if (!apt || !m.data) return alert("Preencha o apartamento e a data antes de confirmar.");
-        if (rsvList().some((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data)) return alert("Já existe reserva confirmada para esse apartamento nessa data.");
+        if (rsvList().some((r) => r.status === "Confirmada" && r.mailId === m.id)) return alert("Essa reserva já foi lançada.");
+        if (rsvConflito(m.data, m.hora)) return;
         const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt));
         rsvList().push({ id: "rs_" + Date.now(), apt, name: (c && c.name) || m.nome || "", date: m.data, hora: m.hora || "", status: "Confirmada", origem: "email", mailId: m.id });
         await saveState(); await mailMark(m.id, { status: "tratado", resultado: "Reserva criada", tratadoEm: new Date().toISOString() }); renderAlerts(); return;
@@ -4863,6 +4878,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const c = rsvContact(r), nome = r.name || (c && c.name) || "";
       if (nome) u.searchParams.set("nome", nome);
       if (r.date) u.searchParams.set("data", r.date);
+      const per = rsvPer(r.hora); if (per) u.searchParams.set("periodo", per);
       return u.toString();
     }
     function rsvMsg(r) {
@@ -4920,11 +4936,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         if (kind === "past") continue;
         if (!apt || !m.data) { nS++; continue; }
         if (m.tipo === "reserva") {
-          const dup = rsvList().some((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data && (r.hora || "") === (m.hora || ""));
+          const dup = rsvList().some((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data && ((r.hora || "") === (m.hora || "") || (rsvPer(r.hora) && rsvPer(r.hora) === rsvPer(m.hora))));
           if (!dup) { const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt)); rsvList().push({ id: "rs_" + Date.now() + "_" + nC, apt: String(apt).replace(/[^0-9a-zA-Z]/g, ""), name: (c && c.name) || "", date: m.data, hora: m.hora || "", status: "Confirmada", origem: "email", mailId: m.id }); nC++; }
           marks.push([m.id, { status: "tratado", resultado: dup ? "Reserva já existia" : "Reserva criada", tratadoEm: now }]);
         } else {
-          const cand = rsvList().filter((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data), r = cand.find((x) => (x.hora || "") === (m.hora || "")) || cand[0];
+          const cand = rsvList().filter((r) => r.status === "Confirmada" && sameApt(r.apt, apt) && r.date === m.data), r = cand.find((x) => (x.hora || "") === (m.hora || "")) || cand.find((x) => rsvPer(x.hora) && rsvPer(x.hora) === rsvPer(m.hora)) || cand[0];
           if (r) { r.status = "Cancelada"; r.canceladaPor = "email"; nX++; }
           marks.push([m.id, { status: "tratado", resultado: r ? "Reserva cancelada" : "Sem reserva correspondente", tratadoEm: now }]);
         }
