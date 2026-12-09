@@ -674,7 +674,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="hdrBack" class="hidden" aria-label="Voltar" style="flex:none;width:38px;height:38px;border-radius:19px;border:1px solid #2b4a70;background:#102741;color:#e2e8f0;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <img src="logo-emblema.png" alt="" style="height:34px;width:34px;object-fit:contain;background:#f4f9f2;border-radius:10px;padding:3px" />
         <div class="flex-1 min-w-0">
-          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span class="text-[10px] font-extrabold" style="color:#4ade80">0.81</span> <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
+          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span class="text-[10px] font-extrabold" style="color:#4ade80">0.90</span> <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
           <p id="hdrQuem" class="text-[10px] text-slate-400 truncate leading-tight">Síndico Samuel · Subsíndico Everson</p>
           <span id="roleModeBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">🔧 Modo Zelador (Acesso Restrito)</span>
         </div>
@@ -696,7 +696,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve 0.81</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve 0.90</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1451,6 +1451,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-equipe" class="tab-panel hidden space-y-4"><div id="eqRoot" class="space-y-3"></div></section>
     <section id="tab-gestlim" class="tab-panel hidden space-y-4"><div id="glRoot" class="space-y-3"></div></section>
     <section id="tab-minhaav" class="tab-panel hidden space-y-4"><div id="avRoot" class="space-y-3"></div></section>
+    <section id="tab-planej" class="tab-panel hidden space-y-4"><div id="plRoot" class="space-y-3"></div></section>
     <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
     <section id="tab-planos" class="tab-panel hidden space-y-4">
       <div id="panelSub5w2h" class="space-y-4">
@@ -1656,10 +1657,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       <div id="lnGrid" class="space-y-6">
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">MORADORES</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button><button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button><button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button><button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button><button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button><button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button></div></div>
-        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
+        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve 0.81 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve 0.90 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1835,7 +1836,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       ],
       plans5w2h: [],
       weeklyHistory: [],
-      avaliacoes: []
+      avaliacoes: [],
+      planoCfg: []
     };
 
     let currentUser = null;
@@ -1854,7 +1856,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let unsubscribeFirestore = null;
     // ---- Dados grandes em documentos separados (coleção condoParts): evita o limite de 1 MB por documento e
     //      faz cada aparelho gravar só a parte que mudou (um aparelho não apaga o que o outro salvou em outra área).
-    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes"];
+    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg"];
     let unsubParts = null, partsData = {}, partsJson = {}, partIds = {}, partsReady = false, partsServer = false, partsDenied = false, partsMigrated = false, mainLoaded = false, partsWarned = false;
     function partsFromSnap(qs) {
       const g = {}, ids = {};
@@ -1888,8 +1890,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 81; const APP_VERSAO = "0.81"; let mainAppMin = 0, appBlocked = false;
-    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe" };
+    const APP_VER = 90; const APP_VERSAO = "0.90"; let mainAppMin = 0, appBlocked = false;
+    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "cloudChk"; ov.className = "fixed inset-0 z-[220] bg-black/70 flex items-end sm:items-center justify-center";
@@ -2058,6 +2060,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (target === "equipe") renderEquipe();
       if (target === "gestlim") renderGestLim();
       if (target === "minhaav") renderMinhaAv();
+      if (target === "planej") renderPlano();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -4760,6 +4763,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           ${tile("E-mails", `${d.mail.length} para revisar`, d.mailVelho.length ? d.mailVelho.length + " há 2+ dias" : "em dia", d.mailVelho.length ? "#fb923c" : "#60a5fa", "emails")}
           ${tile("Sugestões", `${d.sug.length} aberta(s)`, `${d.sugAtr.length} sem retorno`, d.sugAtr.length ? "#fb923c" : "#60a5fa", "voz")}
         </div>
+        <button type="button" data-pn-go="planej" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:56px;background:#0d2038;border:1px solid #1c3657;border-left:4px solid #c084fc"><span class="flex-1"><span class="block text-[13px] font-bold text-white">🗓️ Planejamento dos próximos meses</span><span class="block text-[11px] text-slate-400">5W2H, manutenções e pedidos dos moradores, mês a mês</span></span><span class="text-slate-400">›</span></button>
         <p class="text-sm font-extrabold text-white pt-2">Detalhes e gráficos</p>`;
     }
     function painelSheet(g) {
@@ -5083,6 +5087,169 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       } catch (e) { body.innerHTML = `<p class="text-xs text-rose-300">⚠️ ${esc(e.message)}</p>`; }
     }
 
+
+    // ============ 0.90: PLANEJAMENTO DE 6 MESES E 1 ANO ============
+    let planoHor = 6;
+    const pcfg = () => { if (!Array.isArray(appState.planoCfg) || !appState.planoCfg.length || typeof appState.planoCfg[0] !== "object") appState.planoCfg = [{ verba: 0 }]; return appState.planoCfg[0]; };
+    const MES_ABR = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    const ymAdd = (ym, n) => { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+    const ymNome = (ym) => { const [y, m] = ym.split("-").map(Number); return MES_ABR[m - 1] + "/" + String(y).slice(2); };
+    const ymFim = (ym) => { const [y, m] = ym.split("-").map(Number); return ym + "-" + String(new Date(y, m, 0).getDate()).padStart(2, "0"); };
+    const custoNum = (c) => typeof c === "number" ? c : numBr(String(c || "").replace(/[^0-9.,]/g, ""));
+    function planoDados(hor) {
+      const t0 = todayIso(), ym0 = t0.slice(0, 7), meses = [], idx = {};
+      for (let i = 0; i < hor; i++) { const ym = ymAdd(ym0, i); idx[ym] = meses.length; meses.push({ ym, itens: [], total: 0 }); }
+      const ymFimH = ymAdd(ym0, hor - 1), fimH = ymFim(ymFimH), atrasados = [], backlog = [], sn = appState.staffNames || {};
+      (appState.plans5w2h || []).filter((p) => p.status !== "Concluído").forEach((p) => {
+        const it = { k: "w:" + p.id, tipo: "5W2H", titulo: p.what || "(sem título)", quem: (w5People(p).join(", ") || p.who || ""), custo: custoNum(p.cost), data: p.dueDate ? p.dueDate.slice(0, 10) : "", mov: true };
+        if (!it.data) return backlog.push(it);
+        const ym = it.data.slice(0, 7);
+        if (ym < ym0) return atrasados.push(it);
+        if (idx[ym] !== undefined) meses[idx[ym]].itens.push(it);
+      });
+      (appState.maintItems || []).filter((m) => m.status !== "Concluída" && m.nextDue).forEach((m) => {
+        const oc = mtOccur(m, fimH);
+        if (!oc.length) return;
+        if (oc[0] < t0.slice(0, 7) + "-01") atrasados.push({ k: "m:" + m.id, tipo: "Manutenção", titulo: m.title, quem: m.owner === "zelador" ? "Zelador" : "Fornecedor", custo: Number(m.cost) || 0, data: oc[0], mov: true });
+        const porMes = {};
+        oc.forEach((d) => { const ym = d.slice(0, 7); if (idx[ym] !== undefined) (porMes[ym] = porMes[ym] || []).push(d); });
+        Object.keys(porMes).forEach((ym) => {
+          const ds = porMes[ym], primeira = ds[0] === m.nextDue;
+          meses[idx[ym]].itens.push({ k: "m:" + m.id, tipo: "Manutenção", titulo: m.title + (ds.length > 1 ? ` (${ds.length}x)` : ""), quem: m.owner === "zelador" ? "Zelador" : "Fornecedor", custo: (Number(m.cost) || 0) * ds.length, data: ds[0], mov: primeira });
+        });
+      });
+      (typeof vozItems !== "undefined" ? vozItems : []).filter((i) => vozOpen(i) && !i.planoId && i.tipo !== "Elogio").forEach((i) => {
+        backlog.push({ k: "v:" + i.id, tipo: "Pedido de morador", titulo: i.assunto || String(i.texto || "").slice(0, 80), quem: i.apt ? "apto " + i.apt : "", custo: 0, data: String(i.createdAt || "").slice(0, 10), mov: true });
+      });
+      meses.forEach((m) => { m.itens.sort((a, b) => a.data.localeCompare(b.data)); m.total = m.itens.reduce((s, x) => s + x.custo, 0); });
+      atrasados.sort((a, b) => a.data.localeCompare(b.data));
+      return { t0, ym0, meses, atrasados, backlog, verba: Number(pcfg().verba) || 0, sn };
+    }
+    const planoCor = { "5W2H": "#c084fc", "Manutenção": "#fb923c", "Pedido de morador": "#60a5fa" };
+    function planoLinha(it, acao) {
+      const c = planoCor[it.tipo] || "#94a3b8";
+      return `<div class="flex items-center gap-2 rounded-xl px-3 py-2" style="background:#0b1b30;border:1px solid #1c3657">
+        <div class="flex-1 min-w-0"><p class="text-xs text-white truncate">${esc(it.titulo)}</p>
+        <p class="text-[10px] text-slate-400"><span style="color:${c};font-weight:700">${it.tipo}</span>${it.quem ? " • " + esc(it.quem) : ""}${it.data ? " • " + brDate(it.data) : ""} • ${it.custo ? brl2(it.custo) : "custo a definir"}</p></div>
+        ${it.mov ? `<button type="button" data-pl-mov="${esc(it.k)}" class="shrink-0 text-[11px] font-bold px-3 rounded-lg" style="min-height:36px;background:#163a63;border:1px solid #3c6fa8;color:#fff">${acao}</button>` : ""}</div>`;
+    }
+    function renderPlano() {
+      const root = document.getElementById("plRoot"); if (!root) return;
+      const d = planoDados(planoHor), tot = d.meses.reduce((s, m) => s + m.total, 0), semCusto = d.meses.reduce((s, m) => s + m.itens.filter((x) => !x.custo).length, 0);
+      const seg = (on) => `min-height:40px;border-radius:9px;font-size:12px;font-weight:700;color:${on ? "#fff" : "#94a3b8"};background:${on ? "#1e4f86" : "transparent"}`;
+      root.innerHTML = `<div><h2 class="text-lg font-extrabold text-white">Planejamento</h2><p class="text-xs text-slate-400">5W2H, manutenções e pedidos dos moradores, mês a mês</p></div>
+        <div class="grid grid-cols-2 gap-1.5 rounded-xl p-1" style="background:#0b1b30;border:1px solid #1c3657"><button type="button" data-pl-hor="6" style="${seg(planoHor === 6)}">6 meses</button><button type="button" data-pl-hor="12" style="${seg(planoHor === 12)}">1 ano</button></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="card p-3"><p class="text-[10px] text-slate-400">Previsto no período</p><p class="text-base font-extrabold text-white leading-tight">${brl2(tot)}</p><p class="text-[10px] text-slate-500">${semCusto} item(ns) sem custo</p></div>
+          <div class="card p-3"><p class="text-[10px] text-slate-400">Atrasados</p><p class="text-base font-extrabold leading-tight" style="color:${d.atrasados.length ? "#f87171" : "#4ade80"}">${d.atrasados.length}</p><p class="text-[10px] text-slate-500">reprogramar</p></div>
+          <div class="card p-3"><p class="text-[10px] text-slate-400">A encaixar</p><p class="text-base font-extrabold text-white leading-tight">${d.backlog.length}</p><p class="text-[10px] text-slate-500">sem mês definido</p></div>
+        </div>
+        <label class="block text-[11px] text-slate-400">Verba mensal para manutenção e melhorias (opcional, R$)
+          <input id="plVerba" inputmode="decimal" value="${d.verba ? String(d.verba).replace(".", ",") : ""}" placeholder="Ex.: 8.000" class="w-full ${inpCls} py-2 mt-1" /></label>
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-pl-ia="1" class="btn-primary py-3 rounded-xl text-xs font-bold">✨ Organizar com IA</button><button type="button" data-pl-prev="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">📋 Previsão p/ assembleia</button></div>
+        ${d.atrasados.length ? `<p class="text-sm font-extrabold pt-1" style="color:#fca5a5">Atrasados (${d.atrasados.length})</p><div class="space-y-1.5">${d.atrasados.map((it) => planoLinha(it, "Reprogramar")).join("")}</div>` : ""}
+        ${d.backlog.length ? `<p class="text-sm font-extrabold text-white pt-1">A encaixar (${d.backlog.length})</p><p class="text-[11px] text-slate-400">Ações sem prazo e pedidos de moradores ainda sem data. Toque em Encaixar e escolha o mês.</p><div class="space-y-1.5">${d.backlog.map((it) => planoLinha(it, "Encaixar")).join("")}</div>` : ""}
+        <p class="text-sm font-extrabold text-white pt-1">Mês a mês</p>
+        ${d.meses.map((m) => {
+          const pct = d.verba ? Math.round((m.total / d.verba) * 100) : 0, est = d.verba && m.total > d.verba;
+          return `<div class="rounded-2xl p-3 space-y-2" style="background:#0d2038;border:1px solid ${est ? "#7f2a2a" : "#1c3657"}">
+            <div class="flex items-baseline justify-between"><p class="text-sm font-extrabold text-white">${ymNome(m.ym)}${m.ym === d.ym0 ? ' <span class="text-[10px] text-emerald-300">• este mês</span>' : ""}</p><p class="text-[11px] text-slate-300">${brl2(m.total)}${d.verba ? " de " + brl2(d.verba) : ""}</p></div>
+            ${d.verba ? `<div style="height:6px;background:#1e3350;border-radius:3px"><div style="height:6px;border-radius:3px;width:${Math.min(100, pct)}%;background:${est ? "#f87171" : pct > 80 ? "#fb923c" : "#4ade80"}"></div></div>` : ""}
+            ${m.itens.length ? `<div class="space-y-1.5">${m.itens.map((it) => planoLinha(it, "Mover")).join("")}</div>` : '<p class="text-[11px] text-slate-500">Nada previsto.</p>'}
+            ${est ? `<p class="text-[11px] rounded-lg px-2 py-1.5" style="background:#3a1414;color:#fecaca">Passa da verba em ${brl2(m.total - d.verba)}. Mova algum item para um mês mais folgado.</p>` : ""}
+          </div>`;
+        }).join("")}
+        <p class="text-[10px] text-slate-500">Os custos vêm do campo custo de cada ação do 5W2H e de cada manutenção. Quando as Finanças (0.70) entrarem, o plano passa a comparar com o caixa real.</p>`;
+    }
+    function planoPicker(k, titulo, onPick) {
+      const { body } = iaSheet("plPick", titulo);
+      const ym0 = todayIso().slice(0, 7), ms = []; for (let i = 0; i < 12; i++) ms.push(ymAdd(ym0, i));
+      body.innerHTML = `<p class="text-xs text-slate-300">Escolha o mês:</p><div class="grid grid-cols-3 gap-2">${ms.map((ym) => `<button type="button" data-pk="${ym}" class="rounded-xl text-xs font-bold text-white" style="min-height:44px;background:#102741;border:1px solid #2b4a70">${ymNome(ym)}</button>`).join("")}</div>${k.startsWith("w:") ? '<button type="button" data-pk="" class="w-full text-[11px] text-slate-300 py-2">Tirar a data (volta para "A encaixar")</button>' : ""}`;
+      body.onclick = (e) => { const b = e.target.closest("[data-pk]"); if (!b) return; document.getElementById("plPick").remove(); onPick(b.dataset.pk); };
+    }
+    async function planoMover(k, ym, motivo) {
+      const now = new Date(), by = (currentUser && currentUser.email || "").split("@")[0], sn = appState.staffNames || {};
+      const [tipo, id] = [k.slice(0, 1), k.slice(2)];
+      if (tipo === "w") {
+        const p = (appState.plans5w2h || []).find((x) => x.id === id); if (!p) return;
+        p.dueDate = ym ? new Date(ymFim(ym) + "T20:00:00").toISOString() : "";
+        if (!Array.isArray(p.log)) p.log = [];
+        p.log.unshift({ at: now.toISOString(), by, text: (ym ? "Prazo replanejado para " + ymNome(ym) : "Prazo retirado") + " no Planejamento" + (motivo ? ": " + motivo : "") });
+      } else if (tipo === "m") {
+        const m = (appState.maintItems || []).find((x) => x.id === id); if (!m) return;
+        const dia = Math.min(Number(String(m.nextDue || "").slice(8, 10)) || 15, Number(ymFim(ym).slice(8, 10)));
+        const nd = ym + "-" + String(dia).padStart(2, "0"), hj = todayIso();
+        m.nextDue = nd < hj ? hj : nd;
+      } else if (tipo === "v") {
+        const it = (typeof vozItems !== "undefined" ? vozItems : []).find((x) => x.id === id); if (!it) return;
+        const nid = "w_pl_" + now.getTime(), due = new Date(ymFim(ym) + "T20:00:00");
+        if (!Array.isArray(appState.plans5w2h)) appState.plans5w2h = [];
+        appState.plans5w2h.unshift({ id: nid, apartment: "Área Comum (Sem Apto)", where: it.cat && it.cat !== "Outros" ? it.cat : "Áreas comuns", what: String(it.assunto || it.texto || "Pedido de morador").slice(0, 140), why: "Pedido de morador" + (it.apt ? " (apto " + it.apt + ")" : "") + ": " + String(it.texto || "").slice(0, 220), who: `Síndico (${sn.sindico || "Samuel"})`, daysToResolve: Math.max(1, Math.round((due - now) / 86400000)), createdAt: now.toISOString(), dueDate: due.toISOString(), how: "Levantar orçamentos e aprovar com o Conselho", cost: "A definir", status: "Triagem", photoData: "", log: [{ at: now.toISOString(), by, text: "Encaixado no Planejamento para " + ymNome(ym) + (motivo ? ": " + motivo : "") }] });
+        it.planoId = nid;
+        try { await updateDoc(doc(db, "sugestoes", it.id), { planoId: nid, status: it.status === "Nova" ? "Em análise" : it.status, updatedAt: now.toISOString() }); } catch (e) { console.warn("plano/sugestão:", e); }
+      }
+    }
+    async function planoIA() {
+      const { body } = iaSheet("plIaOv", "Organizar o planejamento");
+      body.innerHTML = iaCarregando();
+      const d = planoDados(12), L = [];
+      L.push("Meses (12 à frente) com o custo já previsto" + (d.verba ? " e verba mensal de " + brl2(d.verba) : "") + ":");
+      d.meses.forEach((m) => L.push("- " + m.ym + ": " + brl2(m.total) + " (" + m.itens.map((x) => x.titulo).slice(0, 6).join("; ") + ")"));
+      L.push("", "ITENS PARA DECIDIR O MÊS (use o código k):");
+      d.atrasados.forEach((x) => L.push("- k=" + x.k + " | ATRASADO desde " + x.data + " | " + x.tipo + " | " + x.titulo + " | custo " + (x.custo ? brl2(x.custo) : "a definir")));
+      d.backlog.forEach((x) => L.push("- k=" + x.k + " | SEM DATA | " + x.tipo + " | " + x.titulo + (x.quem ? " | " + x.quem : "") + " | custo " + (x.custo ? brl2(x.custo) : "a definir")));
+      if (!d.atrasados.length && !d.backlog.length) { body.innerHTML = '<p class="text-xs text-emerald-300">Nada atrasado e nada para encaixar. O plano está em dia. ✅</p>'; return; }
+      const prompt = IA_REGRAS + "\n\nCONTEXTO:\n" + iaContexto() + "\n\nPLANEJAMENTO ATUAL:\n" + L.join("\n") +
+        '\n\nTAREFA: sugira o mês (formato AAAA-MM, a partir de ' + d.ym0 + ') para cada item atrasado ou sem data. Priorize segurança, obrigações legais e manutenção preventiva; espalhe os custos para não estourar a verba; deixe obras maiores e pedidos que precisam de orçamento ou assembleia para meses mais à frente.\n\nFORMATO DA RESPOSTA: {"resumo":"2 frases explicando a lógica do plano","sugestoes":[{"k":"código exato do item","mes":"AAAA-MM","motivo":"frase curta"}]}';
+      try {
+        const r = iaJson(await iaPedir(prompt, (t) => { body.innerHTML = iaCarregando(t); }, true));
+        const validos = new Set([...d.atrasados, ...d.backlog].map((x) => x.k)), nome = {};
+        [...d.atrasados, ...d.backlog].forEach((x) => { nome[x.k] = x.titulo; });
+        const S = (Array.isArray(r.sugestoes) ? r.sugestoes : []).filter((s) => validos.has(s.k) && /^[0-9]{4}-[0-9]{2}$/.test(s.mes || "") && s.mes >= d.ym0).slice(0, 25);
+        if (!S.length) { body.innerHTML = '<p class="text-xs text-rose-300">A IA não trouxe sugestões aproveitáveis. Tente de novo.</p>'; return; }
+        body.innerHTML = (r.resumo ? `<div class="card p-3"><p class="text-xs text-slate-200 leading-relaxed">${esc(r.resumo)}</p></div>` : "") +
+          `<div class="space-y-1.5">${S.map((s, i) => `<label class="flex items-start gap-2 rounded-xl px-3 py-2" style="background:#102741;border:1px solid #1c3657"><input type="checkbox" data-pls="${i}" checked class="mt-1 accent-emerald-500" /><span class="flex-1"><span class="block text-xs text-white">${esc(nome[s.k])} → <b>${ymNome(s.mes)}</b></span>${s.motivo ? `<span class="block text-[10px] text-slate-400">${esc(s.motivo)}</span>` : ""}</span></label>`).join("")}</div>
+          <button type="button" data-pls-ok="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Aplicar as marcadas</button>`;
+        body.onclick = async (e) => {
+          const b = e.target.closest("[data-pls-ok]"); if (!b) return;
+          b.disabled = true; b.textContent = "Aplicando...";
+          const marc = [...body.querySelectorAll("[data-pls]")].filter((x) => x.checked).map((x) => S[Number(x.dataset.pls)]);
+          for (const s of marc) await planoMover(s.k, s.mes, s.motivo || "sugestão da IA");
+          renderAll(); await saveState(); renderPlano();
+          b.textContent = "✓ " + marc.length + " item(ns) replanejado(s)";
+        };
+      } catch (e) { body.innerHTML = `<p class="text-xs text-rose-300">⚠️ ${esc(e.message)}</p>`; }
+    }
+    function planoPrevisao() {
+      const d = planoDados(12), L = ["🗓️ *Previsão de manutenção e melhorias — Horizon Residence*", "Próximos 12 meses (a partir de " + ymNome(d.ym0) + ")", ""];
+      let tot = 0;
+      d.meses.forEach((m) => { if (!m.itens.length) return; tot += m.total; L.push("*" + ymNome(m.ym) + "* — " + brl2(m.total)); m.itens.forEach((x) => L.push("• " + x.titulo + " (" + x.tipo + ")" + (x.custo ? " — " + brl2(x.custo) : " — custo a definir"))); L.push(""); });
+      if (d.backlog.length) { L.push("*Em estudo (sem data)*"); d.backlog.slice(0, 15).forEach((x) => L.push("• " + x.titulo)); L.push(""); }
+      L.push("*Total previsto:* " + brl2(tot) + " (itens com custo definido)");
+      const txt = L.join("\n"), { body } = iaSheet("plPrevOv", "Previsão para a assembleia");
+      body.innerHTML = `<textarea id="plPrevTxt" rows="14" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white">${esc(txt)}</textarea>
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-pp-copy="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">Copiar</button><button type="button" data-pp-wa="1" class="btn-primary py-3 rounded-xl text-xs font-bold">WhatsApp</button></div>`;
+      body.onclick = async (e) => {
+        const t = (document.getElementById("plPrevTxt") || {}).value || txt;
+        if (e.target.closest("[data-pp-wa]")) return window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
+        if (e.target.closest("[data-pp-copy]")) { try { await navigator.clipboard.writeText(t); alert("Copiado!"); } catch (_) { prompt("Copie:", t); } }
+      };
+    }
+    document.getElementById("plRoot").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return; const ds = b.dataset;
+      if (ds.plHor) { planoHor = Number(ds.plHor); return renderPlano(); }
+      if (ds.plIa) return planoIA();
+      if (ds.plPrev) return planoPrevisao();
+      if (ds.plMov) {
+        const k = ds.plMov, nome = b.closest("div.flex").querySelector("p").textContent;
+        return planoPicker(k, nome.slice(0, 60), async (ym) => { if (!ym && !k.startsWith("w:")) return; await planoMover(k, ym); renderAll(); await saveState(); renderPlano(); });
+      }
+    });
+    document.getElementById("plRoot").addEventListener("change", async (e) => {
+      if (e.target.id !== "plVerba") return;
+      pcfg().verba = numBr(e.target.value); await saveState(); renderPlano();
+    });
+
     // Histórico de navegação: o botão ‹ do topo volta para a tela anterior
     var tabHist = [];
     function goTab(t) { if (activeTabName && activeTabName !== t) tabHist.push(activeTabName); tabHist = tabHist.slice(-10); switchMainTab(t); }
@@ -5102,11 +5269,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const itens = restrito ? [
         ["Melhorias internas", "Nada muda na sua rotina: as tarefas e os QR codes continuam iguais."]
       ] : [
-        ["IA consultora nos gargalos", "No Painel, toque num gargalo e em ✨ Analisar com IA: vem o diagnóstico, o que falta levantar, o caminho sugerido e os pontos de atenção."],
-        ["Do conselho à ação", "O botão Criar ações no 5W2H transforma os passos sugeridos em ações com responsável e prazo."],
-        ["Prioridades da semana", "No Painel, ✨ Prioridades da semana: a IA olha todos os gargalos juntos e sugere as 3 prioridades."],
-        ["Resposta ao morador", "Em Sugestões, ✨ Sugerir resposta escreve o retorno para você revisar e mandar pelo WhatsApp."],
-        ["⚡ IA rápida", "No menu ⋮, ligue a IA rápida e as respostas chegam em segundos, em vez de 1 a 2 minutos."]
+        ["Planejamento de 6 meses e 1 ano", "Em Mais → Planejamento (ou no botão do Painel): 5W2H, manutenções e pedidos dos moradores organizados mês a mês, com o custo previsto de cada mês."],
+        ["Atrasados e A encaixar", "O que passou do prazo aparece para reprogramar; ações sem prazo e pedidos de moradores ficam em A encaixar até você escolher o mês."],
+        ["Verba mensal", "Informe quanto pode gastar por mês: o plano avisa o mês que estourar e você move itens com um toque."],
+        ["✨ Organizar com IA", "A IA sugere o mês de cada item atrasado ou sem data, com o motivo. Você marca o que aceitar e aplica."],
+        ["Previsão para a assembleia", "Gera o texto com o que está previsto mês a mês e o total, para copiar ou mandar no WhatsApp."]
       ];
       const old = document.getElementById("novOv"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "novOv"; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9995;background:rgba(0,0,0,.7)";
@@ -5126,11 +5293,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       { id: "triagem", i: "🏢", l: "Aptos / Triagem", s: "Aptos" }, { id: "planos", i: "📋", l: "Planos 5W2H", s: "5W2H" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
       { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
       { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
-      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da limpeza", s: "Painel" }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
+      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da limpeza", s: "Painel" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
     ];
     const NAV_DEFAULT = ["overview", "equipe", "salao", "moradores"], NAV_MAX = 5;
     try { if (!localStorage.getItem("cl_nav050")) { localStorage.removeItem("clNavTabs"); localStorage.setItem("cl_nav050", "1"); } } catch (_) {}
-    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
+    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
     const navSvg = (id) => NAV_ICON[id] ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAV_ICON[id]}"/></svg>` : null;
     function navGet() {
       if (isAnyStaffRestricted()) return (ROLE_TABS[activeUserRole] || []).slice();
@@ -8475,7 +8642,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function renderAll() {
       painelTick();
-      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); } catch (_) {}
+      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); } catch (_) {}
       document.getElementById("currentWeekLabel").textContent = appState.activeWeek || getWeekKey();
 
       document.getElementById("zeladorHolderLabel").textContent = appState.staffNames.zelador;
