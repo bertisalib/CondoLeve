@@ -674,7 +674,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="hdrBack" class="hidden" aria-label="Voltar" style="flex:none;width:38px;height:38px;border-radius:19px;border:1px solid #2b4a70;background:#102741;color:#e2e8f0;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <img src="logo-emblema.png" alt="" style="height:34px;width:34px;object-fit:contain;background:#f4f9f2;border-radius:10px;padding:3px" />
         <div class="flex-1 min-w-0">
-          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span class="text-[10px] font-extrabold" style="color:#4ade80">0.90</span> <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
+          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span class="text-[10px] font-extrabold" style="color:#4ade80">0.91</span> <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
           <p id="hdrQuem" class="text-[10px] text-slate-400 truncate leading-tight">Síndico Samuel · Subsíndico Everson</p>
           <span id="roleModeBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">🔧 Modo Zelador (Acesso Restrito)</span>
         </div>
@@ -696,7 +696,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve 0.90</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve 0.91</p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -1452,6 +1452,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-gestlim" class="tab-panel hidden space-y-4"><div id="glRoot" class="space-y-3"></div></section>
     <section id="tab-minhaav" class="tab-panel hidden space-y-4"><div id="avRoot" class="space-y-3"></div></section>
     <section id="tab-planej" class="tab-panel hidden space-y-4"><div id="plRoot" class="space-y-3"></div></section>
+    <section id="tab-financas" class="tab-panel hidden space-y-4"><div id="finRoot" class="space-y-3"></div></section>
     <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
     <section id="tab-planos" class="tab-panel hidden space-y-4">
       <div id="panelSub5w2h" class="space-y-4">
@@ -1657,10 +1658,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       <div id="lnGrid" class="space-y-6">
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">MORADORES</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button><button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button><button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button><button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button><button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button><button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button></div></div>
-        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
+        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="financas" class="more-tile"><span>💰</span><span>Finanças</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve 0.90 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve 0.91 • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1837,7 +1838,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       plans5w2h: [],
       weeklyHistory: [],
       avaliacoes: [],
-      planoCfg: []
+      planoCfg: [],
+      finMeses: [],
+      finOrc: []
     };
 
     let currentUser = null;
@@ -1856,7 +1859,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let unsubscribeFirestore = null;
     // ---- Dados grandes em documentos separados (coleção condoParts): evita o limite de 1 MB por documento e
     //      faz cada aparelho gravar só a parte que mudou (um aparelho não apaga o que o outro salvou em outra área).
-    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg"];
+    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc"];
     let unsubParts = null, partsData = {}, partsJson = {}, partIds = {}, partsReady = false, partsServer = false, partsDenied = false, partsMigrated = false, mainLoaded = false, partsWarned = false;
     function partsFromSnap(qs) {
       const g = {}, ids = {};
@@ -1890,8 +1893,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 90; const APP_VERSAO = "0.90"; let mainAppMin = 0, appBlocked = false;
-    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento" };
+    const APP_VER = 92; const APP_VERSAO = "0.92"; let mainAppMin = 0, appBlocked = false;
+    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "cloudChk"; ov.className = "fixed inset-0 z-[220] bg-black/70 flex items-end sm:items-center justify-center";
@@ -2061,6 +2064,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (target === "gestlim") renderGestLim();
       if (target === "minhaav") renderMinhaAv();
       if (target === "planej") renderPlano();
+      if (target === "financas") renderFinancas();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -4708,7 +4712,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const sPlan = plans.length ? clamp100(100 * (1 - w5Venc.length / plans.length)) : 100;
       const sMor = clamp100(100 - sugAtr.length * 10 - mailVelho.length * 5 - encVelha.length * 5 - rsvSemCk.length * 5 - coPend.length * 5);
       const sEq = clamp100((((zP + lP) / 2) / esperado) * 100);
-      const comp = [["Manutenção", sMan, 0.3], ["Plano de ação", sPlan, 0.25], ["Moradores e salão", sMor, 0.25], ["Rotina da equipe", sEq, 0.2]];
+      const sFin = finNota();
+      const comp = sFin === null ? [["Manutenção", sMan, 0.3], ["Plano de ação", sPlan, 0.25], ["Moradores e salão", sMor, 0.25], ["Rotina da equipe", sEq, 0.2]] : [["Finanças", sFin, 0.25], ["Manutenção", sMan, 0.25], ["Plano de ação", sPlan, 0.2], ["Moradores e salão", sMor, 0.15], ["Rotina da equipe", sEq, 0.15]];
       const nota = Math.round(comp.reduce((a, c) => a + c[1] * c[2], 0));
       return { t0, mt, mtAtr, plans, w5Venc, sug, sugAtr, mail, mailVelho, enc, encVelha, rsvProx, rsvSemCk, coPend, res, semTel, zd, zt, ld, lt, zP, lP, sEq, comp, nota };
     }
@@ -4725,6 +4730,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (d.encVelha.length) add({ id: "enc", sev: "Leve", n: d.encVelha.length, titulo: `${d.encVelha.length} encomenda(s) parada(s) há 3+ dias`, sub: "na portaria", oque: "Encomendas acumuladas ocupam espaço e geram cobrança.", itens: d.encVelha.slice(0, 6).map((p) => `Apto ${p.apartment} • desde ${new Date(p.receivedAt).toLocaleDateString("pt-BR")}`), acao: "Mande um lembrete ao morador pelo botão 💬 da encomenda.", botao: "Abrir encomendas", tab: "encomendas" });
       const falta = Math.max(0, 100 - d.res.length);
       if (d.semTel.length || falta) add({ id: "cad", sev: "Leve", n: d.semTel.length + falta, titulo: "Cadastro de moradores incompleto", sub: `${falta ? falta + " apto(s) sem cadastro • " : ""}${d.semTel.length} sem telefone`, oque: "Sem telefone, o morador não recebe avisos de encomenda, reserva e manutenção.", itens: d.semTel.slice(0, 8).map((c) => `Apto ${c.apartment}${c.name ? " • " + c.name : ""}`), acao: "Complete pelo botão ✏️ de cada morador ou importe a planilha atualizada.", botao: "Abrir moradores", tab: "moradores" });
+      try { finAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("fin:", e); }
       return G.sort((a, b) => b.peso - a.peso || b.n - a.n);
     }
     let painelTodos = false, painelLast = [];
@@ -4754,6 +4760,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ${G.length ? lista.map((g, k) => `<button type="button" data-pn-g="${k}" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:62px;background:#0d2038;border:1px solid #1c3657"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${g.cor}"></span><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white">${esc(g.titulo)}</span><span class="block text-[11px] text-slate-400 truncate">${esc(g.sub)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${g.cor};border:1px solid ${g.cor}">${g.sev}</span></button>`).join("") + (G.length > 5 ? `<button type="button" data-pn-todos="1" class="w-full text-xs text-sky-300 py-2">${painelTodos ? "Mostrar menos" : "Ver todos os " + G.length}</button>` : "") : '<div class="card p-4 text-sm text-emerald-300">Nenhum gargalo agora. ✅</div>'}
         <p class="text-sm font-extrabold text-white pt-1">Áreas</p>
         <div class="grid grid-cols-2 gap-2">
+          ${(() => { const F = finDados(); if (!F) return `<button type="button" data-pn-go="financas" class="col-span-2 text-left rounded-2xl p-3 flex flex-col gap-0.5" style="min-height:64px;background:#0d2038;border:1px solid #1c3657;border-top:3px solid #c084fc"><span class="text-[11px] text-slate-400">Finanças</span><span class="text-sm font-extrabold text-white">Importe a prestação de contas</span><span class="text-[11px]" style="color:#c084fc">PDF da administradora</span></button>`; const r = F.porYm[F.ultimo], res = r.tc - r.td, c = res < 0 || (r.saldo !== null && r.saldo < 0) ? "#f87171" : "#4ade80"; return `<button type="button" data-pn-go="financas" class="col-span-2 text-left rounded-2xl p-3 flex flex-col gap-0.5" style="min-height:64px;background:#0d2038;border:1px solid #1c3657;border-top:3px solid ${c}"><span class="text-[11px] text-slate-400">Finanças • ${ymAbr(F.ultimo)}</span><span class="text-base font-extrabold text-white leading-tight">Resultado ${brl2(res)}</span><span class="text-[11px]" style="color:${c}">receitas ${brl2(r.tc)} • despesas ${brl2(r.td)} • saldo ${r.saldo === null ? "—" : brl2(r.saldo)}</span></button>`; })()}
           ${tile("Equipe hoje", `${d.zd + d.ld}/${d.zt + d.lt} tarefas`, `zelador ${d.zd}/${d.zt} • limpeza ${d.ld}/${d.lt}`, "#4ade80", "equipe")}
           ${tile("Salão", `${d.rsvProx.length} reserva(s)`, `próximos 7 dias${d.coPend.length ? " • " + d.coPend.length + " check-out" : ""}`, "#60a5fa", "salao")}
           ${tile("Moradores", `${d.res.length} cadastrados`, `${d.semTel.length} sem telefone`, d.semTel.length ? "#fb923c" : "#4ade80", "moradores")}
@@ -4975,6 +4982,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       ];
       G.forEach((g) => { L.push("- [" + g.sev + "] " + g.titulo + " (" + g.sub + "): " + g.itens.slice(0, 5).join("; ")); });
       if (!G.length) L.push("- nenhum");
+      try { const F = finDados(); if (F) L.push("Finanças (conta normal, últimos 3 meses): " + F.cn.slice(-3).map((r) => r.ym + " receitas " + brl2(r.tc) + ", despesas " + brl2(r.td) + ", saldo " + (r.saldo === null ? "?" : brl2(r.saldo))).join("; ") + ". Fundos: " + Object.entries(F.fundos).map(([g, f]) => g + " " + brl2(f.saldo)).join("; ") + "."); } catch (_) {}
       return L.join("\n");
     }
     const iaQuem = (q) => { const sn = appState.staffNames || {}, n = vozNorm(q || ""); if (!n || /sindico|samuel/.test(n) && !/sub/.test(n)) return `Síndico (${sn.sindico || "Samuel"})`; if (/sub|everson/.test(n)) return `Subsíndico (${sn.subsindico || "Everson"})`; if (/zelad/.test(n)) return `Zelador (${sn.zelador || ""})`; if (/limpez/.test(n)) return `Limpeza (${sn.limpeza || ""})`; return String(q); };
@@ -5018,7 +5026,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         box.innerHTML = iaBlocoAnalise(r, "g") + `<button type="button" data-ia-again="1" class="w-full text-[11px] text-sky-300 py-2">Analisar de novo</button>`;
         box.onclick = async (e) => {
           const c = e.target.closest("[data-ia-criar]");
-          if (c) { c.disabled = true; c.textContent = "Criando..."; await iaCriarAcoes((r.passos || []).slice(0, 5), g.titulo, ({ manutencao: "Manutenção", planos: "Plano de ação", voz: "Moradores", salao: "Salão de festas", equipe: "Equipe", emails: "Atendimento", encomendas: "Portaria", moradores: "Cadastro de moradores" })[g.tab]); c.textContent = "✓ Ações criadas no 5W2H"; return; }
+          if (c) { c.disabled = true; c.textContent = "Criando..."; await iaCriarAcoes((r.passos || []).slice(0, 5), g.titulo, ({ manutencao: "Manutenção", planos: "Plano de ação", voz: "Moradores", salao: "Salão de festas", equipe: "Equipe", emails: "Atendimento", encomendas: "Portaria", moradores: "Cadastro de moradores", financas: "Financeiro" })[g.tab]); c.textContent = "✓ Ações criadas no 5W2H"; return; }
           if (e.target.closest("[data-ia-again]")) iaAnalisarGargalo(g, box, true);
         };
       };
@@ -5144,6 +5152,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <div class="card p-3"><p class="text-[10px] text-slate-400">Atrasados</p><p class="text-base font-extrabold leading-tight" style="color:${d.atrasados.length ? "#f87171" : "#4ade80"}">${d.atrasados.length}</p><p class="text-[10px] text-slate-500">reprogramar</p></div>
           <div class="card p-3"><p class="text-[10px] text-slate-400">A encaixar</p><p class="text-base font-extrabold text-white leading-tight">${d.backlog.length}</p><p class="text-[10px] text-slate-500">sem mês definido</p></div>
         </div>
+        ${(() => { const F = finDados(); if (!F) return ""; const u3 = F.cn.slice(-3), m = u3.reduce((s, r) => s + r.tc - r.td, 0) / u3.length; return `<p class="text-[11px] rounded-xl px-3 py-2" style="background:${m < 0 ? "#3a1414" : "#0b3324"};color:${m < 0 ? "#fecaca" : "#bbf7d0"}">${m < 0 ? "Déficit" : "Sobra"} média da conta normal nos últimos 3 meses (até ${ymAbr(F.ultimo)}): <b>${brl2(Math.abs(m))}/mês</b>. Use como referência para a verba.</p>`; })()}
         <label class="block text-[11px] text-slate-400">Verba mensal para manutenção e melhorias (opcional, R$)
           <input id="plVerba" inputmode="decimal" value="${d.verba ? String(d.verba).replace(".", ",") : ""}" placeholder="Ex.: 8.000" class="w-full ${inpCls} py-2 mt-1" /></label>
         <div class="grid grid-cols-2 gap-2"><button type="button" data-pl-ia="1" class="btn-primary py-3 rounded-xl text-xs font-bold">✨ Organizar com IA</button><button type="button" data-pl-prev="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">📋 Previsão p/ assembleia</button></div>
@@ -5250,6 +5259,298 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       pcfg().verba = numBr(e.target.value); await saveState(); renderPlano();
     });
 
+    // ---- Leitura dos PDFs da administradora (Balancete Comparativo e Previsão Orçamentária)
+    async function finPdfLinhas(pdfjs, buf) {
+      const pdf = await pdfjs.getDocument({ data: buf, verbosity: 0 }).promise, out = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const pg = await pdf.getPage(p), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent(), rows = [];
+        for (const it of tc.items) {
+          if (!it.str || !it.str.trim()) continue;
+          const t = pdfjs.Util.transform(vp.transform, it.transform);
+          let r = rows.find((r) => Math.abs(r.y - t[5]) < 2.5);
+          if (!r) { r = { y: t[5], items: [] }; rows.push(r); }
+          r.items.push({ x: t[4], s: it.str.trim() });
+        }
+        rows.sort((a, b) => a.y - b.y).forEach((r) => out.push(r.items.sort((a, b) => a.x - b.x).map((i) => i.s)));
+      }
+      return out;
+    }
+    const FIN_NUM = /^-?\d{1,3}(?:,\d{3})*\.\d{2}%?$/;
+    const finNum = (s) => Number(String(s).replace(/,/g, "").replace("%", "")) || 0;
+    const FIN_MES = { jan: "01", fev: "02", mar: "03", abr: "04", mai: "05", jun: "06", jul: "07", ago: "08", set: "09", out: "10", nov: "11", dez: "12" };
+    function finParse(linhas) {
+      const txt = linhas.map((l) => l.join(" ")).join("\n");
+      if (/Previs[ãa]o Or[çc]ament[áa]ria/i.test(txt)) return finParseOrc(linhas);
+      if (!/Balancete/i.test(txt)) throw new Error("não reconheci o arquivo. Use a Prestação de contas (Balancete Comparativo) ou a Previsão Orçamentária da administradora.");
+      const per = (txt.match(/Periodo:\s*([0-9/]+\s*até\s*[0-9/]+)/) || [])[1] || "";
+      let meses = [], grupo = "", lado = "", saldo = false;
+      const G = {}, S = {};
+      const ga = (g) => (G[g] = G[g] || { C: {}, D: {}, tc: null, td: null });
+      for (const l0 of linhas) {
+        let l = l0.slice();
+        // nome grudado no primeiro número (ex.: "ADVOCATICIOS120.29")
+        if (l.length && !FIN_NUM.test(l[0])) { const m = l[0].match(/^(.*?[^0-9.,-])(-?\d{1,3}(?:,\d{3})*\.\d{2})$/); if (m) l = [m[1], m[2], ...l.slice(1)]; }
+        const iNum = l.findIndex((s) => FIN_NUM.test(s));
+        const nome = (iNum < 0 ? l : l.slice(0, iNum)).join(" ").replace(/\s+/g, " ").trim(), nums = iNum < 0 ? [] : l.slice(iNum).filter((s) => FIN_NUM.test(s));
+        const ms = l.filter((s) => /^[a-z]{3}\/\d{4}$/.test(s));
+        if (ms.length >= 2) { meses = ms.map((s) => s.slice(4) + "-" + FIN_MES[s.slice(0, 3)]); continue; }
+        if (!nums.length) {
+          if (/^Cr[ée]ditos$/i.test(nome)) { lado = "C"; continue; }
+          if (/^D[ée]bitos$/i.test(nome)) { lado = "D"; continue; }
+          if (/^TOTAL GERAL$/i.test(nome)) { saldo = true; continue; }
+          if (/^(SO CONDOMINIOS|Balancete|Condom[íi]nio:|Endere[çc]o|Gerente|P[áa]gina|Data\/Hora)/i.test(nome)) continue;
+          if (!saldo && nome && nome === nome.toUpperCase() && /[A-Z]/.test(nome) && nome.length > 3) { grupo = nome; lado = ""; }
+          continue;
+        }
+        if (!meses.length || nums.length < meses.length) continue;
+        const v = nums.slice(0, meses.length).map(finNum);
+        if (saldo) { if (!/^Saldo Anterior/i.test(nome)) S[nome.toUpperCase()] = v; continue; }
+        if (!grupo || !lado) continue;
+        const g = ga(grupo);
+        if (/^Total de Cr[ée]dito/i.test(nome)) { g.tc = v; continue; }
+        if (/^Total de D[ée]bito/i.test(nome)) { g.td = v; continue; }
+        const cont = g[lado][nome] || (g[lado][nome] = meses.map(() => 0));
+        v.forEach((x, i) => { cont[i] = Math.round((cont[i] + x) * 100) / 100; });
+      }
+      if (!meses.length || !Object.keys(G).length) throw new Error("não encontrei as tabelas do balancete no arquivo.");
+      // monta um registro por mês e grupo, conferindo a soma com o total do próprio balancete
+      const recs = [], conf = [];
+      Object.keys(G).forEach((gn) => {
+        const g = G[gn], sk = Object.keys(S).find((k) => gn.startsWith(k) || k.startsWith(gn.slice(0, 18)));
+        meses.forEach((ym, i) => {
+          const c = {}, d = {};
+          Object.keys(g.C).forEach((k) => { if (g.C[k][i]) c[k] = g.C[k][i]; });
+          Object.keys(g.D).forEach((k) => { if (g.D[k][i]) d[k] = g.D[k][i]; });
+          const sc = Object.values(c).reduce((a, b) => a + b, 0), sd = Object.values(d).reduce((a, b) => a + b, 0);
+          const tc = g.tc ? g.tc[i] : sc, td = g.td ? g.td[i] : sd;
+          if (Math.abs(sc - tc) > 0.05 || Math.abs(sd - td) > 0.05) conf.push(`${gn} ${ym}: soma ${(sc - sd).toFixed(2)} x total ${(tc - td).toFixed(2)}`);
+          if (!sc && !sd && !(sk && S[sk][i])) return;
+          recs.push({ ym, g: gn, c, d, tc: Math.round(tc * 100) / 100, td: Math.round(td * 100) / 100, saldo: sk ? S[sk][i] : null });
+        });
+      });
+      return { tipo: "balancete", periodo: per, meses, recs, conf };
+    }
+    function finParseOrc(linhas) {
+      const txt = linhas.map((l) => l.join(" ")).join("\n"), per = (txt.match(/Per[íi]odo de apura[çc][ãa]o:\s*([0-9/]+\s*a\s*[0-9/]+)/i) || [])[1] || "";
+      const grupos = []; let g = null, total = 0, receita = 0;
+      for (const l of linhas) {
+        const s = l.join(" ").replace(/\s+/g, " ").trim(), nums = l.filter((x) => FIN_NUM.test(x));
+        if (/^Total Geral/i.test(s) && nums.length) { total = finNum(nums[0]); continue; }
+        if (/^Receita Atual/i.test(s) && nums.length) { receita = finNum(nums[0]); continue; }
+        if (/^Total\.\.\.\./.test(s)) continue;
+        if (/^-\s/.test(s) && nums.length && g) { g.itens.push([s.replace(/^-\s*/, "").replace(/\s+-?\d[\d,]*\.\d{2}.*$/, "").trim(), finNum(nums[0])]); continue; }
+        if (/^DESPESAS?\s/i.test(s) && !nums.length) { g = { nome: s, itens: [] }; grupos.push(g); }
+      }
+      if (!grupos.length) throw new Error("não encontrei os itens da previsão orçamentária.");
+      return { tipo: "orcamento", periodo: per, grupos, total, receita };
+    }
+
+    // ============ 0.91: FINANÇAS (prestação de contas da administradora) ============
+    const finList = () => (appState.finMeses = Array.isArray(appState.finMeses) ? appState.finMeses : []);
+    const orcAtual = () => { const o = Array.isArray(appState.finOrc) ? appState.finOrc : []; return o.length ? o[o.length - 1] : null; };
+    const finN = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+    const FIN_CATS = [
+      ["Limpeza e zeladoria", /LIMPEZA E ZELADORIA|CESTA BASICA|BONIFICACAO/], ["Água", /^AGUA$/], ["Energia", /^LUZ$/], ["Gás", /^GAS$/], ["Elevador", /ELEVADOR/],
+      ["Segurança e sistemas", /CONTROLE ACESSO|INTERNET|CAMERAS|ALARME|CERCA|MATERIAL DE SEGURAN/],
+      ["Administração", /TAXA ADMINISTRA|HONORARIOS (SINDICO|DE SUBSINDICO)|DESPESA BANCARIA|EXPEDIENTE|CARTORIO|REGISTRO ATA|CORREIO|COPIAS|CNPJ|ASSESSORIA|RECONHECIMENTO|INFORMATICA/],
+      ["Impostos", /ISSQN|IMPOSTOS|COFINS|DIRF|DECLARACAO/], ["Jurídico e cobrança", /ADVOGADO|CUSTAS|PROCESSO/], ["Seguro", /SEGURO/],
+      ["Materiais e compras", /^MATERIAL|EQUIPAMENTOS|LAMPADA|FECHADURA|MANGUEIRA|ADESIVO|SINALIZ|ACRILICO|MOLA|CHAVES|ENFEITE|DECORA|MOVEIS|MAQUINAS E EQUIP|AQUISI|CONFEC|UTENSIL|LIXEIRA|PLACAS|ESPELHO/],
+      ["Manutenção e serviços", /SERVIC|CHURRASQUEIRA|ANDAIME|CONSERTO|MANUTEN|LIMPEZA CAIXA|DESENTUP|DEDETIZ|EXTINTOR|ESTOFADOR|LOCACAO|PISCINA|COLETA|JARDIN|CHAVEIRO|SERRALH|TROCA PECAS|REFORMA/],
+      ["Outros", /./]
+    ];
+    const finCat = (conta) => { const n = finN(conta); return (FIN_CATS.find((c) => c[1].test(n)) || FIN_CATS[FIN_CATS.length - 1])[0]; };
+    const REC_CATS = [["Cota condominial", /^CONDOMINIO$/], ["Chamada extra", /CHAMADA EXTRA/], ["Água repassada", /^AGUA$|TARIFA/], ["Gás repassado", /^GAS$/], ["Repasses de outras contas (luz/água)", /TRANSFERENCIA|^LUZ$/], ["Multas, juros e reembolsos", /MULTA|JUROS|CORRECAO|REEMBOLSO/], ["Outras receitas", /./]];
+    const recCat = (conta) => { const n = finN(conta); return (REC_CATS.find((c) => c[1].test(n)) || REC_CATS[REC_CATS.length - 1])[0]; };
+    const ymAbr = (ym) => { const [y, m] = String(ym).split("-"); return (MES_ABR[Number(m) - 1] || "?") + "/" + String(y).slice(2); };
+    function finDados() {
+      const L = finList(); if (!L.length) return null;
+      const cn = L.filter((r) => r.g === "CONTA NORMAL").sort((a, b) => a.ym.localeCompare(b.ym));
+      if (!cn.length) return null;
+      const meses = cn.map((r) => r.ym), porYm = {}; cn.forEach((r) => { porYm[r.ym] = r; });
+      const cats = (r) => { const o = {}; Object.entries(r.d || {}).forEach(([k, v]) => { const c = finCat(k); o[c] = (o[c] || 0) + v; }); return o; };
+      const catsPorMes = {}; cn.forEach((r) => { catsPorMes[r.ym] = cats(r); });
+      const fundos = {}; L.filter((r) => r.g !== "CONTA NORMAL").forEach((r) => { if (r.saldo === null || r.saldo === undefined) return; if (!fundos[r.g] || fundos[r.g].ym < r.ym) fundos[r.g] = { ym: r.ym, saldo: r.saldo, tc: r.tc, td: r.td }; });
+      return { L, cn, meses, porYm, catsPorMes, ultimo: meses[meses.length - 1], fundos };
+    }
+    const finMedia = (F, cat, ym, n) => { const i = F.meses.indexOf(ym), ant = F.meses.slice(Math.max(0, i - n), i); return ant.length ? ant.reduce((s, m) => s + ((F.catsPorMes[m] || {})[cat] || 0), 0) / ant.length : 0; };
+    function finAlertas() {
+      const F = finDados(); if (!F) return [];
+      const A = [], ult = F.porYm[F.ultimo], SEV = { Alta: ["#f87171", 3], "Média": ["#fb923c", 2], Leve: ["#60a5fa", 1] };
+      const add = (o) => A.push(Object.assign({ tab: "financas", botao: "Abrir finanças" }, o, { cor: SEV[o.sev][0], peso: SEV[o.sev][1], n: o.n || 1 }));
+      const u3 = F.cn.slice(-3), def = u3.filter((r) => r.td > r.tc);
+      if (ult.saldo !== null && ult.saldo < 0) add({ id: "fin_saldo", sev: "Alta", titulo: "Conta do condomínio no vermelho", sub: `saldo de ${brl2(ult.saldo)} em ${ymAbr(F.ultimo)}`, oque: "O saldo da conta normal (a que paga as despesas do dia a dia) ficou negativo. Isso costuma gerar juros e atraso de pagamentos.", itens: F.cn.slice(-6).map((r) => `${ymAbr(r.ym)}: saldo ${brl2(r.saldo || 0)} • resultado ${brl2(r.tc - r.td)}`), acao: "Peça à administradora a lista do que está vencido e a vencer, e defina com o Conselho como cobrir o déficit (corte de gastos, revisão da cota ou chamada extra)." });
+      const fr = F.fundos["FUNDO DE RESERVA"];
+      if (fr && fr.saldo < 0) add({ id: "fin_reserva", sev: "Alta", titulo: "Fundo de reserva negativo", sub: `${brl2(fr.saldo)} em ${ymAbr(fr.ym)}`, oque: "O fundo de reserva existe para emergências e, pelo balancete, foi usado além do que tinha.", itens: F.L.filter((r) => r.g === "FUNDO DE RESERVA").sort((a, b) => a.ym.localeCompare(b.ym)).slice(-12).filter((r) => r.td).map((r) => `${ymAbr(r.ym)}: ${Object.entries(r.d).map(([k, v]) => k.toLowerCase() + " " + brl2(v)).join(", ")}`), acao: "Confira na convenção a regra do fundo de reserva (percentual e uso) e leve ao Conselho um plano para recompô-lo." });
+      if (def.length >= 2) add({ id: "fin_deficit", sev: def.length === 3 ? "Alta" : "Média", titulo: `Despesas maiores que receitas em ${def.length} dos últimos 3 meses`, sub: `déficit somado de ${brl2(def.reduce((s, r) => s + r.td - r.tc, 0))}`, oque: "O condomínio está gastando mais do que arrecada.", itens: u3.map((r) => `${ymAbr(r.ym)}: receitas ${brl2(r.tc)} • despesas ${brl2(r.td)} • resultado ${brl2(r.tc - r.td)}`), acao: "Abra \"Onde mais se gasta\" para ver o que subiu e peça à IA um plano de corte." });
+      const altas = Object.entries(F.catsPorMes[F.ultimo] || {}).map(([c, v]) => ({ c, v, m: finMedia(F, c, F.ultimo, 6) })).filter((x) => x.m > 0 && x.v > x.m * 1.25 && x.v - x.m > 500).sort((a, b) => (b.v - b.m) - (a.v - a.m)).slice(0, 3);
+      altas.forEach((x) => add({ id: "fin_cat_" + x.c, sev: "Média", titulo: `${x.c}: ${Math.round((x.v / x.m - 1) * 100)}% acima da média`, sub: `${ymAbr(F.ultimo)}: ${brl2(x.v)} • média de 6 meses: ${brl2(x.m)}`, oque: "Essa despesa saiu da curva no último mês do balancete.", itens: Object.entries(F.porYm[F.ultimo].d).filter(([k]) => finCat(k) === x.c).map(([k, v]) => `${k}: ${brl2(v)}`), acao: "Peça a nota ou a fatura do mês à administradora e confira se foi um gasto único ou se vai se repetir." }));
+      const ini = F.meses.slice(0, Math.max(0, F.meses.length - 8)), fim3 = F.meses.slice(-3), novas = [];
+      const contas = new Set(); F.cn.forEach((r) => Object.keys(r.d || {}).forEach((k) => contas.add(k)));
+      if (ini.length >= 3) contas.forEach((k) => { if (fim3.every((m) => (F.porYm[m].d[k] || 0) > 0) && ini.every((m) => !(F.porYm[m].d[k] || 0))) { const desde = F.meses.find((m) => (F.porYm[m].d[k] || 0) > 0); novas.push({ k, desde, med: fim3.reduce((s, m) => s + F.porYm[m].d[k], 0) / 3 }); } });
+      if (novas.length) add({ id: "fin_novas", sev: "Leve", n: novas.length, titulo: `${novas.length} despesa(s) nova(s) que se repetem todo mês`, sub: novas.map((x) => x.k.toLowerCase()).slice(0, 2).join(", "), oque: "Contas que não existiam e agora aparecem todo mês. Vale entender o que são e se foram aprovadas.", itens: novas.map((x) => `${x.k}: cerca de ${brl2(x.med)}/mês desde ${ymAbr(x.desde)}`), acao: "Pergunte à administradora a origem de cada uma e guarde o contrato ou a aprovação no app (Documentos)." });
+      const u12 = F.meses.slice(-12), soma = (g, lado, re) => F.L.filter((r) => r.g === g && u12.includes(r.ym)).reduce((s, r) => s + Object.entries(r[lado] || {}).filter(([k]) => re.test(finN(k))).reduce((a, [, v]) => a + v, 0), 0);
+      const gasC = soma("CONTA NORMAL", "c", /^GAS$/) + soma("FUNDO GAS", "c", /^GAS$/), gasD = soma("CONTA NORMAL", "d", /^GAS$/) + soma("FUNDO GAS", "d", /^GAS$/);
+      if (gasC > 2000 && Math.abs(gasC - gasD) > Math.max(2000, gasC * 0.15)) add({ id: "fin_gas", sev: "Média", titulo: "Gás: cobrado dos moradores x pago não batem", sub: `12 meses: cobrado ${brl2(gasC)} • pago ${brl2(gasD)}`, oque: "O gás cobrado dos moradores deveria ficar perto do valor pago ao fornecedor. Uma diferença grande pode ser fatura atrasada, pagamento em outra conta ou erro de lançamento.", itens: u12.map((m) => { const c = (F.porYm[m] ? F.porYm[m].c.GAS || 0 : 0) + ((F.L.find((r) => r.g === "FUNDO GAS" && r.ym === m) || { c: {} }).c.GAS || 0), d = (F.porYm[m] ? F.porYm[m].d.GAS || 0 : 0) + ((F.L.find((r) => r.g === "FUNDO GAS" && r.ym === m) || { d: {} }).d.GAS || 0); return `${ymAbr(m)}: cobrado ${brl2(c)} • pago ${brl2(d)}`; }), acao: "Peça à administradora as faturas de gás do período e onde foram pagas. É conferência, não acusação: pode haver explicação simples." });
+      const agC = soma("CONTA NORMAL", "c", /^AGUA$|TARIFA/), agD = soma("CONTA NORMAL", "d", /^AGUA$/);
+      if (agD > 2000 && agC < agD * 0.85) add({ id: "fin_agua", sev: "Leve", titulo: "Água: o condomínio paga mais do que repassa", sub: `12 meses: pago ${brl2(agD)} • cobrado ${brl2(agC)}`, oque: "Parte da conta de água não está sendo recuperada na cobrança individual.", itens: [`Diferença: ${brl2(agD - agC)} em 12 meses`], acao: "Verifique com a administradora a leitura dos medidores e o rateio da área comum." });
+      const quebras = [], porG = {};
+      F.L.forEach((r) => { (porG[r.g] = porG[r.g] || []).push(r); });
+      Object.entries(porG).forEach(([g, rs]) => {
+        rs.sort((a, b) => a.ym.localeCompare(b.ym));
+        for (let i = 1; i < rs.length; i++) {
+          const a = rs[i - 1], b = rs[i];
+          if (ymAdd(a.ym, 1) !== b.ym || a.saldo === null || a.saldo === undefined || b.saldo === null || b.saldo === undefined) continue;
+          const abriu = typeof b.ant === "number" ? b.ant : b.saldo - b.tc + b.td, dif = Math.round((abriu - a.saldo) * 100) / 100;
+          if (Math.abs(dif) > 1) quebras.push(`${g.toLowerCase()}: fechou ${ymAbr(a.ym)} em ${brl2(a.saldo)} e abriu ${ymAbr(b.ym)} em ${brl2(abriu)} (diferença ${brl2(dif)})`);
+        }
+      });
+      if (quebras.length) add({ id: "fin_quebra", sev: "Média", n: quebras.length, titulo: "Saldo que não fecha de um mês para o outro", sub: quebras[0], oque: "O saldo de abertura de um mês deveria ser igual ao de fechamento do mês anterior. Quando não é, houve lançamentos ou ajustes que não aparecem nos documentos que você tem.", itens: quebras, acao: "Peça à administradora o razão (extrato detalhado) entre os dois meses e a explicação do ajuste. Pode ser lançamento feito depois da emissão do balancete." });
+      const o = orcAtual();
+      if (o) {
+        const prev = {}; o.grupos.forEach((g) => g.itens.forEach(([k, v]) => { prev[finN(k)] = v; }));
+        const m3 = F.meses.slice(-3), acima = Object.keys(prev).map((k) => ({ k, p: prev[k], r: m3.reduce((s, m) => s + Object.entries(F.porYm[m].d).filter(([c]) => finN(c) === k).reduce((a, [, v]) => a + v, 0), 0) / m3.length })).filter((x) => x.r > x.p * 1.2 && x.r - x.p > 200).sort((a, b) => (b.r - b.p) - (a.r - a.p));
+        if (acima.length) add({ id: "fin_orc", sev: "Média", n: acima.length, titulo: `${acima.length} conta(s) acima da previsão orçamentária`, sub: "média dos últimos 3 meses x previsto por mês", oque: "O orçamento aprovado prevê um valor por mês para cada conta; estas estão gastando bem mais.", itens: acima.slice(0, 8).map((x) => `${x.k}: previsto ${brl2(x.p)} • gasto médio ${brl2(x.r)}`), acao: "Use isso para revisar a previsão na próxima assembleia ou para cortar onde for possível." });
+      }
+      return A.sort((a, b) => b.peso - a.peso);
+    }
+    function finNota() {
+      const F = finDados(); if (!F) return null;
+      const ult = F.porYm[F.ultimo], fr = F.fundos["FUNDO DE RESERVA"], def = F.cn.slice(-3).filter((r) => r.td > r.tc).length;
+      return clamp100(100 - (ult.saldo !== null && ult.saldo < 0 ? 40 : 0) - (fr && fr.saldo < 0 ? 25 : 0) - def * 10);
+    }
+    // 0.92: arquivo .json de finanças do CondoLeve (ex.: meses lidos do "Extrato do Mês" da administradora)
+    const finChave = (x) => x.ym + "|" + x.g;
+    function finMesclar(recs, substituir) {
+      const novos = new Map(recs.map((x) => [finChave(x), x])), L = finList();
+      const fica = L.filter((x) => !(substituir && novos.has(finChave(x))));
+      const tem = new Set(fica.map(finChave)), add = [...novos.values()].filter((x) => !tem.has(finChave(x)));
+      appState.finMeses = fica.concat(add).sort((a, b) => (a.ym + a.g).localeCompare(b.ym + b.g));
+      return add;
+    }
+    const finTabelaCN = (recs) => { const cn = recs.filter((x) => x.g === "CONTA NORMAL").sort((a, b) => a.ym.localeCompare(b.ym)); return cn.length ? `<div class="card p-2"><table class="w-full text-[11px]"><tr class="text-slate-400"><th class="text-left p-1">Mês</th><th class="text-right p-1">Receitas</th><th class="text-right p-1">Despesas</th><th class="text-right p-1">Saldo</th></tr>
+        ${cn.map((r) => `<tr style="border-top:1px solid #1c3657"><td class="p-1 text-slate-200">${ymAbr(r.ym)}</td><td class="p-1 text-right text-slate-200">${brl2(r.tc)}</td><td class="p-1 text-right text-slate-200">${brl2(r.td)}</td><td class="p-1 text-right font-bold" style="color:${r.saldo < 0 ? "#fca5a5" : "#86efac"}">${r.saldo === null || r.saldo === undefined ? "—" : brl2(r.saldo)}</td></tr>`).join("")}</table><p class="text-[10px] text-slate-500 p-1">Conta normal. Os fundos também foram importados.</p></div>` : ""; };
+    let finMesSel = "", finCatSel = "";
+    function renderFinancas() {
+      const root = document.getElementById("finRoot"); if (!root) return;
+      const F = finDados(), o = orcAtual();
+      const imp = `<label class="btn-primary w-full py-3 rounded-xl text-xs font-bold text-center block cursor-pointer">📥 Importar PDF da administradora ou arquivo .json<input id="finFile" type="file" accept="application/pdf,.pdf,application/json,.json,text/plain,application/octet-stream" multiple class="hidden" /></label>`;
+      if (!F) {
+        root.innerHTML = `<div><h2 class="text-lg font-extrabold text-white">Finanças</h2><p class="text-xs text-slate-400">Onde o condomínio gasta, mês a mês</p></div>
+          <div class="card p-4 space-y-2 text-xs text-slate-300"><p class="font-bold text-white">Como começar</p><p>Importe a <b>Prestação de contas (Balancete Comparativo)</b> da SO Condomínios em PDF. Pode ser de 12 meses ou de um mês só. Se tiver, importe também a <b>Previsão Orçamentária</b>.</p><p>O app lê o PDF, confere as somas com os totais do próprio balancete e monta os gráficos.</p></div>${imp}`;
+        return;
+      }
+      if (!F.meses.includes(finMesSel)) finMesSel = F.ultimo;
+      const r = F.porYm[finMesSel], cats = Object.entries(F.catsPorMes[finMesSel] || {}).sort((a, b) => b[1] - a[1]), tot = r.td || 1, mx = cats.length ? cats[0][1] : 1;
+      const res = r.tc - r.td, alertas = finAlertas();
+      const kpi = (t, v, s, c) => `<div class="card p-3"><p class="text-[10px] text-slate-400">${t}</p><p class="text-base font-extrabold leading-tight" style="color:${c || "#fff"}">${v}</p><p class="text-[10px] text-slate-500">${s}</p></div>`;
+      const ult12 = F.cn.slice(-12), mxRD = Math.max(...ult12.map((x) => Math.max(x.tc, x.td)), 1);
+      const catSel = finCatSel && cats.some((c) => c[0] === finCatSel) ? finCatSel : "";
+      const serieCat = catSel ? F.meses.slice(-12).map((m) => ({ m, v: (F.catsPorMes[m] || {})[catSel] || 0 })) : [];
+      const mxCat = Math.max(1, ...serieCat.map((x) => x.v));
+      const fundos = Object.entries(F.fundos).sort();
+      let orcHtml = "";
+      if (o) {
+        const m3 = F.meses.slice(-3), linhas = [];
+        o.grupos.forEach((g) => g.itens.forEach(([k, p]) => { const rr = m3.reduce((s, m) => s + Object.entries(F.porYm[m].d).filter(([c]) => finN(c) === finN(k)).reduce((a, [, v]) => a + v, 0), 0) / m3.length; linhas.push({ k, p, rr }); }));
+        const tp = linhas.reduce((s, x) => s + x.p, 0), tr = linhas.reduce((s, x) => s + x.rr, 0);
+        orcHtml = `<p class="text-sm font-extrabold text-white pt-1">Previsto x realizado</p><p class="text-[11px] text-slate-400">Previsão orçamentária (${esc(o.periodo)}) por mês x média gasta nos últimos 3 meses</p>
+          <div class="card p-2"><table class="w-full text-[11px]"><tr class="text-slate-400"><th class="text-left p-1">Conta</th><th class="text-right p-1">Previsto</th><th class="text-right p-1">Gasto</th></tr>
+          ${linhas.sort((a, b) => (b.rr - b.p) - (a.rr - a.p)).map((x) => `<tr style="border-top:1px solid #1c3657"><td class="p-1 text-slate-200">${esc(x.k.toLowerCase())}</td><td class="p-1 text-right text-slate-300">${brl2(x.p)}</td><td class="p-1 text-right font-bold" style="color:${x.rr > x.p * 1.2 ? "#fca5a5" : x.rr < x.p * 0.8 ? "#86efac" : "#e2e8f0"}">${brl2(x.rr)}</td></tr>`).join("")}
+          <tr style="border-top:2px solid #2b4a70"><td class="p-1 font-bold text-white">Total dessas contas</td><td class="p-1 text-right font-bold text-white">${brl2(tp)}</td><td class="p-1 text-right font-bold" style="color:${tr > tp ? "#fca5a5" : "#86efac"}">${brl2(tr)}</td></tr></table>
+          <p class="text-[10px] text-slate-500 p-1">Receita prevista (cota): ${brl2(o.receita)}/mês • total de despesas previsto: ${brl2(o.total)}/mês. Água e gás repassados aos moradores não entram na previsão.</p></div>`;
+      }
+      root.innerHTML = `<div class="flex items-start justify-between gap-2"><div><h2 class="text-lg font-extrabold text-white">Finanças</h2><p class="text-xs text-slate-400">Conta normal • dados até ${ymAbr(F.ultimo)} (${(F.porYm[F.ultimo] || {}).fonte === "extrato" ? "extrato do mês" : "prestação de contas"})</p></div>
+          <select id="finMes" class="${inpCls} py-1.5 text-xs" style="width:auto">${F.meses.slice().reverse().map((m) => `<option value="${m}" ${m === finMesSel ? "selected" : ""}>${ymAbr(m)}</option>`).join("")}</select></div>
+        ${r.fonte === "extrato" ? `<p class="text-[10px] text-slate-400">Fonte de ${ymAbr(finMesSel)}: Extrato do Mês da administradora (prévia, pode mudar até a homologação).${(r.c || {})["TRANSFERENCIA ENTRE CONTAS"] ? " Receitas incluem " + brl2(r.c["TRANSFERENCIA ENTRE CONTAS"]) + " repassados de outras contas (luz/água da lavanderia, salão e mercado)." : ""}</p>` : ""}
+        <div class="grid grid-cols-2 gap-2">
+          ${kpi("Receitas do mês", brl2(r.tc), "cota " + brl2((r.c || {}).CONDOMINIO || 0))}
+          ${kpi("Despesas do mês", brl2(r.td), cats.length ? "maior: " + cats[0][0].toLowerCase() : "")}
+          ${kpi("Resultado do mês", brl2(res), res >= 0 ? "sobrou" : "faltou", res >= 0 ? "#86efac" : "#fca5a5")}
+          ${kpi("Saldo no fim do mês", r.saldo === null || r.saldo === undefined ? "—" : brl2(r.saldo), "conta normal", r.saldo < 0 ? "#fca5a5" : "#fff")}
+        </div>
+        ${alertas.length ? `<p class="text-sm font-extrabold text-white pt-1">Alertas financeiros</p>${alertas.map((g, k) => `<button type="button" data-fin-al="${k}" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:60px;background:#0d2038;border:1px solid #1c3657"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${g.cor}"></span><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white">${esc(g.titulo)}</span><span class="block text-[11px] text-slate-400 truncate">${esc(g.sub)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${g.cor};border:1px solid ${g.cor}">${g.sev}</span></button>`).join("")}` : '<div class="card p-3 text-xs text-emerald-300">Nenhum alerta financeiro. ✅</div>'}
+        <button type="button" data-fin-ia="1" class="btn-secondary w-full py-3 rounded-2xl text-xs font-bold">✨ Análise financeira com IA</button>
+        <p class="text-sm font-extrabold text-white pt-1">Onde mais se gasta • ${ymAbr(finMesSel)} <span class="text-[11px] font-normal text-slate-400">(toque numa conta)</span></p>
+        <div class="card p-2 space-y-0.5">${cats.map(([c, v]) => { const m6 = finMedia(F, c, finMesSel, 6), up = m6 && v > m6 * 1.25 && v - m6 > 300; return `<button type="button" data-fin-cat="${esc(c)}" class="w-full text-left rounded-xl p-2 space-y-1" style="min-height:44px;border:1px solid ${catSel === c ? "#3c6fa8" : "transparent"};background:${catSel === c ? "#123056" : "transparent"}"><span class="flex justify-between text-xs"><span class="font-semibold text-slate-100">${esc(c)}${up ? ' <span style="color:#fb923c">▲</span>' : ""}</span><span class="text-slate-300">${brl2(v)} • ${Math.round((v / tot) * 100)}%</span></span><span class="block" style="height:7px;background:#1e3350;border-radius:4px"><span class="block" style="height:7px;border-radius:4px;width:${Math.round((v / mx) * 100)}%;background:${up ? "#fb923c" : "#3b82f6"}"></span></span></button>`; }).join("")}</div>
+        ${catSel ? `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">${esc(catSel)} • 12 meses</p>
+          <div class="flex items-end gap-1" style="height:90px">${serieCat.map((x) => `<div class="flex-1 flex flex-col items-center gap-1"><div style="width:100%;border-radius:3px 3px 0 0;height:${Math.max(3, Math.round((x.v / mxCat) * 72))}px;background:${x.m === finMesSel ? "#fb923c" : "#3b82f6"}"></div><span style="font-size:8px;color:#94a3b8">${ymAbr(x.m).slice(0, 3)}</span></div>`).join("")}</div>
+          ${Object.entries(r.d).filter(([k]) => finCat(k) === catSel).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<p class="text-[11px] text-slate-300 flex justify-between"><span>${esc(k.toLowerCase())}</span><span>${brl2(v)}</span></p>`).join("")}
+          <p class="text-[10px] text-slate-500">Média dos 6 meses anteriores: ${brl2(finMedia(F, catSel, finMesSel, 6))}</p></div>` : ""}
+        <p class="text-sm font-extrabold text-white pt-1">Receitas x despesas • 12 meses</p>
+        <div class="card p-3 space-y-2"><div class="flex items-end gap-1.5" style="height:110px">${ult12.map((x) => `<div class="flex-1 flex flex-col items-center gap-1"><div class="w-full flex items-end gap-px" style="height:92px"><div style="flex:1;border-radius:2px 2px 0 0;height:${Math.max(2, Math.round((x.tc / mxRD) * 92))}px;background:#4ade80"></div><div style="flex:1;border-radius:2px 2px 0 0;height:${Math.max(2, Math.round((x.td / mxRD) * 92))}px;background:${x.td > x.tc ? "#f87171" : "#60a5fa"}"></div></div><span style="font-size:8px;color:#94a3b8">${ymAbr(x.ym).slice(0, 3)}</span></div>`).join("")}</div>
+          <p class="text-[10px] text-slate-400"><span style="color:#4ade80">■</span> receitas <span style="color:#60a5fa">■</span> despesas <span style="color:#f87171">■</span> despesas maiores que receitas</p></div>
+        ${fundos.length ? `<p class="text-sm font-extrabold text-white pt-1">Fundos (saldo)</p><div class="grid grid-cols-2 gap-2">${fundos.map(([g, f]) => kpi(esc(g.replace(/^FUNDO (PARA |DE )?/, "").toLowerCase()), brl2(f.saldo), "em " + ymAbr(f.ym), f.saldo < 0 ? "#fca5a5" : "#fff")).join("")}</div><p class="text-[10px] text-slate-500">Parte do fundo de pintura é transferida para uma conta de aplicação, que não aparece no balancete: o saldo real dele pode ser maior.</p>` : ""}
+        ${orcHtml}
+        ${imp}
+        <p class="text-[10px] text-slate-500">Para manter em dia: peça todo mês à administradora o Balancete Comparativo do mês (ou do período) em PDF e importe aqui. Meses repetidos são substituídos pela versão mais nova.</p>`;
+    }
+    async function finImportar(files) {
+      const { body } = iaSheet("finImpOv", "Importar da administradora");
+      body.innerHTML = iaCarregando("⏳ Lendo o arquivo...");
+      let pdfjs;
+      if (files.some((f) => !/\.json$/i.test(f.name) && f.type !== "application/json")) try { pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"; }
+      catch (e) { body.innerHTML = `<p class="text-xs text-rose-300">⚠️ Não consegui carregar o leitor de PDF (${esc(e.message)}). Confira a internet e tente de novo.</p>`; return; }
+      const msgs = []; let tabela = "";
+      for (const f of files) {
+        if (/\.json$/i.test(f.name) || f.type === "application/json") {
+          try {
+            const j = JSON.parse(await f.text());
+            if (!j || j.tipo !== "condoleve-fin" || !Array.isArray(j.recs)) throw new Error("não é um arquivo de finanças do CondoLeve.");
+            const ok = j.recs.filter((x) => x && /^\d{4}-\d{2}$/.test(x.ym) && x.g && typeof x.tc === "number" && typeof x.td === "number" && x.c && x.d);
+            finMesclar(ok, true); tabela += finTabelaCN(ok); finMesSel = ""; finCatSel = "";
+            msgs.push(`✅ ${f.name}: ${ok.length} registros de ${[...new Set(ok.map((x) => x.ym))].length} meses${j.origem ? " (" + j.origem + ")" : ""}.${ok.some((x) => x.fonte === "extrato") ? " Extrato é prévia: quando chegar a prestação de contas oficial desses meses, importe o PDF e ela substitui estes dados." : ""}`);
+          } catch (e) { msgs.push(`⚠️ ${f.name}: ${e.message}`); }
+          continue;
+        }
+        try {
+          const r = finParse(await finPdfLinhas(pdfjs, new Uint8Array(await f.arrayBuffer())));
+          if (r.tipo === "orcamento") {
+            appState.finOrc = (Array.isArray(appState.finOrc) ? appState.finOrc : []).filter((x) => x.periodo !== r.periodo).concat([{ periodo: r.periodo, grupos: r.grupos, total: r.total, receita: r.receita, em: new Date().toISOString() }]).slice(-3);
+            msgs.push(`✅ ${f.name}: previsão orçamentária (${r.periodo}) com ${r.grupos.reduce((s, g) => s + g.itens.length, 0)} contas • total previsto ${brl2(r.total)}/mês.`);
+          } else {
+            const chaves = new Set(r.recs.map((x) => x.ym + "|" + x.g));
+            appState.finMeses = finList().filter((x) => !chaves.has(x.ym + "|" + x.g)).concat(r.recs).sort((a, b) => (a.ym + a.g).localeCompare(b.ym + b.g));
+            msgs.push(`✅ ${f.name}: ${r.meses.length} meses (${r.periodo}), ${new Set(r.recs.map((x) => x.g)).size} contas/fundos. ${r.conf.length ? "⚠️ Somas que não bateram: " + r.conf.slice(0, 3).join("; ") : "Somas conferidas com os totais do balancete ✓"}`);
+          }
+        } catch (e) { msgs.push(`⚠️ ${f.name}: ${e.message}`); }
+      }
+      await saveState(); renderAll(); renderFinancas();
+      body.innerHTML = msgs.map((m) => `<p class="text-xs text-slate-200">${esc(m)}</p>`).join("") + tabela + '<button type="button" data-ias-x="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Ver as finanças</button>';
+    }
+    function finResumoIA() {
+      const F = finDados(); if (!F) return "";
+      const L = ["DADOS FINANCEIROS (prestação de contas da administradora, conta normal):"];
+      F.cn.slice(-12).forEach((r) => L.push(`- ${r.ym}: receitas ${brl2(r.tc)}, despesas ${brl2(r.td)}, resultado ${brl2(r.tc - r.td)}, saldo ${r.saldo === null ? "?" : brl2(r.saldo)}${r.fonte === "extrato" ? " (extrato do mês, prévia)" : ""}${(r.c || {})["TRANSFERENCIA ENTRE CONTAS"] ? `; receitas incluem ${brl2(r.c["TRANSFERENCIA ENTRE CONTAS"])} repassados de outras contas` : ""}`));
+      L.push("Despesas por categoria (último mês x média dos 6 anteriores):");
+      Object.entries(F.catsPorMes[F.ultimo] || {}).sort((a, b) => b[1] - a[1]).forEach(([c, v]) => L.push(`- ${c}: ${brl2(v)} x ${brl2(finMedia(F, c, F.ultimo, 6))}`));
+      L.push("Maiores contas do último mês: " + Object.entries(F.porYm[F.ultimo].d).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + " " + brl2(v)).join("; "));
+      L.push("Fundos: " + Object.entries(F.fundos).map(([g, f]) => g + " " + brl2(f.saldo) + " (" + f.ym + ")").join("; "));
+      const o = orcAtual(); if (o) L.push(`Previsão orçamentária (${o.periodo}): despesas ${brl2(o.total)}/mês, receita da cota ${brl2(o.receita)}/mês. Itens: ` + o.grupos.map((g) => g.itens.map(([k, v]) => k + " " + brl2(v)).join(", ")).join("; "));
+      const A = finAlertas(); if (A.length) { L.push("Alertas calculados pelo app:"); A.forEach((a) => L.push("- " + a.titulo + " (" + a.sub + ")")); }
+      return L.join("\n");
+    }
+    async function finIA() {
+      const { body } = iaSheet("finIaOv", "Análise financeira");
+      body.innerHTML = iaCarregando();
+      const prompt = IA_REGRAS + "\n\nCONTEXTO:\n" + iaContexto() + "\n\n" + finResumoIA() +
+        '\n\nTAREFA: analise a saúde financeira do condomínio como um consultor: o que está pesando, o que mudou, onde dá para economizar e que informações o síndico deve pedir à administradora. Considere que água e gás são cobrados dos moradores e repassados. Seja concreto e use os números.\n\nFORMATO DA RESPOSTA: {"diagnostico":"3 a 5 frases","falta":["documento ou informação a pedir à administradora"],"passos":[{"acao":"passo concreto começando com verbo","quem":"Síndico, Subsíndico, Conselho, Administradora ou Fornecedor","prazoDias":15}],"atencao":["ponto de atenção sobre impostos, retenções, fundo de reserva, convenção ou prestação de contas"]}\nNo máximo 5 passos, 5 itens em falta e 3 de atenção.';
+      try {
+        const r = iaJson(await iaPedir(prompt, (t) => { body.innerHTML = iaCarregando(t); }, true));
+        body.innerHTML = iaBlocoAnalise(r, "fin");
+        body.onclick = async (e) => { const c = e.target.closest("[data-ia-criar]"); if (!c) return; c.disabled = true; c.textContent = "Criando..."; await iaCriarAcoes((r.passos || []).slice(0, 5), "Análise financeira", "Financeiro"); c.textContent = "✓ Ações criadas no 5W2H"; };
+      } catch (e) { body.innerHTML = `<p class="text-xs text-rose-300">⚠️ ${esc(e.message)}</p>`; }
+    }
+    document.getElementById("finRoot").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return; const ds = b.dataset;
+      if (ds.finCat) { finCatSel = finCatSel === ds.finCat ? "" : ds.finCat; return renderFinancas(); }
+      if (ds.finIa) return finIA();
+      if (ds.finAl !== undefined) { const g = finAlertas()[Number(ds.finAl)]; if (g) painelSheet(g); }
+    });
+    document.getElementById("finRoot").addEventListener("change", (e) => {
+      if (e.target.id === "finMes") { finMesSel = e.target.value; finCatSel = ""; return renderFinancas(); }
+      if (e.target.id === "finFile" && e.target.files && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ""; finImportar(fs); }
+    });
+
     // Histórico de navegação: o botão ‹ do topo volta para a tela anterior
     var tabHist = [];
     function goTab(t) { if (activeTabName && activeTabName !== t) tabHist.push(activeTabName); tabHist = tabHist.slice(-10); switchMainTab(t); }
@@ -5269,11 +5570,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const itens = restrito ? [
         ["Melhorias internas", "Nada muda na sua rotina: as tarefas e os QR codes continuam iguais."]
       ] : [
-        ["Planejamento de 6 meses e 1 ano", "Em Mais → Planejamento (ou no botão do Painel): 5W2H, manutenções e pedidos dos moradores organizados mês a mês, com o custo previsto de cada mês."],
-        ["Atrasados e A encaixar", "O que passou do prazo aparece para reprogramar; ações sem prazo e pedidos de moradores ficam em A encaixar até você escolher o mês."],
-        ["Verba mensal", "Informe quanto pode gastar por mês: o plano avisa o mês que estourar e você move itens com um toque."],
-        ["✨ Organizar com IA", "A IA sugere o mês de cada item atrasado ou sem data, com o motivo. Você marca o que aceitar e aplica."],
-        ["Previsão para a assembleia", "Gera o texto com o que está previsto mês a mês e o total, para copiar ou mandar no WhatsApp."]
+        ["📥 Importar arquivo .json", "O botão de importar das Finanças agora aceita também o arquivo de finanças do CondoLeve (.json), como o dos extratos de junho a novembro/2026."],
+        ["Saldo que não fecha", "Novo alerta: quando o saldo de abertura de um mês não bate com o fechamento do mês anterior, o app avisa e mostra a diferença."],
+        ["Receitas mais claras", "Chamada extra e repasses de outras contas (luz/água da lavanderia, salão e mercado) aparecem separados da cota."],
+        ["💰 Finanças", "Em Mais → Gestão → Finanças: importe o PDF da prestação de contas (Balancete Comparativo) e a previsão orçamentária da administradora. O app lê, confere as somas e monta tudo."],
       ];
       const old = document.getElementById("novOv"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "novOv"; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9995;background:rgba(0,0,0,.7)";
@@ -5293,11 +5593,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       { id: "triagem", i: "🏢", l: "Aptos / Triagem", s: "Aptos" }, { id: "planos", i: "📋", l: "Planos 5W2H", s: "5W2H" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
       { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
       { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
-      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da limpeza", s: "Painel" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
+      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da limpeza", s: "Painel" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "financas", i: "💰", l: "Finanças" }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
     ];
     const NAV_DEFAULT = ["overview", "equipe", "salao", "moradores"], NAV_MAX = 5;
     try { if (!localStorage.getItem("cl_nav050")) { localStorage.removeItem("clNavTabs"); localStorage.setItem("cl_nav050", "1"); } } catch (_) {}
-    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
+    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
     const navSvg = (id) => NAV_ICON[id] ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAV_ICON[id]}"/></svg>` : null;
     function navGet() {
       if (isAnyStaffRestricted()) return (ROLE_TABS[activeUserRole] || []).slice();
@@ -8642,7 +8942,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function renderAll() {
       painelTick();
-      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); } catch (_) {}
+      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); } catch (_) {}
       document.getElementById("currentWeekLabel").textContent = appState.activeWeek || getWeekKey();
 
       document.getElementById("zeladorHolderLabel").textContent = appState.staffNames.zelador;
