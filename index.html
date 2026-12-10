@@ -815,6 +815,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       </div>
 
       <div id="zeladorCockpitBox" class="space-y-4">
+        <div id="csZelCard"></div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/40 space-y-2">
             <div class="flex items-center justify-between">
@@ -1453,6 +1454,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-minhaav" class="tab-panel hidden space-y-4"><div id="avRoot" class="space-y-3"></div></section>
     <section id="tab-planej" class="tab-panel hidden space-y-4"><div id="plRoot" class="space-y-3"></div></section>
     <section id="tab-financas" class="tab-panel hidden space-y-4"><div id="finRoot" class="space-y-3"></div></section>
+    <section id="tab-consumo" class="tab-panel hidden space-y-4"><div id="csRoot" class="space-y-3"></div></section>
     <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
     <section id="tab-planos" class="tab-panel hidden space-y-4">
       <div id="panelSub5w2h" class="space-y-4">
@@ -1658,7 +1660,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       <div id="lnGrid" class="space-y-6">
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">MORADORES</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button><button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button><button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button><button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button><button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button><button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button></div></div>
-        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="financas" class="more-tile"><span>💰</span><span>Finanças</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
+        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="financas" class="more-tile"><span>💰</span><span>Finanças</span></button><button type="button" data-sheet="consumo" class="more-tile"><span>💧</span><span>Consumo</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
       </div>
       <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve 0.91 • Rotina garantida, gestão transparente.</p>
@@ -1840,7 +1842,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       avaliacoes: [],
       planoCfg: [],
       finMeses: [],
-      finOrc: []
+      finOrc: [],
+      consumoLeit: [],
+      consumoMes: []
     };
 
     let currentUser = null;
@@ -1859,7 +1863,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let unsubscribeFirestore = null;
     // ---- Dados grandes em documentos separados (coleção condoParts): evita o limite de 1 MB por documento e
     //      faz cada aparelho gravar só a parte que mudou (um aparelho não apaga o que o outro salvou em outra área).
-    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc"];
+    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes"];
     let unsubParts = null, partsData = {}, partsJson = {}, partIds = {}, partsReady = false, partsServer = false, partsDenied = false, partsMigrated = false, mainLoaded = false, partsWarned = false;
     function partsFromSnap(qs) {
       const g = {}, ids = {};
@@ -1893,8 +1897,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 92; const APP_VERSAO = "0.92"; let mainAppMin = 0, appBlocked = false;
-    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária" };
+    const APP_VER = 93; const APP_VERSAO = "0.93"; let mainAppMin = 0, appBlocked = false;
+    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "cloudChk"; ov.className = "fixed inset-0 z-[220] bg-black/70 flex items-end sm:items-center justify-center";
@@ -2065,6 +2069,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (target === "minhaav") renderMinhaAv();
       if (target === "planej") renderPlano();
       if (target === "financas") renderFinancas();
+      if (target === "consumo") renderConsumo();
+      if (target === "zeladoria") { try { csZelCard(); } catch (_) {} }
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -4731,6 +4737,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const falta = Math.max(0, 100 - d.res.length);
       if (d.semTel.length || falta) add({ id: "cad", sev: "Leve", n: d.semTel.length + falta, titulo: "Cadastro de moradores incompleto", sub: `${falta ? falta + " apto(s) sem cadastro • " : ""}${d.semTel.length} sem telefone`, oque: "Sem telefone, o morador não recebe avisos de encomenda, reserva e manutenção.", itens: d.semTel.slice(0, 8).map((c) => `Apto ${c.apartment}${c.name ? " • " + c.name : ""}`), acao: "Complete pelo botão ✏️ de cada morador ou importe a planilha atualizada.", botao: "Abrir moradores", tab: "moradores" });
       try { finAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("fin:", e); }
+      try { csAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("consumo:", e); }
       return G.sort((a, b) => b.peso - a.peso || b.n - a.n);
     }
     let painelTodos = false, painelLast = [];
@@ -5420,6 +5427,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
     // 0.92: arquivo .json de finanças do CondoLeve (ex.: meses lidos do "Extrato do Mês" da administradora)
     const finChave = (x) => x.ym + "|" + x.g;
+    const finTransf = (r) => Object.entries((r && r.c) || {}).reduce((s, [k, v]) => s + (/^TRANSFERENCIA/.test(finN(k)) ? v : 0), 0);
     function finMesclar(recs, substituir) {
       const novos = new Map(recs.map((x) => [finChave(x), x])), L = finList();
       const fica = L.filter((x) => !(substituir && novos.has(finChave(x))));
@@ -5461,7 +5469,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }
       root.innerHTML = `<div class="flex items-start justify-between gap-2"><div><h2 class="text-lg font-extrabold text-white">Finanças</h2><p class="text-xs text-slate-400">Conta normal • dados até ${ymAbr(F.ultimo)} (${(F.porYm[F.ultimo] || {}).fonte === "extrato" ? "extrato do mês" : "prestação de contas"})</p></div>
           <select id="finMes" class="${inpCls} py-1.5 text-xs" style="width:auto">${F.meses.slice().reverse().map((m) => `<option value="${m}" ${m === finMesSel ? "selected" : ""}>${ymAbr(m)}</option>`).join("")}</select></div>
-        ${r.fonte === "extrato" ? `<p class="text-[10px] text-slate-400">Fonte de ${ymAbr(finMesSel)}: Extrato do Mês da administradora (prévia, pode mudar até a homologação).${(r.c || {})["TRANSFERENCIA ENTRE CONTAS"] ? " Receitas incluem " + brl2(r.c["TRANSFERENCIA ENTRE CONTAS"]) + " repassados de outras contas (luz/água da lavanderia, salão e mercado)." : ""}</p>` : ""}
+        ${r.fonte === "extrato" ? `<p class="text-[10px] text-slate-400">Fonte de ${ymAbr(finMesSel)}: Extrato do Mês da administradora (prévia, pode mudar até a homologação).${finTransf(r) ? " Receitas incluem " + brl2(finTransf(r)) + " repassados de outras contas (luz/água da lavanderia, salão e mercado)." : ""}</p>` : ""}
         <div class="grid grid-cols-2 gap-2">
           ${kpi("Receitas do mês", brl2(r.tc), "cota " + brl2((r.c || {}).CONDOMINIO || 0))}
           ${kpi("Despesas do mês", brl2(r.td), cats.length ? "maior: " + cats[0][0].toLowerCase() : "")}
@@ -5470,6 +5478,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         </div>
         ${alertas.length ? `<p class="text-sm font-extrabold text-white pt-1">Alertas financeiros</p>${alertas.map((g, k) => `<button type="button" data-fin-al="${k}" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:60px;background:#0d2038;border:1px solid #1c3657"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${g.cor}"></span><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white">${esc(g.titulo)}</span><span class="block text-[11px] text-slate-400 truncate">${esc(g.sub)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${g.cor};border:1px solid ${g.cor}">${g.sev}</span></button>`).join("")}` : '<div class="card p-3 text-xs text-emerald-300">Nenhum alerta financeiro. ✅</div>'}
         <button type="button" data-fin-ia="1" class="btn-secondary w-full py-3 rounded-2xl text-xs font-bold">✨ Análise financeira com IA</button>
+        <button type="button" data-fin-cs="1" class="btn-secondary w-full py-3 rounded-2xl text-xs font-bold">💧 Água, luz e gás: quanto é do condomínio</button>
         <p class="text-sm font-extrabold text-white pt-1">Onde mais se gasta • ${ymAbr(finMesSel)} <span class="text-[11px] font-normal text-slate-400">(toque numa conta)</span></p>
         <div class="card p-2 space-y-0.5">${cats.map(([c, v]) => { const m6 = finMedia(F, c, finMesSel, 6), up = m6 && v > m6 * 1.25 && v - m6 > 300; return `<button type="button" data-fin-cat="${esc(c)}" class="w-full text-left rounded-xl p-2 space-y-1" style="min-height:44px;border:1px solid ${catSel === c ? "#3c6fa8" : "transparent"};background:${catSel === c ? "#123056" : "transparent"}"><span class="flex justify-between text-xs"><span class="font-semibold text-slate-100">${esc(c)}${up ? ' <span style="color:#fb923c">▲</span>' : ""}</span><span class="text-slate-300">${brl2(v)} • ${Math.round((v / tot) * 100)}%</span></span><span class="block" style="height:7px;background:#1e3350;border-radius:4px"><span class="block" style="height:7px;border-radius:4px;width:${Math.round((v / mx) * 100)}%;background:${up ? "#fb923c" : "#3b82f6"}"></span></span></button>`; }).join("")}</div>
         ${catSel ? `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">${esc(catSel)} • 12 meses</p>
@@ -5520,13 +5529,14 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function finResumoIA() {
       const F = finDados(); if (!F) return "";
       const L = ["DADOS FINANCEIROS (prestação de contas da administradora, conta normal):"];
-      F.cn.slice(-12).forEach((r) => L.push(`- ${r.ym}: receitas ${brl2(r.tc)}, despesas ${brl2(r.td)}, resultado ${brl2(r.tc - r.td)}, saldo ${r.saldo === null ? "?" : brl2(r.saldo)}${r.fonte === "extrato" ? " (extrato do mês, prévia)" : ""}${(r.c || {})["TRANSFERENCIA ENTRE CONTAS"] ? `; receitas incluem ${brl2(r.c["TRANSFERENCIA ENTRE CONTAS"])} repassados de outras contas` : ""}`));
+      F.cn.slice(-12).forEach((r) => L.push(`- ${r.ym}: receitas ${brl2(r.tc)}, despesas ${brl2(r.td)}, resultado ${brl2(r.tc - r.td)}, saldo ${r.saldo === null ? "?" : brl2(r.saldo)}${r.fonte === "extrato" ? " (extrato do mês, prévia)" : ""}${finTransf(r) ? `; receitas incluem ${brl2(finTransf(r))} repassados de outras contas` : ""}`));
       L.push("Despesas por categoria (último mês x média dos 6 anteriores):");
       Object.entries(F.catsPorMes[F.ultimo] || {}).sort((a, b) => b[1] - a[1]).forEach(([c, v]) => L.push(`- ${c}: ${brl2(v)} x ${brl2(finMedia(F, c, F.ultimo, 6))}`));
       L.push("Maiores contas do último mês: " + Object.entries(F.porYm[F.ultimo].d).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + " " + brl2(v)).join("; "));
       L.push("Fundos: " + Object.entries(F.fundos).map(([g, f]) => g + " " + brl2(f.saldo) + " (" + f.ym + ")").join("; "));
       const o = orcAtual(); if (o) L.push(`Previsão orçamentária (${o.periodo}): despesas ${brl2(o.total)}/mês, receita da cota ${brl2(o.receita)}/mês. Itens: ` + o.grupos.map((g) => g.itens.map(([k, v]) => k + " " + brl2(v)).join(", ")).join("; "));
       const A = finAlertas(); if (A.length) { L.push("Alertas calculados pelo app:"); A.forEach((a) => L.push("- " + a.titulo + " (" + a.sub + ")")); }
+      try { const c = csResumoIA(); if (c) L.push(c); } catch (_) {}
       return L.join("\n");
     }
     async function finIA() {
@@ -5551,6 +5561,275 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (e.target.id === "finFile" && e.target.files && e.target.files.length) { const fs = [...e.target.files]; e.target.value = ""; finImportar(fs); }
     });
 
+    // ============ 0.93: CONSUMO (água, luz e gás: quanto é dos moradores e quanto é do condomínio) ============
+    const CS_MED = [
+      { id: "agua", nome: "Hidrômetro geral (SAMAE)", curto: "Água", un: "m³", i: "💧", min: 0.5 },
+      { id: "gas", nome: "Medidor geral do gás", curto: "Gás", un: "m³", i: "🔥", min: 0.5 },
+      { id: "luz", nome: "Relógio de luz das áreas comuns", curto: "Luz", un: "kWh", i: "⚡", min: 10 }
+    ];
+    const CS_EV = ["Piscina", "Lavagem de pisos", "Lavagem da garagem", "Rega do jardim", "Evento no salão", "Vazamento", "Obra ou manutenção", "Outro"];
+    const csLeit = () => (appState.consumoLeit = Array.isArray(appState.consumoLeit) ? appState.consumoLeit : []);
+    const csMes = () => (appState.consumoMes = Array.isArray(appState.consumoMes) ? appState.consumoMes : []);
+    const csMed = (id) => CS_MED.find((m) => m.id === id) || CS_MED[0];
+    const csNum = (v) => { let s = String(v === undefined || v === null ? "" : v).trim().replace(/\s/g, ""); if (!s) return NaN; if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, ""); const x = parseFloat(s); return isFinite(x) ? x : NaN; };
+    const nf = (n, d) => Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: d === undefined ? 1 : d, maximumFractionDigits: d === undefined ? 1 : d });
+    const csSoma = (o, re) => Object.entries(o || {}).reduce((s, [k, v]) => s + (re.test(finN(k)) ? Number(v) || 0 : 0), 0);
+    const csQuem = () => { const t = ((document.getElementById("hdrQuem") || {}).textContent || "").split(" • ")[0]; return t || (currentUser && currentUser.email) || ""; };
+    const csQuando = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+    const csHa = (iso) => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? "agora há pouco" : h < 24 ? "há " + Math.round(h) + " h" : "há " + Math.round(h / 24) + " dia(s)"; };
+
+    // Dinheiro: o que sai da conta única x o que volta dos moradores e das outras contas
+    function csFin() {
+      const L = finList(); if (!L.length) return null;
+      const by = {}; L.forEach((r) => { (by[r.ym] = by[r.ym] || {})[r.g] = r; });
+      const yms = Object.keys(by).filter((m) => by[m]["CONTA NORMAL"]).sort(); if (!yms.length) return null;
+      const M = yms.map((ym) => {
+        const g = (n) => by[ym][n] || {}, cn = g("CONTA NORMAL"), fg = g("FUNDO GAS");
+        const un = (n) => ({ tem: !!by[ym][n], rec: csSoma(g(n).c, /./), desp: csSoma(g(n).d, /./) });
+        const m = { ym, aguaPaga: csSoma(cn.d, /^AGUA$/), aguaMor: csSoma(cn.c, /^AGUA$|^TARIFA/), aguaRep: csSoma(cn.c, /^TRANSFERENCIA.*AGUA/),
+          luzPaga: csSoma(cn.d, /^LUZ$/), luzRep: csSoma(cn.c, /^LUZ$|^TRANSFERENCIA.*LUZ/), repSem: csSoma(cn.c, /^TRANSFERENCIA ENTRE CONTAS$/),
+          gasCob: csSoma(cn.c, /^GAS$/) + csSoma(fg.c, /^GAS$/), gasFat: csSoma(fg.d, /^GAS$/), gasParc: csSoma(cn.d, /^GAS$/),
+          lav: un("LAVANDERIA"), mer: un("MERCADO"), sal: un("FUNDO PARA SALAO DE FESTAS"), luzOrig: {} };
+        Object.entries(cn.c || {}).forEach(([k, v]) => { const n = finN(k); if (!/^LUZ$|^TRANSFERENCIA.*LUZ/.test(n)) return; const o = /LAVANDERIA/.test(n) ? "Lavanderia" : /SALAO/.test(n) ? "Salão de festas" : /MERCADO/.test(n) ? "Mercado" : "Outros reembolsos de luz"; m.luzOrig[o] = (m.luzOrig[o] || 0) + v; });
+        m.aguaRes = m.aguaMor + m.aguaRep - m.aguaPaga; m.luzCond = m.luzPaga - m.luzRep;
+        return m;
+      });
+      const u12 = M.slice(-12), tot = (f) => u12.reduce((s, m) => s + (f(m) || 0), 0);
+      return { M, u12, tot, ini: u12[0].ym, fim: u12[u12.length - 1].ym, n: u12.length };
+    }
+    // R$ por m³ de água: conta da SAMAE ÷ m³ da própria conta (meses com os dois dados)
+    function csPrecoAgua() {
+      const F = csFin(); if (!F) return null;
+      const v = csMes().filter((x) => x.aguaGeral > 0).map((x) => { const m = F.M.find((y) => y.ym === x.ym); return m && m.aguaPaga ? m.aguaPaga / x.aguaGeral : null; }).filter((x) => x).slice(-3);
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    }
+    // Leituras do medidor: consumo por dia, consumo normal e quanto cada serviço gasta a mais
+    function csAnalise(med) {
+      const L = csLeit().filter((x) => x.m === med && isFinite(x.v)).sort((a, b) => String(a.dt).localeCompare(String(b.dt)));
+      const iv = [];
+      for (let i = 1; i < L.length; i++) {
+        const a = L[i - 1], b = L[i], dias = (new Date(b.dt) - new Date(a.dt)) / 864e5;
+        if (!(dias > 0.04)) continue;
+        const c = b.v - a.v;
+        iv.push({ de: a.dt, ate: b.dt, dias, c, taxa: c / dias, ev: Array.isArray(b.ev) ? b.ev : [], neg: c < 0, obs: b.obs || "", quem: b.quem || "" });
+      }
+      const ok = iv.filter((x) => !x.neg), limpos = ok.filter((x) => !x.ev.length);
+      const mediana = (arr) => { const s = arr.map((x) => x.taxa).sort((a, b) => a - b); if (!s.length) return null; const h = Math.floor(s.length / 2); return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+      const base = mediana(limpos.length >= 3 ? limpos : ok);
+      const efeito = {};
+      if (base !== null) ok.filter((x) => x.ev.length).forEach((x) => { const ex = (x.taxa - base) * x.dias / x.ev.length; x.ev.forEach((e) => { const o = (efeito[e] = efeito[e] || { n: 0, ex: 0 }); o.n++; o.ex += ex; }); });
+      return { L, iv, ok, base, efeito, ult: L.length ? L[L.length - 1] : null, nBase: (limpos.length >= 3 ? limpos : ok).length };
+    }
+    function csAlertas() {
+      const A = [], SEV = { Alta: ["#f87171", 3], "Média": ["#fb923c", 2], Leve: ["#60a5fa", 1] };
+      const add = (o) => A.push(Object.assign({ tab: "consumo", botao: "Abrir consumo", n: 1 }, o, { cor: SEV[o.sev][0], peso: SEV[o.sev][1] }));
+      CS_MED.forEach((md) => {
+        const R = csAnalise(md.id); if (!R.ult) return;
+        const last = R.iv[R.iv.length - 1];
+        if (last && last.neg) add({ id: "cs_neg_" + md.id, sev: "Leve", titulo: `${md.curto}: leitura menor que a anterior`, sub: `${csQuando(last.ate)}: ${nf(last.c)} ${md.un}`, oque: "O número do medidor não volta para trás. Provavelmente foi digitado errado.", itens: [`Leitura de ${csQuando(last.de)} e de ${csQuando(last.ate)}`], acao: "Abra Consumo → Leituras e apague a leitura errada (🗑), depois registre de novo." });
+        if (last && !last.neg && R.base !== null && R.nBase >= 3 && (!last.ev.length || last.ev.includes("Vazamento")) && last.taxa > R.base * 1.6 && (last.taxa - R.base) * last.dias >= md.min)
+          add({ id: "cs_alto_" + md.id, sev: last.taxa > R.base * 2 ? "Alta" : "Média", titulo: `${md.curto}: consumo acima do normal sem motivo marcado`, sub: `${nf(last.taxa)} ${md.un}/dia • o normal é ${nf(R.base)} ${md.un}/dia`, oque: md.id === "agua" ? "Entre as duas últimas leituras o hidrômetro geral girou bem mais que o normal e não foi marcado nenhum serviço (piscina, lavagem, rega). Pode ser vazamento, torneira aberta ou boia de caixa d'água." : "Entre as duas últimas leituras o consumo ficou bem acima do normal e não foi marcado nenhum serviço.", itens: [`De ${csQuando(last.de)} a ${csQuando(last.ate)}: ${nf(last.c)} ${md.un} em ${nf(last.dias)} dia(s)`, `A mais que o normal: ${nf((last.taxa - R.base) * last.dias)} ${md.un}`], acao: md.id === "agua" ? "Teste de vazamento: à noite, com tudo fechado, anote o hidrômetro; de manhã, antes de abrir qualquer torneira, anote de novo. Se girou, tem vazamento. Se foi um serviço, marque na próxima leitura." : "Confira com o zelador o que mudou e marque o motivo na próxima leitura." });
+        const dias = (Date.now() - new Date(R.ult.dt)) / 864e5;
+        if (R.L.length >= 3 && dias > 3) add({ id: "cs_parado_" + md.id, sev: "Leve", titulo: `Leitura do ${md.nome.toLowerCase()} parada`, sub: `última ${csHa(R.ult.dt)}`, oque: "Sem leituras frequentes não dá para saber quanto cada serviço gasta nem pegar um vazamento cedo.", itens: [`Última: ${nf(R.ult.v)} ${md.un} em ${csQuando(R.ult.dt)}${R.ult.quem ? " (" + R.ult.quem + ")" : ""}`], acao: "Combine com o zelador uma leitura por dia, sempre no mesmo horário." });
+      });
+      const ms = csMes().filter((x) => x.aguaGeral > 0 && x.aguaAptos >= 0).sort((a, b) => a.ym.localeCompare(b.ym)), u = ms[ms.length - 1];
+      if (u) { const pc = (u.aguaGeral - u.aguaAptos) / u.aguaGeral * 100; if (pc > 15) add({ id: "cs_comum", sev: pc > 25 ? "Média" : "Leve", titulo: `Água das áreas comuns: ${Math.round(pc)}% da conta`, sub: `${ymAbr(u.ym)}: ${nf(u.aguaGeral - u.aguaAptos, 0)} m³ de ${nf(u.aguaGeral, 0)} m³`, oque: "É a diferença entre o hidrômetro geral (conta da SAMAE) e a soma dos apartamentos: piscina, limpeza, jardim, lavanderia, perdas e vazamentos.", itens: ms.slice(-6).map((x) => `${ymAbr(x.ym)}: ${nf(x.aguaGeral - x.aguaAptos, 0)} m³ (${Math.round((x.aguaGeral - x.aguaAptos) / x.aguaGeral * 100)}%)`), acao: "Compare com as leituras diárias em Consumo: veja quais serviços mais gastam e se há consumo à noite (vazamento)." }); }
+      return A;
+    }
+    function csResumoIA() {
+      const F = csFin(), L = [];
+      if (F) {
+        L.push(`CONSUMO (${F.n} meses, ${F.ini} a ${F.fim}):`);
+        L.push(`- Água: paga à SAMAE ${brl2(F.tot((m) => m.aguaPaga))}; cobrada dos moradores ${brl2(F.tot((m) => m.aguaMor))}; repassada pela lavanderia ${brl2(F.tot((m) => m.aguaRep))}; resultado ${brl2(F.tot((m) => m.aguaRes))} (positivo = arrecadou mais que pagou).`);
+        L.push(`- Luz: paga à RGE ${brl2(F.tot((m) => m.luzPaga))}; reembolsada por outras contas ${brl2(F.tot((m) => m.luzRep))}; custo das áreas comuns ${brl2(F.tot((m) => m.luzCond))}.`);
+        L.push(`- Gás: cobrado dos moradores ${brl2(F.tot((m) => m.gasCob))}; faturas pagas pelo fundo gás ${brl2(F.tot((m) => m.gasFat))}; parcelas de gás pagas pela conta normal ${brl2(F.tot((m) => m.gasParc))}.`);
+        L.push(`- Lavanderia: entrou ${brl2(F.tot((m) => m.lav.rec))}, saiu ${brl2(F.tot((m) => m.lav.desp))}. Salão: entrou ${brl2(F.tot((m) => m.sal.rec))}, saiu ${brl2(F.tot((m) => m.sal.desp))}. Mercado: entrou ${brl2(F.tot((m) => m.mer.rec))}, saiu ${brl2(F.tot((m) => m.mer.desp))}.`);
+      }
+      csMes().slice(-3).forEach((x) => { if (x.aguaGeral > 0) L.push(`- Água em m³ ${x.ym}: conta ${x.aguaGeral}, apartamentos ${x.aguaAptos}, áreas comuns ${Math.round((x.aguaGeral - x.aguaAptos) * 10) / 10}`); });
+      CS_MED.forEach((md) => { const R = csAnalise(md.id); if (R.base !== null) L.push(`- Leituras ${md.curto}: normal ${nf(R.base)} ${md.un}/dia; serviços: ${Object.entries(R.efeito).map(([e, o]) => e + " +" + nf(o.ex / o.n) + " " + md.un + " por vez").join("; ") || "nenhum marcado"}`); });
+      return L.join("\n");
+    }
+
+    function csBarras(meses, a, b, ca, cb) {
+      const mx = Math.max(1, ...meses.map((m) => Math.max(a(m), b(m))));
+      return `<div class="flex items-end gap-1.5" style="height:100px">${meses.map((m) => `<div class="flex-1 flex flex-col items-center gap-1"><div class="w-full flex items-end gap-px" style="height:84px"><div style="flex:1;border-radius:2px 2px 0 0;height:${Math.max(2, Math.round((Math.max(0, a(m)) / mx) * 84))}px;background:${ca}"></div><div style="flex:1;border-radius:2px 2px 0 0;height:${Math.max(2, Math.round((Math.max(0, b(m)) / mx) * 84))}px;background:${cb}"></div></div><span style="font-size:8px;color:#94a3b8">${ymAbr(m.ym).slice(0, 3)}</span></div>`).join("")}</div>`;
+    }
+    const csLinha = (t, v, c, forte) => `<p class="flex justify-between gap-2 text-xs ${forte ? "font-extrabold pt-1" : ""}" style="${forte ? "border-top:1px solid #1c3657" : ""}"><span class="text-slate-300">${t}</span><span style="color:${c || "#e2e8f0"}">${v}</span></p>`;
+    let csMedSel = "agua";
+    function renderConsumo() {
+      const root = document.getElementById("csRoot"); if (!root) return;
+      const F = csFin(), preco = csPrecoAgua(), md = csMed(csMedSel), R = csAnalise(md.id), podeEditar = !isAnyStaffRestricted();
+      let h = `<div><h2 class="text-lg font-extrabold text-white">Consumo do condomínio</h2><p class="text-xs text-slate-400">Água, luz e gás: o que é dos moradores e o que é do condomínio</p></div>`;
+      if (F) {
+        const per = `${ymAbr(F.ini)} a ${ymAbr(F.fim)}`, aRes = F.tot((m) => m.aguaRes), aPaga = F.tot((m) => m.aguaPaga);
+        h += `<p class="text-sm font-extrabold text-white pt-1">💧 Água • ${per}</p><div class="card p-3 space-y-1.5">
+          ${csLinha("Pago à SAMAE (conta única)", brl2(aPaga))}
+          ${csLinha("Cobrado dos moradores (leitura + tarifa)", brl2(F.tot((m) => m.aguaMor)))}
+          ${F.tot((m) => m.aguaRep) ? csLinha("Repassado pela lavanderia", brl2(F.tot((m) => m.aguaRep))) : ""}
+          ${csLinha(aRes >= 0 ? "Arrecadou a mais" : "Ficou para o condomínio pagar", brl2(Math.abs(aRes)) + (aRes < 0 ? " • " + brl2(-aRes / F.n) + "/mês" : ""), aRes >= 0 ? "#86efac" : "#fca5a5", true)}
+          <p class="text-[11px] text-slate-400 pt-1">${aRes >= 0 ? "Em dinheiro, o que os moradores pagaram cobriu a conta da SAMAE: a água das áreas comuns já está embutida na cobrança (tarifa ou rateio). Para saber <b>quanto</b> de água as áreas comuns gastam, lance os m³ do mês aqui embaixo." : "Essa diferença é o custo da água das áreas comuns e das perdas, pago pelo caixa do condomínio."}</p>
+          ${csBarras(F.u12, (m) => m.aguaPaga, (m) => m.aguaMor + m.aguaRep, "#f87171", "#4ade80")}
+          <p class="text-[10px] text-slate-400"><span style="color:#f87171">■</span> pago à SAMAE <span style="color:#4ade80">■</span> cobrado dos moradores + lavanderia. Mês a mês varia porque a conta e a cobrança não caem no mesmo mês; olhe o total.</p></div>`;
+      } else h += `<div class="card p-3 text-xs text-slate-300">Importe a prestação de contas (ou o arquivo .json) em Finanças para ver quanto é pago e quanto é cobrado de água, luz e gás.</div>`;
+      // m³ do mês
+      const ms = csMes().filter((x) => x.aguaGeral > 0).sort((a, b) => a.ym.localeCompare(b.ym)).slice(-12);
+      h += `<p class="text-sm font-extrabold text-white pt-1">💧 Água em m³ • áreas comuns</p><div class="card p-3 space-y-2">`;
+      if (ms.length) {
+        const cm = ms.map((x) => x.aguaGeral - (x.aguaAptos || 0)), med = cm.reduce((a, b) => a + b, 0) / cm.length, pc = med / (ms.reduce((s, x) => s + x.aguaGeral, 0) / ms.length) * 100;
+        h += `<table class="w-full text-[11px]"><tr class="text-slate-400"><th class="text-left p-1">Mês</th><th class="text-right p-1">Conta</th><th class="text-right p-1">Aptos</th><th class="text-right p-1">Comum</th><th class="text-right p-1">R$</th></tr>
+          ${ms.map((x) => { const c = x.aguaGeral - (x.aguaAptos || 0), m = F ? F.M.find((y) => y.ym === x.ym) : null, p = m && m.aguaPaga ? m.aguaPaga / x.aguaGeral : preco; return `<tr style="border-top:1px solid #1c3657"><td class="p-1 text-slate-200">${ymAbr(x.ym)}</td><td class="p-1 text-right">${nf(x.aguaGeral, 0)}</td><td class="p-1 text-right">${nf(x.aguaAptos || 0, 0)}</td><td class="p-1 text-right font-bold">${nf(c, 0)} • ${Math.round((c / x.aguaGeral) * 100)}%</td><td class="p-1 text-right">${p ? brl2(c * p) : "—"}</td></tr>`; }).join("")}</table>
+          <p class="text-xs text-slate-200">Média: <b>${nf(med, 0)} m³/mês</b> nas áreas comuns (${Math.round(pc)}% da conta)${preco ? ` ≈ <b>${brl2(med * preco)}/mês</b> (m³ a ${brl2(preco)})` : ""}.</p>`;
+      } else h += `<p class="text-xs text-slate-300">Lance, por mês, dois números: o <b>consumo em m³ da conta da SAMAE</b> e a <b>soma dos m³ dos apartamentos</b> (relatório de leitura que a administradora usa para cobrar). A diferença é a água das áreas comuns: piscina, limpeza, jardim, lavanderia, perdas e vazamentos.</p>`;
+      h += podeEditar ? `<button type="button" data-cs-mes="1" class="btn-secondary w-full py-3 rounded-xl text-xs font-bold">➕ Lançar m³ do mês</button></div>` : `</div>`;
+      if (F) {
+        const lr = {}; F.u12.forEach((m) => Object.entries(m.luzOrig).forEach(([k, v]) => { lr[k] = (lr[k] || 0) + v; }));
+        const salto = F.u12.filter((m) => m.luzRep > m.luzPaga * 0.6 && m.luzRep > 2000);
+        h += `<p class="text-sm font-extrabold text-white pt-1">⚡ Luz das áreas comuns • ${ymAbr(F.ini)} a ${ymAbr(F.fim)}</p><div class="card p-3 space-y-1.5">
+          ${csLinha("Pago à RGE", brl2(F.tot((m) => m.luzPaga)))}
+          ${Object.entries(lr).sort((a, b) => b[1] - a[1]).map(([k, v]) => csLinha("Reembolsado: " + k.toLowerCase(), "− " + brl2(v), "#86efac")).join("")}
+          ${csLinha("Custo do condomínio", brl2(F.tot((m) => m.luzCond)) + " • " + brl2(F.tot((m) => m.luzCond) / F.n) + "/mês", "#fca5a5", true)}
+          <p class="text-[11px] text-slate-400 pt-1">Os apartamentos têm relógio próprio na RGE: a conta do condomínio é só das áreas comuns (elevadores, bombas, iluminação, piscina, portões).${salto.length ? " Atenção: em " + salto.map((m) => ymAbr(m.ym)).join(", ") + " entrou um reembolso grande de uma vez (acerto de meses anteriores)." : ""}</p>
+          ${csBarras(F.u12, (m) => m.luzPaga, (m) => m.luzRep, "#fbbf24", "#4ade80")}
+          <p class="text-[10px] text-slate-400"><span style="color:#fbbf24">■</span> pago à RGE <span style="color:#4ade80">■</span> reembolsado pela lavanderia, salão e mercado</p></div>`;
+        const gC = F.tot((m) => m.gasCob), gF = F.tot((m) => m.gasFat), gP = F.tot((m) => m.gasParc);
+        if (gC || gF || gP) h += `<p class="text-sm font-extrabold text-white pt-1">🔥 Gás • ${ymAbr(F.ini)} a ${ymAbr(F.fim)}</p><div class="card p-3 space-y-1.5">
+          ${csLinha("Cobrado dos moradores", brl2(gC))}
+          ${csLinha("Faturas pagas (fundo gás)", "− " + brl2(gF))}
+          ${csLinha("Diferença do período", brl2(gC - gF), gC - gF >= 0 ? "#86efac" : "#fca5a5", true)}
+          ${gP ? csLinha("Parcelas de gás pagas pela conta normal", "− " + brl2(gP), "#fca5a5") : ""}
+          <p class="text-[11px] text-slate-400 pt-1">O gás também vem numa fatura única e é cobrado por leitura de cada apartamento.${gP ? " As parcelas pagas pela conta normal são de um parcelamento de gás e não entram na diferença do período: confirme com a administradora a que meses se referem." : ""}</p></div>`;
+        const uni = [["🧺 Lavanderia", "lav", "comissão (cashback)", "água, luz e despesas"], ["🛒 Mercado", "mer", "comissão", "luz"], ["🎉 Salão de festas", "sal", "reservas e reposições", "limpeza, luz e utensílios"]].filter(([, k]) => F.u12.some((m) => m[k].tem));
+        if (uni.length) h += `<p class="text-sm font-extrabold text-white pt-1">Lavanderia, mercado e salão • ${ymAbr(F.ini)} a ${ymAbr(F.fim)}</p><div class="grid grid-cols-1 gap-2">${uni.map(([t, k, rl, dl]) => { const r = F.tot((m) => m[k].rec), d = F.tot((m) => m[k].desp); return `<div class="card p-3 space-y-1"><p class="text-xs font-bold text-white">${t}</p>${csLinha("Entrou: " + rl, brl2(r))}${csLinha("Saiu: " + dl, "− " + brl2(d))}${csLinha("Resultado", brl2(r - d) + " • " + brl2((r - d) / F.n) + "/mês", r - d >= 0 ? "#86efac" : "#fca5a5", true)}</div>`; }).join("")}</div>
+          <p class="text-[10px] text-slate-500">Lavanderia e mercado pagam ao condomínio a luz e a água que usam por transferência entre contas; antes de out/26 esse repasse não aparecia mês a mês.</p>`;
+      }
+      // leituras dos medidores
+      h += `<p class="text-sm font-extrabold text-white pt-1">📟 Leituras dos medidores</p>
+        <div class="flex gap-2">${CS_MED.map((m) => `<button type="button" data-cs-sel="${m.id}" class="flex-1 rounded-xl py-2 text-xs font-bold" style="min-height:44px;background:${m.id === md.id ? "#123056" : "#0d2038"};border:1px solid ${m.id === md.id ? "#3c6fa8" : "#1c3657"};color:#e2e8f0">${m.i} ${m.curto}</button>`).join("")}</div>
+        <div class="card p-3 space-y-2">`;
+      if (!R.ult) h += `<p class="text-xs text-slate-300">Ainda não há leituras do ${md.nome.toLowerCase()}. Peça ao zelador para anotar o número <b>todo dia no mesmo horário</b> (ou pelo menos 2 vezes por semana) pela tela Rotina. Quando tiver piscina, lavagem de pisos ou outro serviço, ele marca na leitura.</p><p class="text-[11px] text-slate-400">Com 1 a 2 semanas de leituras o app mostra o consumo normal por dia, quanto cada serviço gasta a mais e avisa se aparecer consumo fora do normal (vazamento).</p>`;
+      else {
+        const est = R.base !== null ? R.base * 30 : null, pr = md.id === "agua" ? preco : null;
+        h += `<div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl p-2" style="background:#102741"><p class="text-[10px] text-slate-400">Última leitura</p><p class="text-base font-extrabold text-white">${nf(R.ult.v, 1)} ${md.un}</p><p class="text-[10px] text-slate-400">${csQuando(R.ult.dt)}${R.ult.quem ? " • " + esc(R.ult.quem) : ""}</p></div>
+          <div class="rounded-xl p-2" style="background:#102741"><p class="text-[10px] text-slate-400">Consumo normal</p><p class="text-base font-extrabold text-white">${R.base === null ? "—" : nf(R.base) + " " + md.un + "/dia"}</p><p class="text-[10px] text-slate-400">${est === null ? "precisa de 2+ leituras" : "≈ " + nf(est, 0) + " " + md.un + "/mês" + (pr ? " • " + brl2(est * pr) : "")}</p></div></div>`;
+        if (md.id === "agua") h += `<p class="text-[10px] text-slate-500">O hidrômetro geral mede o prédio todo (apartamentos + áreas comuns). O que vale aqui é a variação: quanto sobe nos dias de serviço e se sobe sem motivo.</p>`;
+        const ef = Object.entries(R.efeito).sort((a, b) => b[1].ex / b[1].n - a[1].ex / a[1].n);
+        if (ef.length) h += `<p class="text-xs font-bold text-white pt-1">Quanto cada serviço gasta a mais</p>${ef.map(([e, o]) => csLinha(`${esc(e)} • ${o.n} vez(es)`, `${o.ex / o.n >= 0 ? "+" : ""}${nf(o.ex / o.n)} ${md.un} por vez${pr ? " ≈ " + brl2(Math.max(0, o.ex / o.n) * pr) : ""}`, o.ex / o.n > 0 ? "#fdba74" : "#e2e8f0")).join("")}<p class="text-[10px] text-slate-500">Comparado com o consumo normal dos dias sem serviço marcado.</p>`;
+        else h += `<p class="text-[11px] text-slate-400">Quando o zelador marcar um serviço na leitura (piscina, lavagem de pisos...), aparece aqui quanto ele gasta a mais.</p>`;
+        h += `<p class="text-xs font-bold text-white pt-1">Últimos períodos</p>${R.iv.slice(-8).reverse().map((x) => `<p class="text-[11px] rounded-lg px-2 py-1.5" style="background:#0d2038;color:${x.neg ? "#fca5a5" : R.base !== null && x.taxa > R.base * 1.6 ? "#fdba74" : "#cbd5e1"}">${csQuando(x.de)} → ${csQuando(x.ate)}: <b>${nf(x.c)} ${md.un}</b> em ${nf(x.dias)} dia(s) • ${nf(x.taxa)}/dia${x.ev.length ? " • " + esc(x.ev.join(", ")) : ""}${x.neg ? " • leitura menor que a anterior: conferir" : ""}${x.obs ? " • " + esc(x.obs) : ""}</p>`).join("") || '<p class="text-[11px] text-slate-400">Precisa de pelo menos 2 leituras.</p>'}`;
+        if (podeEditar) h += `<details class="pt-1"><summary class="text-[11px] text-sky-300 cursor-pointer py-1">Ver e corrigir leituras</summary><div class="space-y-1 pt-1">${R.L.slice(-15).reverse().map((x) => `<div class="flex items-center justify-between gap-2 text-[11px] text-slate-300"><span>${csQuando(x.dt)} • <b>${nf(x.v, 1)}</b>${x.quem ? " • " + esc(x.quem) : ""}${(x.ev || []).length ? " • " + esc(x.ev.join(", ")) : ""}</span><button type="button" data-cs-del="${esc(x.id)}" aria-label="Apagar leitura" class="w-10 h-10 rounded-lg" style="background:#2a1215;border:1px solid #5c1f26">🗑</button></div>`).join("")}</div></details>`;
+      }
+      h += `<button type="button" data-cs-leit="${md.id}" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">📟 Registrar leitura • ${md.curto}</button></div>`;
+      h += `<button type="button" data-cs-ia="1" class="btn-secondary w-full py-3 rounded-2xl text-xs font-bold">✨ Onde economizar água, luz e gás (IA)</button>`;
+      root.innerHTML = h;
+    }
+    function csSheet(id, kicker, titulo) {
+      const old = document.getElementById(id); if (old) old.remove();
+      const ov = document.createElement("div"); ov.id = id; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9992;background:rgba(2,8,18,.72)";
+      ov.innerHTML = `<div class="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-3" style="background:#0b1b30;border-top:1px solid #2b4a70">
+        <div class="flex items-start justify-between gap-3"><div><p class="text-[11px] font-extrabold tracking-wider" style="color:#7dd3fc">${esc(kicker)}</p><p class="text-lg font-extrabold text-white">${esc(titulo)}</p></div><button type="button" data-css-x="1" aria-label="Fechar" class="shrink-0 w-11 h-11 rounded-full text-slate-200" style="background:#102741;border:1px solid #2b4a70">✕</button></div>
+        <div data-css-body class="space-y-3"></div></div>`;
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-css-x]")) ov.remove(); });
+      return { ov, body: ov.querySelector("[data-css-body]") };
+    }
+    const csLocalAgora = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+    function csLeituraSheet(medId) {
+      let med = csMed(medId).id; const evSel = new Set();
+      const { ov, body } = csSheet("csLeitOv", "CONSUMO", "Registrar leitura");
+      const desenhar = () => {
+        const md = csMed(med), R = csAnalise(med);
+        body.innerHTML = `<div class="flex gap-2">${CS_MED.map((m) => `<button type="button" data-csl-med="${m.id}" class="flex-1 rounded-xl py-2 text-xs font-bold" style="min-height:44px;background:${m.id === med ? "#123056" : "#0d2038"};border:1px solid ${m.id === med ? "#3c6fa8" : "#1c3657"};color:#e2e8f0">${m.i} ${m.curto}</button>`).join("")}</div>
+          <p class="text-xs text-slate-300">${md.nome}${R.ult ? ` • última: <b>${nf(R.ult.v, 1)} ${md.un}</b> em ${csQuando(R.ult.dt)}` : " • primeira leitura"}</p>
+          <label class="block text-[11px] text-slate-400">Número do medidor (${md.un})<input id="cslV" inputmode="decimal" autocomplete="off" placeholder="${R.ult ? nf(R.ult.v, 1) : "ex.: 1234,5"}" class="${inpCls} w-full mt-1 py-3 text-lg" /></label>
+          <label class="block text-[11px] text-slate-400">Data e hora da leitura<input id="cslDt" type="datetime-local" value="${csLocalAgora()}" class="${inpCls} w-full mt-1 py-2" /></label>
+          <p class="text-[11px] text-slate-400">Desde a última leitura, teve algum destes? (toque para marcar)</p>
+          <div class="flex flex-wrap gap-2">${CS_EV.map((e) => `<button type="button" data-csl-ev="${esc(e)}" class="rounded-full px-3 text-[11px] font-semibold" style="min-height:40px;background:${evSel.has(e) ? "#1f7a52" : "#0d2038"};border:1px solid ${evSel.has(e) ? "#4ade80" : "#1c3657"};color:#e2e8f0">${esc(e)}</button>`).join("")}</div>
+          <input id="cslObs" placeholder="Observação (opcional)" class="${inpCls} w-full py-2" />
+          <button type="button" data-csl-ok="1" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Salvar leitura</button><div id="cslMsg"></div>`;
+      };
+      desenhar();
+      body.addEventListener("click", async (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.cslMed) { const v = (document.getElementById("cslV") || {}).value; med = b.dataset.cslMed; desenhar(); document.getElementById("cslV").value = v || ""; return; }
+        if (b.dataset.cslEv) { const v = b.dataset.cslEv; evSel.has(v) ? evSel.delete(v) : evSel.add(v); const on = evSel.has(v); b.style.background = on ? "#1f7a52" : "#0d2038"; b.style.borderColor = on ? "#4ade80" : "#1c3657"; return; }
+        if (!b.dataset.cslOk) return;
+        const md = csMed(med), v = csNum(document.getElementById("cslV").value), dtv = document.getElementById("cslDt").value, msg = document.getElementById("cslMsg");
+        if (!isFinite(v) || v < 0) { msg.innerHTML = '<p class="text-xs text-rose-300">Digite o número que aparece no medidor.</p>'; return; }
+        const dt = dtv ? new Date(dtv) : new Date(); if (isNaN(dt)) { msg.innerHTML = '<p class="text-xs text-rose-300">Data inválida.</p>'; return; }
+        const R0 = csAnalise(med), ant = R0.L.filter((x) => new Date(x.dt) < dt).pop();
+        if (ant && v < ant.v && !confirm(`A leitura (${nf(v, 1)}) é menor que a anterior (${nf(ant.v, 1)}). O medidor não volta para trás. Salvar mesmo assim?`)) return;
+        b.disabled = true; b.textContent = "Salvando...";
+        csLeit().push({ id: "cl_" + Date.now(), m: med, dt: dt.toISOString(), v, quem: csQuem(), ev: [...evSel], obs: (document.getElementById("cslObs").value || "").trim().slice(0, 140), em: new Date().toISOString() });
+        appState.consumoLeit = csLeit().sort((a, b2) => String(a.dt).localeCompare(String(b2.dt))).slice(-1500);
+        await saveState(); renderAll();
+        const R = csAnalise(med), x = R.iv.filter((i) => i.ate === dt.toISOString()).pop();
+        body.innerHTML = `<p class="text-sm font-bold text-emerald-300">✅ Leitura salva: ${nf(v, 1)} ${md.un}</p>${x ? `<p class="text-xs text-slate-200">Desde a leitura anterior: <b>${nf(x.c)} ${md.un}</b> em ${nf(x.dias)} dia(s) (${nf(x.taxa)} ${md.un}/dia)${R.base !== null ? `. O normal é ${nf(R.base)} ${md.un}/dia.` : "."}</p>${R.base !== null && !x.ev.length && x.taxa > R.base * 1.6 ? '<p class="text-xs text-amber-300">⚠️ Acima do normal e sem serviço marcado. Se não teve nada diferente, faça o teste de vazamento (anote à noite com tudo fechado e confira de manhã).</p>' : ""}` : '<p class="text-xs text-slate-300">É a primeira leitura deste medidor. A partir da próxima o app calcula o consumo.</p>'}<button type="button" data-css-x="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Fechar</button>`;
+      });
+    }
+    function csMesSheet() {
+      const { body } = csSheet("csMesOv", "CONSUMO", "m³ do mês");
+      const hoje = new Date().toISOString().slice(0, 7), ops = Array.from({ length: 14 }, (_, i) => ymAdd(hoje, -i));
+      const desenhar = (ym) => {
+        const x = csMes().find((y) => y.ym === ym) || {}, val = (k) => (x[k] === undefined || x[k] === null ? "" : String(x[k]).replace(".", ","));
+        body.innerHTML = `<label class="block text-[11px] text-slate-400">Mês da conta<select id="csmYm" class="${inpCls} w-full mt-1 py-2">${ops.map((m) => `<option value="${m}" ${m === ym ? "selected" : ""}>${ymAbr(m)}</option>`).join("")}</select></label>
+          <p class="text-xs font-bold text-white">💧 Água</p>
+          <label class="block text-[11px] text-slate-400">Consumo na conta da SAMAE (m³)<input id="csmAg" inputmode="decimal" value="${val("aguaGeral")}" class="${inpCls} w-full mt-1 py-3" /></label>
+          <label class="block text-[11px] text-slate-400">Soma das leituras dos apartamentos (m³)<input id="csmAa" inputmode="decimal" value="${val("aguaAptos")}" class="${inpCls} w-full mt-1 py-3" /></label>
+          <p class="text-xs font-bold text-white pt-1">🔥 Gás (opcional)</p>
+          <label class="block text-[11px] text-slate-400">Consumo na fatura do gás (m³)<input id="csmGg" inputmode="decimal" value="${val("gasGeral")}" class="${inpCls} w-full mt-1 py-3" /></label>
+          <label class="block text-[11px] text-slate-400">Soma das leituras dos apartamentos (m³)<input id="csmGa" inputmode="decimal" value="${val("gasAptos")}" class="${inpCls} w-full mt-1 py-3" /></label>
+          <p class="text-[10px] text-slate-500">O m³ da conta está na fatura (consumo do mês). A soma dos apartamentos está no relatório de leitura que a administradora usa para cobrar os moradores: peça a ela se não tiver.</p>
+          <button type="button" data-csm-ok="1" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Salvar</button><div id="csmMsg"></div>`;
+      };
+      desenhar(ymAdd(hoje, -1));
+      body.addEventListener("change", (e) => { if (e.target.id === "csmYm") desenhar(e.target.value); });
+      body.addEventListener("click", async (e) => {
+        const b = e.target.closest("[data-csm-ok]"); if (!b) return;
+        const ym = document.getElementById("csmYm").value, g = (id) => { const v = csNum(document.getElementById(id).value); return isFinite(v) ? v : null; };
+        const reg = { ym, aguaGeral: g("csmAg"), aguaAptos: g("csmAa"), gasGeral: g("csmGg"), gasAptos: g("csmGa"), em: new Date().toISOString(), por: csQuem() };
+        if (reg.aguaGeral !== null && reg.aguaAptos !== null && reg.aguaAptos > reg.aguaGeral) { document.getElementById("csmMsg").innerHTML = '<p class="text-xs text-rose-300">A soma dos apartamentos não pode ser maior que a conta geral. Confira os números.</p>'; return; }
+        appState.consumoMes = csMes().filter((x) => x.ym !== ym).concat([reg]).sort((a, b2) => a.ym.localeCompare(b2.ym)).slice(-60);
+        await saveState(); renderAll(); renderConsumo();
+        body.innerHTML = `<p class="text-sm font-bold text-emerald-300">✅ ${ymAbr(ym)} salvo.</p>${reg.aguaGeral && reg.aguaAptos !== null ? `<p class="text-xs text-slate-200">Água das áreas comuns: <b>${nf(reg.aguaGeral - reg.aguaAptos, 0)} m³</b> (${Math.round((reg.aguaGeral - reg.aguaAptos) / reg.aguaGeral * 100)}% da conta).</p>` : ""}<button type="button" data-css-x="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Fechar</button>`;
+      });
+    }
+    async function csIA() {
+      const { body } = iaSheet("csIaOv", "Consumo: onde economizar");
+      body.innerHTML = iaCarregando();
+      const prompt = IA_REGRAS + "\n\nCONTEXTO:\n" + iaContexto() + "\n\n" + csResumoIA() +
+        '\n\nTAREFA: como consultor de condomínios, analise o consumo de água, luz e gás das áreas comuns e o resultado da lavanderia, do mercado e do salão. Diga onde está o maior custo, o que parece fora do normal e medidas práticas para economizar (sem obras caras primeiro). Considere que água e gás têm conta única e são cobrados dos moradores por leitura individual, e que os apartamentos têm luz própria.\n\nFORMATO DA RESPOSTA: {"diagnostico":"3 a 5 frases","falta":["dado ou documento a pedir"],"passos":[{"acao":"passo concreto começando com verbo","quem":"Síndico, Subsíndico, Zelador, Conselho, Administradora ou Fornecedor","prazoDias":15}],"atencao":["ponto de atenção"]}\nNo máximo 5 passos, 4 itens em falta e 3 de atenção.';
+      try {
+        const r = iaJson(await iaPedir(prompt, (t) => { body.innerHTML = iaCarregando(t); }, true));
+        body.innerHTML = iaBlocoAnalise(r, "cs");
+        body.onclick = async (e) => { const c = e.target.closest("[data-ia-criar]"); if (!c) return; c.disabled = true; c.textContent = "Criando..."; await iaCriarAcoes((r.passos || []).slice(0, 5), "Consumo de água, luz e gás", "Financeiro"); c.textContent = "✓ Ações criadas no 5W2H"; };
+      } catch (e) { body.innerHTML = `<p class="text-xs text-rose-300">⚠️ ${esc(e.message)}</p>`; }
+    }
+    // Cartão do zelador na Rotina
+    function csZelCard() {
+      const box = document.getElementById("csZelCard"); if (!box) return;
+      const R = csAnalise("agua"), h = R.ult ? (Date.now() - new Date(R.ult.dt)) / 36e5 : null, atrasada = h === null || h > 30;
+      box.innerHTML = `<div class="p-3.5 rounded-xl bg-slate-900 space-y-2" style="border:1px solid ${atrasada ? "#b45309" : "#0e7490"}">
+        <div class="flex items-center justify-between gap-2"><p class="text-xs font-bold" style="color:#7dd3fc">💧 Leitura do hidrômetro geral</p><span class="text-[11px] px-2 py-0.5 rounded-full font-semibold" style="background:${atrasada ? "#422006" : "#083344"};color:${atrasada ? "#fcd34d" : "#a5f3fc"}">${R.ult ? csHa(R.ult.dt) : "sem leituras"}</span></div>
+        <p class="text-[11px] text-slate-400">Anote o número do hidrômetro todo dia, no mesmo horário. Se teve lavagem de pisos, piscina, rega ou outro serviço, marque na leitura.</p>
+        ${R.ult ? `<p class="text-[11px] text-slate-300">Última: <b>${nf(R.ult.v, 1)} m³</b> em ${csQuando(R.ult.dt)}${R.base !== null ? ` • normal: ${nf(R.base)} m³/dia` : ""}</p>` : ""}
+        <button type="button" data-cs-leit="agua" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">📟 Registrar leitura</button></div>`;
+    }
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-cs-leit],[data-cs-sel],[data-cs-mes],[data-cs-del],[data-cs-ia],[data-fin-cs]"); if (!b) return;
+      const ds = b.dataset;
+      if (ds.finCs) return goTab("consumo");
+      if (ds.csLeit) return csLeituraSheet(ds.csLeit);
+      if (ds.csSel) { csMedSel = ds.csSel; return renderConsumo(); }
+      if (ds.csMes) return csMesSheet();
+      if (ds.csIa) return csIA();
+      if (ds.csDel) {
+        const x = csLeit().find((y) => y.id === ds.csDel); if (!x) return;
+        if (!confirm(`Apagar a leitura ${nf(x.v, 1)} de ${csQuando(x.dt)}?`)) return;
+        appState.consumoLeit = csLeit().filter((y) => y.id !== ds.csDel); await saveState(); renderAll(); renderConsumo();
+      }
+    });
+
     // Histórico de navegação: o botão ‹ do topo volta para a tela anterior
     var tabHist = [];
     function goTab(t) { if (activeTabName && activeTabName !== t) tabHist.push(activeTabName); tabHist = tabHist.slice(-10); switchMainTab(t); }
@@ -5568,12 +5847,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       try { localStorage.setItem("cl_novidades", APP_VERSAO); } catch (_) {}
       const restrito = isAnyStaffRestricted();
       const itens = restrito ? [
-        ["Melhorias internas", "Nada muda na sua rotina: as tarefas e os QR codes continuam iguais."]
+        ["Melhorias internas", "Nada muda na sua rotina: as tarefas e os QR codes continuam iguais."],
+        ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
-        ["📥 Importar arquivo .json", "O botão de importar das Finanças agora aceita também o arquivo de finanças do CondoLeve (.json), como o dos extratos de junho a novembro/2026."],
-        ["Saldo que não fecha", "Novo alerta: quando o saldo de abertura de um mês não bate com o fechamento do mês anterior, o app avisa e mostra a diferença."],
-        ["Receitas mais claras", "Chamada extra e repasses de outras contas (luz/água da lavanderia, salão e mercado) aparecem separados da cota."],
-        ["💰 Finanças", "Em Mais → Gestão → Finanças: importe o PDF da prestação de contas (Balancete Comparativo) e a previsão orçamentária da administradora. O app lê, confere as somas e monta tudo."],
+        ["💧 Consumo (Mais → Gestão)", "Água, luz e gás separados: quanto foi pago na conta única, quanto foi cobrado dos moradores e quanto fica para o condomínio. Também o resultado da lavanderia, do mercado e do salão."],
+        ["📟 Leitura do hidrômetro", "O zelador registra o número do hidrômetro geral na tela Rotina e marca quando teve piscina, lavagem de pisos, rega etc. O app mostra o consumo normal por dia, quanto cada serviço gasta a mais e avisa se aparecer consumo fora do normal (vazamento)."],
+        ["m³ das áreas comuns", "Lance por mês o m³ da conta da SAMAE e a soma dos apartamentos: o app calcula a água das áreas comuns em m³, em % e em reais."],
+        ["📥 Arquivo dos extratos atualizado", "Importe o novo arquivo de jun a nov/2026: ele separa os repasses de luz e água da lavanderia, do mercado e do salão. Ele substitui o anterior."],
       ];
       const old = document.getElementById("novOv"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "novOv"; ov.className = "fixed inset-0 flex items-end sm:items-center justify-center"; ov.style.cssText = "z-index:9995;background:rgba(0,0,0,.7)";
@@ -5593,11 +5873,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       { id: "triagem", i: "🏢", l: "Aptos / Triagem", s: "Aptos" }, { id: "planos", i: "📋", l: "Planos 5W2H", s: "5W2H" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
       { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
       { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
-      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da limpeza", s: "Painel" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "financas", i: "💰", l: "Finanças" }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
+      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da limpeza", s: "Painel" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "financas", i: "💰", l: "Finanças" }, { id: "consumo", i: "💧", l: "Consumo" }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
     ];
     const NAV_DEFAULT = ["overview", "equipe", "salao", "moradores"], NAV_MAX = 5;
     try { if (!localStorage.getItem("cl_nav050")) { localStorage.removeItem("clNavTabs"); localStorage.setItem("cl_nav050", "1"); } } catch (_) {}
-    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
+    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
     const navSvg = (id) => NAV_ICON[id] ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAV_ICON[id]}"/></svg>` : null;
     function navGet() {
       if (isAnyStaffRestricted()) return (ROLE_TABS[activeUserRole] || []).slice();
@@ -8942,7 +9222,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function renderAll() {
       painelTick();
-      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); } catch (_) {}
+      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); else if (activeTabName === "consumo") renderConsumo(); } catch (_) {}
+      try { csZelCard(); } catch (_) {}
       document.getElementById("currentWeekLabel").textContent = appState.activeWeek || getWeekKey();
 
       document.getElementById("zeladorHolderLabel").textContent = appState.staffNames.zelador;
