@@ -1897,7 +1897,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 93; const APP_VERSAO = "0.93"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 94; const APP_VERSAO = "0.93.1"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -5597,6 +5597,17 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const u12 = M.slice(-12), tot = (f) => u12.reduce((s, m) => s + (f(m) || 0), 0);
       return { M, u12, tot, ini: u12[0].ym, fim: u12[u12.length - 1].ym, n: u12.length };
     }
+    // Conta fora do normal: mês com conta 30% acima da mediana dos 6 meses anteriores (e mais de R$ 1 mil acima)
+    function csPicos(F, campo) {
+      const out = [];
+      F.M.forEach((m, i) => {
+        const ant = F.M.slice(Math.max(0, i - 6), i).map((x) => x[campo]).filter((v) => v > 0).sort((a, b) => a - b);
+        if (ant.length < 4 || !(m[campo] > 0)) return;
+        const h = Math.floor(ant.length / 2), med = ant.length % 2 ? ant[h] : (ant[h - 1] + ant[h]) / 2;
+        if (m[campo] > med * 1.3 && m[campo] - med > 1000) out.push({ ym: m.ym, v: m[campo], med, m });
+      });
+      return out;
+    }
     // R$ por m³ de água: conta da SAMAE ÷ m³ da própria conta (meses com os dois dados)
     function csPrecoAgua() {
       const F = csFin(); if (!F) return null;
@@ -5632,6 +5643,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         const dias = (Date.now() - new Date(R.ult.dt)) / 864e5;
         if (R.L.length >= 3 && dias > 3) add({ id: "cs_parado_" + md.id, sev: "Leve", titulo: `Leitura do ${md.nome.toLowerCase()} parada`, sub: `última ${csHa(R.ult.dt)}`, oque: "Sem leituras frequentes não dá para saber quanto cada serviço gasta nem pegar um vazamento cedo.", itens: [`Última: ${nf(R.ult.v)} ${md.un} em ${csQuando(R.ult.dt)}${R.ult.quem ? " (" + R.ult.quem + ")" : ""}`], acao: "Combine com o zelador uma leitura por dia, sempre no mesmo horário." });
       });
+      const F6 = csFin();
+      if (F6) {
+        const ult6 = F6.M.slice(-6).map((m) => m.ym), pa = csPicos(F6, "aguaPaga").filter((x) => ult6.includes(x.ym));
+        if (pa.length) add({ id: "cs_pico_agua", sev: "Média", n: pa.length, titulo: `Conta de água fora do normal: ${pa.map((x) => ymAbr(x.ym)).join(", ")}`, sub: pa.map((x) => `${ymAbr(x.ym)}: ${brl2(x.v)} (normal ≈ ${brl2(x.med)})`).join(" • "), oque: "A conta da SAMAE veio bem acima do normal e a cobrança dos apartamentos não subiu junto. O consumo a mais ficou com o condomínio: áreas comuns, vazamento, ou a conta teve leitura estimada, multa ou débito antigo.", itens: pa.map((x) => `${ymAbr(x.ym)}: conta ${brl2(x.v)} • normal ${brl2(x.med)} • cobrado dos moradores ${brl2(x.m.aguaMor + x.m.aguaRep)} • ${x.m.aguaRes < 0 ? "faltou " + brl2(-x.m.aguaRes) : "sobrou " + brl2(x.m.aguaRes)}`), acao: "Pegue a conta da SAMAE desse mês e confira: o m³ consumido, se a leitura foi \"estimada\" ou \"pela média\" e se tem multa ou débito anterior. Se o m³ subiu, compare com os serviços do mês (piscina, lavagem) e peça ao zelador o teste de vazamento." });
+        const pl = csPicos(F6, "luzPaga").filter((x) => ult6.includes(x.ym));
+        if (pl.length) add({ id: "cs_pico_luz", sev: "Leve", n: pl.length, titulo: `Conta de luz fora do normal: ${pl.map((x) => ymAbr(x.ym)).join(", ")}`, sub: pl.map((x) => `${ymAbr(x.ym)}: ${brl2(x.v)} (normal ≈ ${brl2(x.med)})`).join(" • "), oque: "A conta da RGE das áreas comuns veio bem acima do normal.", itens: pl.map((x) => `${ymAbr(x.ym)}: conta ${brl2(x.v)} • normal ${brl2(x.med)}`), acao: "Confira na fatura o kWh consumido e se houve cobrança de meses anteriores. Se o kWh subiu, veja bombas, piscina e iluminação ligadas fora de hora." });
+      }
       const ms = csMes().filter((x) => x.aguaGeral > 0 && x.aguaAptos >= 0).sort((a, b) => a.ym.localeCompare(b.ym)), u = ms[ms.length - 1];
       if (u) { const pc = (u.aguaGeral - u.aguaAptos) / u.aguaGeral * 100; if (pc > 15) add({ id: "cs_comum", sev: pc > 25 ? "Média" : "Leve", titulo: `Água das áreas comuns: ${Math.round(pc)}% da conta`, sub: `${ymAbr(u.ym)}: ${nf(u.aguaGeral - u.aguaAptos, 0)} m³ de ${nf(u.aguaGeral, 0)} m³`, oque: "É a diferença entre o hidrômetro geral (conta da SAMAE) e a soma dos apartamentos: piscina, limpeza, jardim, lavanderia, perdas e vazamentos.", itens: ms.slice(-6).map((x) => `${ymAbr(x.ym)}: ${nf(x.aguaGeral - x.aguaAptos, 0)} m³ (${Math.round((x.aguaGeral - x.aguaAptos) / x.aguaGeral * 100)}%)`), acao: "Compare com as leituras diárias em Consumo: veja quais serviços mais gastam e se há consumo à noite (vazamento)." }); }
       return A;
@@ -5669,7 +5687,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           ${csLinha(aRes >= 0 ? "Arrecadou a mais" : "Ficou para o condomínio pagar", brl2(Math.abs(aRes)) + (aRes < 0 ? " • " + brl2(-aRes / F.n) + "/mês" : ""), aRes >= 0 ? "#86efac" : "#fca5a5", true)}
           <p class="text-[11px] text-slate-400 pt-1">${aRes >= 0 ? "Em dinheiro, o que os moradores pagaram cobriu a conta da SAMAE: a água das áreas comuns já está embutida na cobrança (tarifa ou rateio). Para saber <b>quanto</b> de água as áreas comuns gastam, lance os m³ do mês aqui embaixo." : "Essa diferença é o custo da água das áreas comuns e das perdas, pago pelo caixa do condomínio."}</p>
           ${csBarras(F.u12, (m) => m.aguaPaga, (m) => m.aguaMor + m.aguaRep, "#f87171", "#4ade80")}
-          <p class="text-[10px] text-slate-400"><span style="color:#f87171">■</span> pago à SAMAE <span style="color:#4ade80">■</span> cobrado dos moradores + lavanderia. Mês a mês varia porque a conta e a cobrança não caem no mesmo mês; olhe o total.</p></div>`;
+          <p class="text-[10px] text-slate-400"><span style="color:#f87171">■</span> pago à SAMAE <span style="color:#4ade80">■</span> cobrado dos moradores + lavanderia</p>
+          ${(() => { const pk = new Set(csPicos(F, "aguaPaga").map((x) => x.ym)); return `<p class="text-xs font-bold text-white pt-1">Mês a mês</p><table class="w-full text-[11px]"><tr class="text-slate-400"><th class="text-left p-1">Mês</th><th class="text-right p-1">Conta SAMAE</th><th class="text-right p-1">Cobrado</th><th class="text-right p-1">Diferença</th></tr>${F.u12.slice().reverse().map((m) => `<tr style="border-top:1px solid #1c3657;${pk.has(m.ym) ? "background:#2a1215" : ""}"><td class="p-1 text-slate-200">${ymAbr(m.ym)}${pk.has(m.ym) ? ' <span style="color:#fb923c">▲</span>' : ""}</td><td class="p-1 text-right" style="color:${pk.has(m.ym) ? "#fdba74" : "#e2e8f0"}">${brl2(m.aguaPaga)}</td><td class="p-1 text-right text-slate-200">${brl2(m.aguaMor + m.aguaRep)}</td><td class="p-1 text-right font-bold" style="color:${m.aguaRes < 0 ? "#fca5a5" : "#86efac"}">${m.aguaRes < 0 ? "−" : "+"}${brl2(Math.abs(m.aguaRes))}</td></tr>`).join("")}</table>${pk.size ? '<p class="text-[10px] text-slate-400"><span style="color:#fb923c">▲</span> conta mais de 30% acima do normal dos 6 meses anteriores.</p>' : ""}<p class="text-[10px] text-slate-500">Cobrado = consumo de cada apartamento (leitura) + tarifa de água e esgoto + repasse da lavanderia. Diferença negativa = o condomínio pagou do próprio caixa.</p>`; })()}</div>`;
       } else h += `<div class="card p-3 text-xs text-slate-300">Importe a prestação de contas (ou o arquivo .json) em Finanças para ver quanto é pago e quanto é cobrado de água, luz e gás.</div>`;
       // m³ do mês
       const ms = csMes().filter((x) => x.aguaGeral > 0).sort((a, b) => a.ym.localeCompare(b.ym)).slice(-12);
@@ -5850,6 +5869,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ["Melhorias internas", "Nada muda na sua rotina: as tarefas e os QR codes continuam iguais."],
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["💧 Água mês a mês", "Em Consumo, a tabela mostra para cada mês a conta da SAMAE, o que foi cobrado dos moradores e a diferença. Conta fora do normal fica marcada e vira alerta no Painel."],
         ["💧 Consumo (Mais → Gestão)", "Água, luz e gás separados: quanto foi pago na conta única, quanto foi cobrado dos moradores e quanto fica para o condomínio. Também o resultado da lavanderia, do mercado e do salão."],
         ["📟 Leitura do hidrômetro", "O zelador registra o número do hidrômetro geral na tela Rotina e marca quando teve piscina, lavagem de pisos, rega etc. O app mostra o consumo normal por dia, quanto cada serviço gasta a mais e avisa se aparecer consumo fora do normal (vazamento)."],
         ["m³ das áreas comuns", "Lance por mês o m³ da conta da SAMAE e a soma dos apartamentos: o app calcula a água das áreas comuns em m³, em % e em reais."],
