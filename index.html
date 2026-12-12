@@ -674,7 +674,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="hdrBack" class="hidden" aria-label="Voltar" style="flex:none;width:38px;height:38px;border-radius:19px;border:1px solid #2b4a70;background:#102741;color:#e2e8f0;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <img src="logo-emblema.png" alt="" style="height:34px;width:34px;object-fit:contain;background:#f4f9f2;border-radius:10px;padding:3px" />
         <div class="flex-1 min-w-0">
-          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span class="text-[10px] font-extrabold" style="color:#4ade80">0.91</span> <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
+          <p class="text-[13px] font-bold text-white truncate leading-tight">CondoLeve <span id="hdrVer" class="text-[10px] font-extrabold" style="color:#4ade80"></span> <span class="text-slate-400 font-normal">• Horizon Residence</span></p>
           <p id="hdrQuem" class="text-[10px] text-slate-400 truncate leading-tight">Síndico Samuel · Subsíndico Everson</p>
           <span id="roleModeBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">🔧 Modo Zelador (Acesso Restrito)</span>
         </div>
@@ -696,7 +696,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button id="cloudChkBtn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">☁️ Verificar nuvem</button>
           <button id="logoutBtn" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30">Sair</button>
         </div>
-        <p class="text-[10px] text-slate-500 pt-1">CondoLeve 0.91</p>
+        <p class="text-[10px] text-slate-500 pt-1">CondoLeve <span id="menuVer"></span></p>
       </div>
       <!-- NAVEGAÇÃO SUPERIOR -->
       <nav id="mainNavTabs" class="flex gap-2 overflow-x-auto pt-1 pb-1">
@@ -816,6 +816,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
       <div id="zeladorCockpitBox" class="space-y-4">
         <div id="csZelCard"></div>
+        <div id="eqDiaCard"></div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/40 space-y-2">
             <div class="flex items-center justify-between">
@@ -1457,6 +1458,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-consumo" class="tab-panel hidden space-y-4"><div id="csRoot" class="space-y-3"></div></section>
     <section id="tab-orcamento" class="tab-panel hidden space-y-4"><div id="orcRoot" class="space-y-3"></div></section>
     <section id="tab-acessos" class="tab-panel hidden space-y-4"><div id="acRoot" class="space-y-3"></div></section>
+    <section id="tab-diario" class="tab-panel hidden space-y-4"><div id="diarioRoot" class="space-y-3"></div></section>
     <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
     <section id="tab-planos" class="tab-panel hidden space-y-4">
       <div id="panelSub5w2h" class="space-y-4">
@@ -1660,7 +1662,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="lnClose" class="text-slate-300 text-xl px-3 py-1">✕</button>
       </div>
       <div id="lnGrid" class="space-y-6">
-        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
+        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="diario" class="more-tile"><span>📋</span><span>Diário da equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">MORADORES</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button><button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button><button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button><button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button><button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button><button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="financas" class="more-tile"><span>💰</span><span>Finanças</span></button><button type="button" data-sheet="orcamento" class="more-tile"><span>🧮</span><span>Orçamento</span></button><button type="button" data-sheet="consumo" class="more-tile"><span>💧</span><span>Consumo</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-sheet="acessos" class="more-tile"><span>🔐</span><span>Acessos</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
@@ -1838,7 +1840,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       finMeses: [],
       finOrc: [],
       consumoLeit: [],
-      consumoMes: []
+      consumoMes: [],
+      diarioEquipe: []
     };
 
     let currentUser = null;
@@ -1857,7 +1860,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let unsubscribeFirestore = null;
     // ---- Dados grandes em documentos separados (coleção condoParts): evita o limite de 1 MB por documento e
     //      faz cada aparelho gravar só a parte que mudou (um aparelho não apaga o que o outro salvou em outra área).
-    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes"];
+    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes", "diarioEquipe"];
     let unsubParts = null, partsData = {}, partsJson = {}, partIds = {}, partsReady = false, partsServer = false, partsDenied = false, partsMigrated = false, mainLoaded = false, partsWarned = false;
     function partsFromSnap(qs) {
       const g = {}, ids = {};
@@ -1891,8 +1894,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 99; const APP_VERSAO = "0.95.3"; let mainAppMin = 0, appBlocked = false;
-    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)" };
+    const APP_VER = 101; const APP_VERSAO = "0.96"; let mainAppMin = 0, appBlocked = false;
+    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "cloudChk"; ov.className = "fixed inset-0 z-[220] bg-black/70 flex items-end sm:items-center justify-center";
@@ -2066,7 +2069,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (target === "consumo") renderConsumo();
       if (target === "orcamento") renderOrcamento();
       if (target === "acessos") renderAcessos();
-      if (target === "zeladoria") { try { csZelCard(); } catch (_) {} }
+      if (target === "zeladoria") { try { csZelCard(); eqDiaCard(); } catch (_) {} }
+      if (target === "diario") renderDiario();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -2078,6 +2082,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         document.getElementById("bottomNavBar").classList.add("hidden");
         return;
       }
+      try { const so = isAnyStaffRestricted(); document.getElementById("iaRapBtn").classList.toggle("hidden", so); document.getElementById("cloudChkBtn").classList.toggle("hidden", so); } catch (_) {}
       if (currentUser && !currentUser.isAnonymous && acSessUid !== currentUser.uid) { acSessUid = currentUser.uid; setTimeout(() => acRegistrar("abre"), 0); }
       if (activeUserRole === "sem_acesso") {
         appShell.classList.add("hidden");
@@ -4775,6 +4780,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       try { finAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("fin:", e); }
       try { csAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("consumo:", e); }
       try { if (acPriv()) acAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("acessos:", e); }
+      try { const nv = acPriv() ? eqNovos() : []; if (nv.length) G.push({ id: "eq_diario", sev: "Leve", n: nv.length, titulo: `${nv.length} resumo(s) novo(s) da equipe`, sub: nv.slice(-2).map((x) => `${x.nome || x.email} (${brDate(x.data)}): ${x.resumo || ""}`).join(" • ").slice(0, 160), oque: "A equipe fechou o dia no app: o que fez, o que ficou pendente e o que você precisa saber.", itens: nv.slice(-6).map((x) => `${x.nome || x.email} • ${brDate(x.data)}: ${x.resumo || ""}${(x.pendente || []).length ? " • pendente: " + x.pendente.join(", ") : ""}`), acao: "Abra o Diário da equipe para ler.", tab: "diario", botao: "Abrir o diário", cor: "#60a5fa", peso: 1 }); } catch (e) { console.warn("diário:", e); }
       return G.sort((a, b) => b.peso - a.peso || b.n - a.n);
     }
     let painelTodos = false, painelLast = [];
@@ -5242,7 +5248,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
             ${est ? `<p class="text-[11px] rounded-lg px-2 py-1.5" style="background:#3a1414;color:#fecaca">Passa da verba em ${brl2(m.total - d.verba)}. Mova algum item para um mês mais folgado.</p>` : ""}
           </div>`;
         }).join("")}
-        <p class="text-[10px] text-slate-500">Os custos vêm do campo custo de cada ação do 5W2H e de cada manutenção. Quando as Finanças (0.70) entrarem, o plano passa a comparar com o caixa real.</p>`;
+        <p class="text-[10px] text-slate-500">Os custos vêm do campo custo de cada ação do 5W2H e de cada manutenção. Com as Finanças importadas, o plano também mostra a sobra ou falta média do caixa.</p>`;
     }
     function planoPicker(k, titulo, onPick) {
       const { body } = iaSheet("plPick", titulo);
@@ -6360,7 +6366,196 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <p class="text-[10px] text-slate-500">Se alguém ficar sem acesso por engano: Firebase → Firestore → Dados → coleção "equipe" → apague o documento "acesso".</p></div>`;
     }
 
-    try { document.getElementById("lnVer").textContent = APP_VERSAO; } catch (_) {}
+    // ============ 0.96: ASSISTENTE DA EQUIPE (relatar problema, fechar o dia, dúvidas) + DIÁRIO DA EQUIPE ============
+    const diarioList = () => (appState.diarioEquipe = Array.isArray(appState.diarioEquipe) ? appState.diarioEquipe : []);
+    const eqEmail = () => String((currentUser && currentUser.email) || "").toLowerCase().trim();
+    const eqNome = () => ((document.getElementById("hdrQuem") || {}).textContent || "").split(" • ")[0] || eqEmail();
+    const eqFuncao = () => ({ zeladoria: "zelador", limpeza: "auxiliar de limpeza", gestaolimpeza: "gestão da limpeza", conferente: "conferente do salão" }[activeUserRole] || "síndico");
+    const eqHora = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+    const eqLi = (arr, cor) => arr.length ? `<ul class="space-y-0.5">${arr.map((x) => `<li class="text-[11px]" style="color:${cor || "#cbd5e1"}">• ${esc(x)}</li>`).join("")}</ul>` : "";
+    // O que aconteceu hoje, só com dados da rotina da pessoa
+    function eqFatosHoje() {
+      const t0 = todayIso(), ddmm = t0.slice(8, 10) + "/" + t0.slice(5, 7);
+      const lista = activeUserRole === "limpeza" ? (appState.limpeza || []) : (appState.zeladoria || []);
+      const hoje = lista.filter(isTaskScheduledToday), feitas = hoje.filter((t) => t.done), pend = hoje.filter((t) => !t.done);
+      const qr = (appState.qrLogs || []).filter((q) => String(q.time || "").startsWith(ddmm));
+      const P = typeof parcels !== "undefined" ? parcels : [];
+      const encRec = P.filter((p) => p.receivedAt && isoDay(new Date(p.receivedAt)) === t0), encEnt = P.filter((p) => p.status === "Entregue" && p.checkedAt && isoDay(new Date(p.checkedAt)) === t0);
+      const encAguard = P.filter((p) => p.status === "Recebida");
+      const mud = (appState.moves || []).filter((m) => m.date === t0 && m.status !== "Cancelada");
+      const leit = (typeof csLeit === "function" ? csLeit() : []).filter((x) => x.dt && isoDay(new Date(x.dt)) === t0);
+      const man = (appState.maintItems || []).filter((m) => m.lastDone === t0), manPend = (appState.maintItems || []).filter((m) => m.status !== "Concluída" && m.nextDue && m.nextDue <= t0);
+      const rel = (appState.triageItems || []).filter((x) => x.relatadoPor === eqEmail() && x.createdAt && isoDay(new Date(x.createdAt)) === t0);
+      const ultimo = diarioList().filter((x) => x.email === eqEmail() && x.data < t0).sort((a, b) => b.data.localeCompare(a.data))[0] || null;
+      return { t0, hoje, feitas, pend, qr, encRec, encEnt, encAguard, mud, leit, man, manPend, rel, ultimo };
+    }
+    function eqContexto() {
+      const F = eqFatosHoje(), L = [];
+      L.push(`Hoje: ${brDate(F.t0)}. Função: ${eqFuncao()} (${eqNome()}).`);
+      L.push(`Tarefas de hoje (${F.feitas.length} de ${F.hoje.length} feitas): ` + F.hoje.map((t) => `${t.title} [${t.done ? "feita" : "pendente"}]`).join("; "));
+      if (F.manPend.length) L.push("Manutenções vencidas ou para hoje: " + F.manPend.slice(0, 10).map((m) => `${m.title} (vence ${brDate(m.nextDue)})`).join("; "));
+      L.push(`Encomendas aguardando retirada: ${F.encAguard.length}.`);
+      const amanha = addDays(F.t0, 1), mv = (appState.moves || []).filter((m) => (m.date === F.t0 || m.date === amanha) && m.status !== "Cancelada");
+      if (mv.length) L.push("Mudanças hoje/amanhã: " + mv.map((m) => `${brDate(m.date)} apto ${m.apt} ${m.start || ""}-${m.end || ""}`).join("; "));
+      const rs = (appState.salaoReservas || []).filter((r) => r.status === "Confirmada" && (r.date === F.t0 || r.date === amanha));
+      if (rs.length) L.push("Salão de festas hoje/amanhã: " + rs.map((r) => `${brDate(r.date)} ${r.hora || ""}`).join("; "));
+      if (F.ultimo && (F.ultimo.pendente || []).length) L.push(`Ficou pendente no fechamento de ${brDate(F.ultimo.data)}: ` + F.ultimo.pendente.join("; "));
+      return L.join("\n");
+    }
+    function iaPromptEquipe() {
+      return `Você é o assistente do ${eqFuncao()} do condomínio Horizon Residence (Caxias do Sul/RS). Responda em português do Brasil, curto e prático, como um colega experiente. Use só os dados abaixo e os trechos de atas e convenção, sem inventar. Em serviço elétrico, gás, altura, piscina com produto químico ou risco de acidente, oriente parar, chamar um técnico e avisar o síndico. Não fale de finanças, valores, orçamento, inadimplência nem de dados pessoais de moradores.\n\nDADOS DE HOJE:\n${eqContexto()}\n\n${iaExtra || ""}PERGUNTA DO ${eqFuncao().toUpperCase()}: ${iaQuestion}`;
+    }
+    function eqFaltaHojeHtml() {
+      const F = eqFatosHoje(), l = [];
+      l.push(`<b>Tarefas de hoje:</b> ${F.feitas.length} de ${F.hoje.length} feitas` + (F.pend.length ? eqLi(F.pend.map((t) => t.title)) : " ✅"));
+      if (F.manPend.length) l.push("<b>Manutenções vencidas ou para hoje</b>" + eqLi(F.manPend.slice(0, 8).map((m) => m.title + " (" + brDate(m.nextDue) + ")")));
+      if (F.encAguard.length) l.push(`<b>Encomendas aguardando retirada:</b> ${F.encAguard.length}`);
+      if (F.mud.length) l.push("<b>Mudanças hoje</b>" + eqLi(F.mud.map((m) => "Apto " + m.apt + " " + (m.start || "") + "–" + (m.end || ""))));
+      if (!F.leit.length) l.push("<b>Leitura do hidrômetro:</b> ainda não feita hoje");
+      if (F.ultimo && (F.ultimo.pendente || []).length) l.push(`<b>Ficou pendente em ${brDate(F.ultimo.data)}</b>` + eqLi(F.ultimo.pendente, "#fcd34d"));
+      return l.join("<br>");
+    }
+    // Ditado por voz num campo de texto
+    function eqDitar(campo, btn) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Este navegador não permite ditar por voz aqui. Use o microfone do teclado do celular.");
+      if (btn._rec) { try { btn._rec.stop(); } catch (_) {} return; }
+      const r = new SR(); r.lang = "pt-BR"; r.interimResults = true; r.continuous = false;
+      const base = campo.value ? campo.value.trim() + " " : "";
+      r.onstart = () => { btn._rec = r; btn.textContent = "⏹️ Parar"; btn.style.background = "#b91c1c"; };
+      r.onresult = (ev) => { let t = ""; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; campo.value = base + t.trim(); };
+      r.onerror = (ev) => { if (ev.error !== "aborted") alert("Não foi possível usar a voz (" + ev.error + "). Use o microfone do teclado."); };
+      r.onend = () => { btn._rec = null; btn.textContent = "🎙️ Falar"; btn.style.background = ""; };
+      try { r.start(); } catch (e) { alert("Não foi possível iniciar o microfone: " + e.message); }
+    }
+    // 🎙️ Relatar problema: a IA organiza o relato e ele vai para a Triagem do síndico
+    function eqRelatar() {
+      const { body } = csSheet("eqRelOv", "RELATAR PROBLEMA", "O que aconteceu?");
+      let foto = "";
+      const desenhar = () => {
+        body.innerHTML = `<p class="text-[11px] text-slate-400">Fale ou escreva o que viu, onde e desde quando. Ex.: "vazamento no teto da garagem G2, perto da vaga 15, desde ontem".</p>
+          <textarea id="eqRelTx" rows="4" class="${inpCls} w-full py-2 text-sm" placeholder="Descreva o problema"></textarea>
+          <div class="grid grid-cols-2 gap-2"><button type="button" data-eqr-mic="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">🎙️ Falar</button><label class="btn-secondary py-3 rounded-xl text-xs font-bold text-center cursor-pointer">📷 Foto (opcional)<input id="eqRelFoto" type="file" accept="image/*" capture="environment" class="hidden" /></label></div>
+          <div id="eqRelFotoPrev"></div>
+          <button type="button" data-eqr-ok="1" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Organizar e revisar</button><div id="eqRelOut"></div>`;
+      };
+      desenhar();
+      body.addEventListener("change", async (e) => {
+        if (e.target.id !== "eqRelFoto" || !e.target.files[0]) return;
+        try { foto = await compressCameraFile(e.target.files[0], 900, 0.6); document.getElementById("eqRelFotoPrev").innerHTML = `<img src="${foto}" alt="Foto do problema" class="max-h-40 rounded-lg" />`; } catch (_) { alert("Não consegui ler a foto."); }
+      });
+      body.addEventListener("click", async (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.eqrMic) return eqDitar(document.getElementById("eqRelTx"), b);
+        if (b.dataset.eqrEnviar) {
+          const R = JSON.parse(b.dataset.eqrEnviar), urg = /alta/i.test(R.urgencia) ? "alta" : /baixa/i.test(R.urgencia) ? "baixa" : "média", dias = urg === "alta" ? 1 : urg === "baixa" ? 7 : 3, now = new Date();
+          const sn = appState.staffNames || {};
+          if (!Array.isArray(appState.triageItems)) appState.triageItems = [];
+          appState.triageItems.unshift({ id: "tr_eq_" + Date.now(), category: "Ocorrência da Equipe", apartment: "Área Comum (Sem Apto)", complainantApt: "", area: R.local || R.categoria || "Áreas comuns", draft: `[${eqNome()}] ${R.titulo}`, aiClassification: `${R.categoria || "Outros"} • urgência ${urg}`, who: "Síndico (" + (sn.sindico || "Samuel") + ")", daysToResolve: dias, createdAt: now.toISOString(), dueDate: new Date(now.getTime() + dias * 864e5).toISOString(), actionNote: R.descricao + (R.sugestao ? "\nSugestão: " + R.sugestao : "") + "\nRelatado por " + eqNome() + " (" + eqFuncao() + ") em " + now.toLocaleString("pt-BR"), status: "Pendente Síndico", photoData: foto, origem: "equipe", relatadoPor: eqEmail() });
+          b.disabled = true; b.textContent = "Enviando...";
+          await saveState(); renderAll();
+          body.innerHTML = `<p class="text-sm font-bold text-emerald-300">✅ Enviado ao síndico</p><p class="text-xs text-slate-300">"${esc(R.titulo)}" • urgência ${urg}. Ele aparece na Triagem do síndico e no seu "Meu dia".</p><button type="button" data-css-x="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Fechar</button>`;
+          return;
+        }
+        if (!b.dataset.eqrOk) return;
+        const tx = (document.getElementById("eqRelTx").value || "").trim();
+        if (tx.length < 5) return alert("Descreva o problema (pode falar no 🎙️).");
+        const out = document.getElementById("eqRelOut"); b.disabled = true;
+        let R = null;
+        try {
+          const prompt = `Organize o relato do ${eqFuncao()} de um condomínio para virar um chamado do síndico. Não invente nada que não esteja no relato.\nRELATO: ${tx}\n\nResponda SOMENTE com JSON: {"titulo":"até 60 letras","local":"onde (ou vazio)","categoria":"Hidráulica, Elétrica, Elevador, Portão, Limpeza, Segurança, Estrutura, Jardim, Piscina, Gás ou Outros","urgencia":"alta, média ou baixa","descricao":"o relato em 1 a 3 frases claras","sugestao":"primeira providência segura (ou vazio)"}`;
+          R = iaJson(await iaPedir(prompt, (t) => { out.innerHTML = `<p class="text-xs text-slate-300">${esc(t)}</p>`; }, true));
+        } catch (er) { console.warn("relato sem IA:", er); }
+        if (!R || !R.titulo) R = { titulo: tx.slice(0, 60), local: "", categoria: "Outros", urgencia: "média", descricao: tx, sugestao: "" };
+        R.descricao = R.descricao || tx;
+        b.disabled = false;
+        out.innerHTML = `<div class="card p-3 space-y-1 mt-1"><p class="text-sm font-bold text-white">${esc(R.titulo)}</p><p class="text-[11px] text-slate-400">${esc(R.categoria || "Outros")}${R.local ? " • " + esc(R.local) : ""} • urgência <b style="color:${/alta/i.test(R.urgencia) ? "#fca5a5" : /baixa/i.test(R.urgencia) ? "#93c5fd" : "#fcd34d"}">${esc(R.urgencia || "média")}</b></p><p class="text-xs text-slate-200">${esc(R.descricao)}</p>${R.sugestao ? `<p class="text-[11px]" style="color:#7dd3fc">👉 ${esc(R.sugestao)}</p>` : ""}</div>
+          <button type="button" data-eqr-enviar="${esc(JSON.stringify(R))}" class="btn-primary w-full py-3 rounded-xl text-sm font-bold mt-2">Enviar ao síndico</button><p class="text-[10px] text-slate-500">Se algo ficou errado, corrija o texto acima e toque em "Organizar e revisar" de novo.</p>`;
+      });
+    }
+    // 📋 Fechar o dia: resumo curto fica salvo no app (para a pessoa e para o síndico)
+    function eqFechar() {
+      const F = eqFatosHoje(), { body } = csSheet("eqFimOv", "FECHAR O DIA", "Resumo de " + brDate(F.t0));
+      const jaFechado = diarioList().find((x) => x.email === eqEmail() && x.data === F.t0);
+      body.innerHTML = `<div class="card p-3 space-y-1"><p class="text-xs text-slate-200">✅ Tarefas: <b>${F.feitas.length} de ${F.hoje.length}</b> • 📍 Áreas com QR: <b>${F.qr.length}</b> • 📦 Encomendas: <b>${F.encRec.length}</b> recebidas, <b>${F.encEnt.length}</b> entregues • 💧 Hidrômetro: <b>${F.leit.length ? "lido" : "não lido"}</b>${F.mud.length ? ` • 🚚 Mudanças: <b>${F.mud.length}</b>` : ""}${F.rel.length ? ` • 🎙️ Relatos: <b>${F.rel.length}</b>` : ""}</p>${F.pend.length ? `<p class="text-[11px] text-amber-300 pt-1">Pendentes:</p>${eqLi(F.pend.map((t) => t.title), "#fcd34d")}` : ""}</div>
+        <label class="block text-[11px] text-slate-400">Quer acrescentar algo? (opcional: o que faltou, o que precisa comprar, algo para o síndico saber)<textarea id="eqFimNota" rows="3" class="${inpCls} w-full mt-1 py-2 text-sm">${esc((jaFechado && jaFechado.nota) || "")}</textarea></label>
+        <button type="button" data-eqf-mic="1" class="btn-secondary w-full py-2.5 rounded-xl text-xs font-bold">🎙️ Falar</button>
+        <button type="button" data-eqf-ok="1" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">${jaFechado ? "Refazer o fechamento" : "Fechar o dia"}</button><div id="eqFimOut"></div>`;
+      body.addEventListener("click", async (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.eqfMic) return eqDitar(document.getElementById("eqFimNota"), b);
+        if (!b.dataset.eqfOk) return;
+        b.disabled = true;
+        const nota = (document.getElementById("eqFimNota").value || "").trim(), out = document.getElementById("eqFimOut");
+        const feito = [...F.feitas.map((t) => t.title), ...F.man.map((m) => "Manutenção: " + m.title), ...(F.encRec.length ? [F.encRec.length + " encomenda(s) recebida(s)"] : []), ...(F.encEnt.length ? [F.encEnt.length + " encomenda(s) entregue(s)"] : []), ...(F.leit.length ? ["Leitura do hidrômetro"] : []), ...F.rel.map((x) => "Relatou: " + String(x.draft || "").replace(/^\[[^\]]*\]\s*/, ""))];
+        const pendente = F.pend.map((t) => t.title);
+        let resumo = `${F.feitas.length} de ${F.hoje.length} tarefas feitas` + (F.encRec.length ? `, ${F.encRec.length} encomenda(s) recebida(s)` : "") + (F.leit.length ? ", hidrômetro lido" : "") + (pendente.length ? `. Ficaram ${pendente.length} pendente(s).` : ". Tudo feito."), atencao = [], ia = false;
+        try {
+          const prompt = `Escreva o resumo do fim do dia do ${eqFuncao()} de um condomínio para o síndico. Use só os fatos abaixo e a observação dele. Não invente.\n\nFATOS DE HOJE (${brDate(F.t0)}):\nFeito: ${feito.join("; ") || "nada registrado"}\nPendente: ${pendente.join("; ") || "nada"}\nÁreas conferidas por QR: ${F.qr.map((q) => q.areaName).join(", ") || "nenhuma"}\nMudanças hoje: ${F.mud.length}\nObservação do ${eqFuncao()}: ${nota || "nenhuma"}\n\nResponda SOMENTE com JSON: {"resumo":"2 frases curtas","atencao":["ponto que o síndico precisa saber, só se houver"]}`;
+          const R = iaJson(await iaPedir(prompt, (t) => { out.innerHTML = `<p class="text-xs text-slate-300">${esc(t)}</p>`; }, true));
+          if (R && R.resumo) { resumo = String(R.resumo); atencao = (Array.isArray(R.atencao) ? R.atencao : []).map(String).filter(Boolean).slice(0, 4); ia = true; }
+        } catch (er) { console.warn("fechamento sem IA:", er); }
+        const reg = { id: "dia_" + F.t0 + "_" + eqEmail(), data: F.t0, email: eqEmail(), nome: eqNome(), role: activeUserRole, resumo, feito, pendente, atencao, nota, fatos: { tarefas: [F.feitas.length, F.hoje.length], qr: F.qr.length, encRec: F.encRec.length, encEnt: F.encEnt.length, leitura: F.leit.length > 0, mud: F.mud.length, relatos: F.rel.length }, em: new Date().toISOString(), ia };
+        appState.diarioEquipe = diarioList().filter((x) => x.id !== reg.id).concat([reg]).sort((a, b) => String(a.em).localeCompare(String(b.em))).slice(-400);
+        await saveState(); renderAll();
+        body.innerHTML = `<p class="text-sm font-bold text-emerald-300">✅ Dia fechado</p><div class="card p-3 space-y-1"><p class="text-xs text-slate-200">${esc(resumo)}</p>${pendente.length ? `<p class="text-[11px] text-amber-300 pt-1">Fica pendente para amanhã:</p>${eqLi(pendente, "#fcd34d")}` : ""}${atencao.length ? eqLi(atencao, "#fdba74") : ""}</div><p class="text-[11px] text-slate-400">O síndico vê este resumo no Diário da equipe. Amanhã as pendências aparecem no seu "Meu dia".</p><button type="button" data-css-x="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Fechar</button>`;
+      });
+    }
+    function eqHistorico(email) {
+      const L = diarioList().filter((x) => !email || x.email === email).sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 20);
+      const { body } = csSheet("eqHistOv", "DIÁRIO", email ? "Meus resumos" : "Resumos da equipe");
+      body.innerHTML = L.length ? L.map(eqCardHtml).join("") : '<p class="text-xs text-slate-400">Ainda não há resumos.</p>';
+    }
+    function eqCardHtml(x, novo) {
+      const f = x.fatos || {}, ch = [f.tarefas ? `✅ ${f.tarefas[0]}/${f.tarefas[1]} tarefas` : "", f.qr ? `📍 ${f.qr} QR` : "", f.encRec ? `📦 ${f.encRec} receb.` : "", f.encEnt ? `📦 ${f.encEnt} entreg.` : "", f.leitura ? "💧 hidrômetro" : "", f.mud ? `🚚 ${f.mud} mudança(s)` : "", f.relatos ? `🎙️ ${f.relatos} relato(s)` : ""].filter(Boolean);
+      return `<div class="card p-3 space-y-1.5" style="${novo ? "border-color:#3c6fa8" : ""}"><div class="flex items-start justify-between gap-2"><p class="text-xs font-bold text-white">${esc(x.nome || x.email)} <span class="text-slate-400 font-normal">• ${esc(({ zeladoria: "Zelador", limpeza: "Limpeza", gestaolimpeza: "Gestão da limpeza", conferente: "Conferente" })[x.role] || x.role || "")}</span></p><span class="text-[10px] text-slate-400 shrink-0">${brDate(x.data)} ${eqHora(x.em)}${novo ? ' <b style="color:#7dd3fc">novo</b>' : ""}</span></div>
+        <p class="text-xs text-slate-200">${esc(x.resumo || "")}</p>
+        ${ch.length ? `<p class="text-[10px] text-slate-400">${ch.join(" • ")}</p>` : ""}
+        ${(x.pendente || []).length ? `<p class="text-[11px] text-amber-300">Ficou pendente:</p>${eqLi(x.pendente, "#fcd34d")}` : ""}
+        ${(x.atencao || []).length ? eqLi(x.atencao.map((a) => "⚠️ " + a), "#fdba74") : ""}
+        ${x.nota ? `<p class="text-[11px] text-slate-300">💬 ${esc(x.nota)}</p>` : ""}</div>`;
+    }
+    // Cartão "Meu dia" na tela do zelador
+    function eqDiaCard() {
+      const box = document.getElementById("eqDiaCard"); if (!box) return;
+      const F = eqFatosHoje(), fechado = diarioList().find((x) => x.email === eqEmail() && x.data === F.t0);
+      const meus = (appState.triageItems || []).filter((x) => x.relatadoPor === eqEmail()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const abertos = meus.filter((x) => !/conclu|resolvid|arquiv/i.test(String(x.status || "")));
+      box.innerHTML = `<div class="p-3.5 rounded-xl bg-slate-900 space-y-2" style="border:1px solid #2b4a70">
+        <div class="flex items-center justify-between gap-2"><p class="text-xs font-bold" style="color:#7dd3fc">📋 Meu dia</p><span class="text-[11px] px-2 py-0.5 rounded-full font-semibold" style="background:${fechado ? "#0b3324" : "#102741"};color:${fechado ? "#86efac" : "#cbd5e1"}">${fechado ? "fechado às " + eqHora(fechado.em) : "em andamento"}</span></div>
+        <p class="text-[11px] text-slate-300">✅ ${F.feitas.length} de ${F.hoje.length} tarefas • 📦 ${F.encRec.length} encomenda(s) hoje • 💧 hidrômetro ${F.leit.length ? "lido" : "não lido"}</p>
+        ${F.ultimo && (F.ultimo.pendente || []).length && !fechado ? `<div class="rounded-lg p-2" style="background:#2a2208;border:1px solid #5c4a10"><p class="text-[11px] font-bold text-amber-300">Ficou pendente em ${brDate(F.ultimo.data)}</p>${eqLi(F.ultimo.pendente, "#fde68a")}</div>` : ""}
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-eq="relatar" class="btn-secondary py-3 rounded-xl text-xs font-bold">🎙️ Relatar problema</button><button type="button" data-eq="fechar" class="btn-primary py-3 rounded-xl text-xs font-bold">📋 ${fechado ? "Refazer fechamento" : "Fechar o dia"}</button></div>
+        ${meus.length ? `<p class="text-[11px] text-slate-400">Meus relatos: ${abertos.length} aberto(s)${meus[0] ? ` • último: "${esc(String(meus[0].draft || "").replace(/^\[[^\]]*\]\s*/, ""))}" (${esc(meus[0].status || "")})` : ""}</p>` : ""}
+        <button type="button" data-eq="hist" class="text-[11px] text-sky-300 underline">Ver meus resumos</button></div>`;
+    }
+    // Diário da equipe (síndico)
+    let eqFiltro = "";
+    function renderDiario() {
+      const root = document.getElementById("diarioRoot"); if (!root) return;
+      let visto = ""; try { visto = localStorage.getItem("cl_diario_visto") || ""; } catch (_) {}
+      const L = diarioList().slice().sort((a, b) => String(b.em).localeCompare(String(a.em)));
+      const pessoas = [...new Map(L.map((x) => [x.email, x.nome || x.email])).entries()];
+      const F = eqFiltro ? L.filter((x) => x.email === eqFiltro) : L;
+      const rel = (appState.triageItems || []).filter((x) => x.origem === "equipe" && !/conclu|resolvid|arquiv/i.test(String(x.status || "")));
+      root.innerHTML = `<div><h2 class="text-lg font-extrabold text-white">Diário da equipe</h2><p class="text-xs text-slate-400">Resumo de fim de dia e relatos de problema da equipe</p></div>
+        ${rel.length ? `<div class="card p-3 space-y-1" style="border-color:#b45309"><p class="text-xs font-bold text-white">🎙️ ${rel.length} relato(s) da equipe em aberto</p>${eqLi(rel.slice(0, 6).map((x) => String(x.draft || "") + " • " + String(x.aiClassification || "")), "#fde68a")}<button type="button" data-dia-tri="1" class="text-[11px] text-sky-300 underline">Abrir na Triagem</button></div>` : ""}
+        ${pessoas.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1" data-noswipe><button type="button" data-dia-f="" class="ai-chip" style="${!eqFiltro ? "border-color:#4ade80" : ""}">Todos</button>${pessoas.map(([e, n]) => `<button type="button" data-dia-f="${esc(e)}" class="ai-chip" style="${eqFiltro === e ? "border-color:#4ade80" : ""}">${esc(n)}</button>`).join("")}</div>` : ""}
+        ${F.length ? F.slice(0, 60).map((x) => eqCardHtml(x, visto && String(x.em) > visto)).join("") : '<div class="card p-3 text-xs text-slate-300">Ainda não há resumos. O zelador fecha o dia pelo cartão "📋 Meu dia", na tela Hoje dele.</div>'}`;
+      try { if (L[0]) localStorage.setItem("cl_diario_visto", String(L[0].em)); } catch (_) {}
+    }
+    function eqNovos() { let v = ""; try { v = localStorage.getItem("cl_diario_visto") || ""; } catch (_) {} return diarioList().filter((x) => !v || String(x.em) > v); }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-eq],[data-dia-f],[data-dia-tri]"); if (!b) return;
+      const ds = b.dataset;
+      if (ds.eq === "relatar") return eqRelatar();
+      if (ds.eq === "fechar") return eqFechar();
+      if (ds.eq === "hist") return eqHistorico(eqEmail());
+      if (ds.diaTri) return goTab("triagem");
+      if (ds.diaF !== undefined) { eqFiltro = ds.diaF; return renderDiario(); }
+    });
+
+    try { document.getElementById("lnVer").textContent = APP_VERSAO; document.getElementById("hdrVer").textContent = APP_VERSAO; document.getElementById("menuVer").textContent = APP_VERSAO; } catch (_) {}
     // Histórico de navegação: o botão ‹ do topo volta para a tela anterior
     var tabHist = [];
     function goTab(t) { if (activeTabName && activeTabName !== t) tabHist.push(activeTabName); tabHist = tabHist.slice(-10); switchMainTab(t); }
@@ -6380,8 +6575,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const itens = restrito ? [
         ["Melhorias internas", "Nada muda na sua rotina: as tarefas e os QR codes continuam iguais."],
         ["🔐 Segurança", "Para proteger a sua conta, o app registra em qual aparelho e em que horário você entra. Não use o seu login em outro celular nem passe a senha para outra pessoa."],
+        ...(isZeladorRestricted() ? [["📋 Meu dia", "Na tela Hoje: veja o que já fez e o que ficou pendente. Toque em 🎙️ Relatar problema para avisar o síndico falando, e em 📋 Fechar o dia no fim do expediente."]] : []),
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["📋 Diário da equipe (Mais → Operação)", "O zelador fecha o dia no app e você lê aqui um resumo curto: o que ele fez, o que ficou pendente e o que precisa saber. Resumo novo aparece no Painel."],
+        ["🎙️ Relatos do zelador", "O zelador fala o problema e a IA monta o chamado (local, urgência, primeira providência), que cai direto na sua Triagem."],
+        ["Assistente do zelador", "A IA do zelador agora só usa a rotina dele (tarefas, encomendas, mudanças e regras), sem finanças nem dados de moradores. Os botões de IA rápida e Verificar nuvem saíram do menu dele."],
+        ["Versão certa no topo", "O topo da tela agora mostra sempre a versão instalada."],
         ["🛡️ Trava no servidor", "Em Mais → Acessos: ligando a trava, o próprio Firebase só aceita os e-mails da sua lista de Usuários. Conta fora da lista não lê nem grava nada, nem por fora do app. A lista acompanha sozinha a de Usuários."],
         ["🔧 IA mais estável", "Quando a IA devolve a resposta com o formato quebrado, o app agora conserta sozinho ou pede de novo, em vez de mostrar erro."],
         ["🎉 Inventário do salão conferido", "Em Salão → Inventário, toque em \"Atualizar o inventário do salão\" para usar a lista conferida: churrasqueira (2), cozinha e louças (8), salão e sinuca (12) e 5 testes de funcionamento."],
@@ -6412,7 +6612,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     document.querySelector("[data-sheet-nov]").addEventListener("click", () => { closeMoreSheet(); showNovidades(true); });
 
     const NAV_ALL = [
-      { id: "overview", i: "📊", l: "Painel" }, { id: "zeladoria", i: "✅", l: "Rotina" }, { id: "limpeza", i: "🧹", l: "Limpeza" }, { id: "salao", i: "🎉", l: "Salão" },
+      { id: "overview", i: "📊", l: "Painel" }, { id: "zeladoria", i: "✅", l: "Rotina" }, { id: "diario", i: "📋", l: "Diário da equipe", s: "Diário" }, { id: "limpeza", i: "🧹", l: "Limpeza" }, { id: "salao", i: "🎉", l: "Salão" },
       { id: "triagem", i: "🏢", l: "Aptos / Triagem", s: "Aptos" }, { id: "planos", i: "📋", l: "Planos 5W2H", s: "5W2H" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
       { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
       { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
@@ -6420,7 +6620,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     ];
     const NAV_DEFAULT = ["overview", "equipe", "salao", "moradores"], NAV_MAX = 5;
     try { if (!localStorage.getItem("cl_nav050")) { localStorage.removeItem("clNavTabs"); localStorage.setItem("cl_nav050", "1"); } } catch (_) {}
-    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", orcamento: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1", acessos: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 15v2", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
+    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", orcamento: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1", acessos: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 15v2", diario: "M7 3h10v18H7zM10 8h4M10 12h4M10 16h2", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
     const navSvg = (id) => NAV_ICON[id] ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAV_ICON[id]}"/></svg>` : null;
     function navGet() {
       if (isAnyStaffRestricted()) return (ROLE_TABS[activeUserRole] || []).slice();
@@ -6549,7 +6749,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const rs = (appState.salaoReservas || []).filter((r) => r.status === "Confirmada" && r.date >= t0).sort((a, b) => a.date.localeCompare(b.date));
       const mv = (appState.moves || []).filter((m) => (m.status === "Agendada" || m.status === "Em andamento") && m.date >= t0).sort((a, b) => a.date.localeCompare(b.date));
       const li = (arr) => "<ul class='list-disc list-inside space-y-0.5'>" + arr.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
-      if (has("resumo", "hoje", "agenda", "pendenc", "atencao", "o que preciso", "como estamos")) {
+      const equipe = isAnyStaffRestricted();
+      if (equipe && has("resumo", "hoje", "agenda", "pendenc", "falta", "o que preciso", "atencao")) out.push(eqFaltaHojeHtml());
+      if (!equipe && has("resumo", "hoje", "agenda", "pendenc", "atencao", "o que preciso", "como estamos")) {
         const l = [];
         if (atr.length) l.push("🔧 " + atr.length + " manutenção(ões) atrasada(s)" + (hoje.length ? " e " + hoje.length + " para hoje" : ""));
         else if (hoje.length) l.push("🔧 " + hoje.length + " manutenção(ões) para hoje");
@@ -6563,7 +6765,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }
       if (has("manuten", "atrasad", "preventiv", "corretiv")) out.push("<b>Manutenção</b>" + (atr.length ? li(atr.slice(0, 8).map((m) => esc(m.title) + " — " + (-daysTo(m.nextDue)) + " dia(s) de atraso")) : "<br>Nenhuma atrasada. ✅") + (hoje.length ? "<br>Para hoje: " + hoje.map((m) => esc(m.title)).join("; ") : ""));
       if (has("encomend", "entrega", "pacote")) out.push("<b>Encomendas</b>" + (pend.length ? li(pend.slice(0, 10).map((p) => "Apto " + esc(p.apartment) + " — recebida em " + brDate((p.receivedAt || "").slice(0, 10)))) : "<br>Nenhuma aguardando retirada."));
-      if (has("sugest", "solicit", "reclam", "morador mandou", "urgente")) out.push("<b>Solicitações dos moradores</b><br>" + vi.length + " aberta(s), " + urg.length + " urgente(s)." + (urg.length ? li(urg.slice(0, 5).map((i) => esc(i.assunto || i.tipo) + " (" + esc(i.cat || "") + ")")) : ""));
+      if (!equipe && has("sugest", "solicit", "reclam", "morador mandou", "urgente")) out.push("<b>Solicitações dos moradores</b><br>" + vi.length + " aberta(s), " + urg.length + " urgente(s)." + (urg.length ? li(urg.slice(0, 5).map((i) => esc(i.assunto || i.tipo) + " (" + esc(i.cat || "") + ")")) : ""));
       if (has("reserva", "salao", "festa", "check")) out.push("<b>Salão de festas</b>" + (rs.length ? li(rs.slice(0, 8).map((r) => brDate(r.date) + " — apto " + esc(r.apt) + (r.hora ? " (" + esc(r.hora) + ")" : ""))) : "<br>Nenhuma reserva futura na agenda."));
       if (has("mudanca", "mudar", "garagem")) out.push("<b>Mudanças agendadas</b>" + (mv.length ? li(mv.slice(0, 8).map((m) => brDate(m.date) + " — apto " + esc(m.apt) + " (" + esc(m.start || "") + "–" + esc(m.end || "") + ")")) : "<br>Nenhuma agendada."));
       return out;
@@ -6586,20 +6788,21 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       let pn = document.getElementById("aiPanel");
       if (!pn) {
         pn = document.createElement("div"); pn.id = "aiPanel";
-        const chips = [["📋 Resumo de hoje", "resumo de hoje"], ["📦 Encomendas", "encomendas aguardando"], ["🔧 Manutenção atrasada", "manutenção atrasada"], ["💡 Solicitações urgentes", "solicitações urgentes"], ["🎉 Reservas do salão", "reservas do salão"], ["🚚 Mudanças", "mudanças agendadas"]];
+        const chips = isAnyStaffRestricted() ? [["🎙️ Relatar problema", "__relatar"], ["📋 Fechar o dia", "__fechar"], ["✅ O que falta hoje", "o que falta hoje"], ["📦 Encomendas", "encomendas aguardando"], ["🚚 Mudanças", "mudanças agendadas"], ["📖 Regras de mudança", "regras de mudança"]] : [["📋 Resumo de hoje", "resumo de hoje"], ["📦 Encomendas", "encomendas aguardando"], ["🔧 Manutenção atrasada", "manutenção atrasada"], ["💡 Solicitações urgentes", "solicitações urgentes"], ["🎉 Reservas do salão", "reservas do salão"], ["🚚 Mudanças", "mudanças agendadas"]];
         pn.innerHTML = `<div class="ai-sheet"><div class="flex items-center justify-between px-4 pt-3"><div class="flex items-center gap-2"><img src="logo-emblema.png" alt="" style="height:26px;width:auto;background:#f4f9f2;border-radius:8px;padding:2px" /><div><p class="text-sm font-bold text-white leading-tight">Assistente CondoLeve</p><p class="text-[10px] text-slate-400 leading-tight">Responde com os dados do app, as atas e as decisões</p></div></div><button type="button" id="aiClose" class="text-slate-300 text-xl px-2">✕</button></div>
-          <div id="aiLog"><div class="ai-a">Olá! Pergunte sobre encomendas, manutenção, solicitações, reservas, mudanças ou "isso já foi decidido em ata?". Também posso levar a pergunta ao Gemini com o contexto do condomínio.</div></div>
+          <div id="aiLog"><div class="ai-a">${isAnyStaffRestricted() ? "Olá! Pergunte o que falta hoje, sobre encomendas, mudanças ou regras do condomínio. Para avisar o síndico de um problema, toque em 🎙️ Relatar problema; no fim do expediente, em 📋 Fechar o dia." : 'Olá! Pergunte sobre encomendas, manutenção, solicitações, reservas, mudanças ou "isso já foi decidido em ata?". Também posso levar a pergunta ao Gemini com o contexto do condomínio.'}</div></div>
           <div class="flex gap-2 overflow-x-auto px-3 pb-2" data-noswipe>${chips.map((c) => `<button type="button" class="ai-chip" data-ai-chip="${esc(c[1])}">${c[0]}</button>`).join("")}</div>
           <div class="flex items-center gap-2 px-3" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))"><input id="aiInput" class="flex-1 rounded-full bg-[#12294a] border border-[#21426b] px-4 py-2.5 text-sm text-white" placeholder="Pergunte ao CondoLeve..." autocomplete="off" /><button type="button" id="aiMic" class="rounded-full px-3 py-2.5 bg-[#12294a] border border-[#21426b] text-base">🎤</button><button type="button" id="aiSend" class="rounded-full px-4 py-2.5 text-sm font-bold text-white" style="background:#0a805c">➤</button></div></div>`;
         document.body.appendChild(pn);
         const log = pn.querySelector("#aiLog"), inp = pn.querySelector("#aiInput");
         const ask = async (q) => {
           q = (q || "").trim(); if (!q) return; inp.value = "";
+          if (q === "__relatar" || q === "__fechar") { pn.remove(); return q === "__relatar" ? eqRelatar() : eqFechar(); }
           log.insertAdjacentHTML("beforeend", `<div class="ai-q">${esc(q)}</div>`);
           const slot = document.createElement("div"); slot.className = "ai-a"; slot.textContent = "Consultando os dados..."; log.appendChild(slot); log.scrollTop = log.scrollHeight;
           let r; try { r = await assistAnswer(q); } catch (e) { r = { html: "Não consegui consultar agora: " + esc(e.message), hits: [] }; }
           slot.innerHTML = r.html + `<div class="flex gap-2 mt-2"><button type="button" class="ai-chip" data-ai-gem>✨ Perguntar ao Gemini</button><button type="button" class="ai-chip" data-ai-here>⚡ Responder aqui</button></div><div data-ai-out class="mt-2"></div>`;
-          const prep = () => { iaMode = "livre"; iaQuestion = q; iaExtra = (r.hits && r.hits.length ? "TRECHOS DE ATAS RELEVANTES:\n" + r.hits.map((h) => "[" + h.d.cat + (h.d.data ? " " + brDate(h.d.data) : "") + "] " + h.c).join("\n") + "\n\n" : "") + (r.decs && r.decs.length ? "DECISÕES REGISTRADAS:\n" + r.decs.map((d) => "- " + d.assunto + " | " + d.decisao + " | " + d.vigencia).join("\n") + "\n\n" : "") + (r.picks && r.picks.length ? "DOCUMENTOS COMPLETOS (use-os para responder):\n" + docCtx(r.picks, 45000) + "\n\n" : ""); return iaPrompt(); };
+          const prep = () => { iaMode = "livre"; iaQuestion = q; iaExtra = (r.hits && r.hits.length ? "TRECHOS DE ATAS RELEVANTES:\n" + r.hits.map((h) => "[" + h.d.cat + (h.d.data ? " " + brDate(h.d.data) : "") + "] " + h.c).join("\n") + "\n\n" : "") + (r.decs && r.decs.length ? "DECISÕES REGISTRADAS:\n" + r.decs.map((d) => "- " + d.assunto + " | " + d.decisao + " | " + d.vigencia).join("\n") + "\n\n" : "") + (r.picks && r.picks.length ? "DOCUMENTOS COMPLETOS (use-os para responder):\n" + docCtx(r.picks, 45000) + "\n\n" : ""); return isAnyStaffRestricted() ? iaPromptEquipe() : iaPrompt(); };
           slot.querySelector("[data-ai-gem]").addEventListener("click", async () => { const v = prep(); try { await navigator.clipboard.writeText(v); } catch (_) {} window.open("https://gemini.google.com/app", "_blank"); alert("Pergunta e contexto copiados. Cole no Gemini."); });
           slot.querySelector("[data-ai-here]").addEventListener("click", () => iaAskWith(prep(), slot.querySelector("[data-ai-out]")));
           log.scrollTop = log.scrollHeight;
@@ -9781,8 +9984,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function renderAll() {
       painelTick();
-      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); else if (activeTabName === "consumo") renderConsumo(); else if (activeTabName === "orcamento") renderOrcamento(); else if (activeTabName === "acessos") renderAcessos(); } catch (_) {}
-      try { csZelCard(); } catch (_) {}
+      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); else if (activeTabName === "consumo") renderConsumo(); else if (activeTabName === "orcamento") renderOrcamento(); else if (activeTabName === "acessos") renderAcessos(); else if (activeTabName === "diario") renderDiario(); } catch (_) {}
+      try { csZelCard(); eqDiaCard(); } catch (_) {}
       document.getElementById("currentWeekLabel").textContent = appState.activeWeek || getWeekKey();
 
       document.getElementById("zeladorHolderLabel").textContent = appState.staffNames.zelador;
