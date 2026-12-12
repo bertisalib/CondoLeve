@@ -1891,7 +1891,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 98; const APP_VERSAO = "0.95.2"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 99; const APP_VERSAO = "0.95.3"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -3763,7 +3763,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           const u = list().find((x) => normMail(x.email) === normMail(d.usrDel)); if (!u) return;
           if (normMail(u.email) === me) { alert("Você não pode remover o seu próprio acesso."); return; }
           if (!confirm("Remover o acesso de " + (u.name || u.email) + "?")) return;
-          appState.users = list().filter((x) => normMail(x.email) !== normMail(d.usrDel)); renderConfig(); await saveState(); return;
+          appState.users = list().filter((x) => normMail(x.email) !== normMail(d.usrDel)); renderConfig(); await saveState(); try { await travaSincronizar(); } catch (_) {} return;
         }
         if (d.usrSave) {
           const name = gval("usName"), email = normMail(gval("usMail")), role = gval("usRole");
@@ -3773,7 +3773,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           if (!arr.some((x) => normMail(x.email) === me) && email !== me) arr.push({ email: me, role: "sindico", name: (appState.staffNames || {}).sindico || "Síndico" });
           arr.push({ email, role, name });
           appState.users = arr.sort((a, b) => String(a.name || a.email).localeCompare(String(b.name || b.email), "pt-BR"));
-          usrEdit = null; renderConfig(); await saveState();
+          usrEdit = null; renderConfig(); await saveState(); try { await travaSincronizar(); } catch (_) {}
         }
       } catch (err) { alert("Não foi possível concluir: " + err.message); }
     });
@@ -6176,6 +6176,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
     function acParar() { if (acUnsub) { acUnsub(); acUnsub = null; } if (acUnsubCfg) { acUnsubCfg(); acUnsubCfg = null; } acMeuDoc = null; acMeuId = null; acSessUid = null; acList = []; const g = document.getElementById("acGate"); if (g) g.remove(); }
     async function acCarregar() {
+      try { await travaSincronizar(); } catch (_) {}
       try { const qs = await getDocs(collection(db, "acessos")); acList = qs.docs.map((d) => Object.assign({ id: d.id }, d.data())); acErro = ""; acCarregadoEm = Date.now(); }
       catch (e) { acErro = e && e.code === "permission-denied" ? "regras" : String((e && e.message) || e); }
       try { renderAll(); } catch (_) {}
@@ -6257,6 +6258,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (acErro === "regras") h += `<div class="card p-3 text-xs space-y-1" style="border-color:#b45309"><p class="font-bold text-amber-300">⚠️ Falta publicar as regras novas do Firestore</p><p class="text-slate-300">Sem o bloco "acessos" nas regras, o app não consegue registrar os aparelhos. Copie o arquivo firestore.rules desta versão no Firebase (Firestore → Regras → Publicar).</p></div>`;
       else if (acErro) h += `<div class="card p-3 text-xs text-rose-300">⚠️ ${esc(acErro)}</div>`;
       h += `<div class="grid grid-cols-2 gap-2">${kpi("Pessoas", Object.keys(pessoas).length, "com login usado")}${kpi("Aparelhos", acList.length, acList.filter((d) => d.status === "novo").length + " novo(s) para revisar")}${kpi("Acessos", s7, "nos últimos 7 dias")}${kpi("Usando agora", ativos.length, "nos últimos 15 minutos")}</div>`;
+      h += travaCard();
       const AL = acAlertas();
       if (AL.length) h += `<div class="space-y-2">${AL.map((a) => `<div class="card p-3 space-y-1" style="border-left:4px solid ${a.cor}"><p class="text-xs font-bold text-white">${esc(a.titulo)}</p><p class="text-[11px] text-slate-300">${esc(a.oque)}</p>${(a.itens || []).slice(0, 6).map((i) => `<p class="text-[11px] text-slate-400">• ${esc(i)}</p>`).join("")}<p class="text-[11px]" style="color:#7dd3fc">👉 ${esc(a.acao)}</p></div>`).join("")}</div>`;
       else if (acList.length) h += `<div class="card p-3 text-xs text-emerald-300">✅ Nada fora do normal nos acessos.</div>`;
@@ -6275,7 +6277,88 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (ds.acRec) { acCarregadoEm = 0; return acCarregar(); }
       if (ds.acApr !== undefined) return acAprovacao(ds.acApr === "1");
       if (ds.acSt) return acStatus(ds.acId, ds.acSt);
+      if (ds.trava === "ligar") return travaLigar();
+      if (ds.trava === "extras") return travaSalvarExtras();
+      if (ds.trava === "desligar") return travaDesligar();
     });
+
+    // ============ 0.95.3: TRAVA NO SERVIDOR (só os e-mails da equipe leem e gravam dados no Firestore) ============
+    let travaEstado = { carregado: false, erro: "", doc: null };
+    const travaNorm = (e) => String(e || "").toLowerCase().trim();
+    const TRAVA_LEITOR = "leitor@condoleve.app";
+    function travaDesejado(d) {
+      const users = (Array.isArray(appState.users) ? appState.users : []).filter((u) => u && u.email && u.role !== "sem_acesso");
+      const me = travaNorm(currentUser && currentUser.email);
+      const extras = [...new Set(((d && Array.isArray(d.extras)) ? d.extras : [TRAVA_LEITOR]).map(travaNorm).filter((x) => x.includes("@")))];
+      const emails = [...new Set(users.map((u) => travaNorm(u.email)).concat(extras, me ? [me] : []).filter((x) => x.includes("@")))].sort();
+      const sindicos = [...new Set(users.filter((u) => u.role === "sindico" || u.role === "subsindico").map((u) => travaNorm(u.email)).concat(me && acPriv() ? [me] : []))].sort();
+      return { emails, sindicos, extras };
+    }
+    async function travaCarregar() {
+      try { const s = await getDoc(doc(db, "equipe", "acesso")); travaEstado = { carregado: true, erro: "", doc: s.exists() ? s.data() : null }; }
+      catch (e) { travaEstado = { carregado: true, erro: e && e.code === "permission-denied" ? "regras" : String((e && e.message) || e), doc: null }; }
+      return travaEstado;
+    }
+    // Com a trava ligada, mantém a lista do servidor igual à lista de Usuários (Configurações)
+    async function travaSincronizar() {
+      if (!currentUser || !acPriv()) return;
+      const t = await travaCarregar(); if (!t.doc) return;
+      const want = travaDesejado(t.doc), cur = { emails: (t.doc.emails || []).slice().sort(), sindicos: (t.doc.sindicos || []).slice().sort() };
+      if (JSON.stringify(want.emails) === JSON.stringify(cur.emails) && JSON.stringify(want.sindicos) === JSON.stringify(cur.sindicos)) return;
+      try { await setDoc(doc(db, "equipe", "acesso"), Object.assign({}, want, { por: csQuem(), em: new Date().toISOString() })); travaEstado.doc = Object.assign({}, want); }
+      catch (e) { console.warn("trava: não sincronizou", e); }
+    }
+    async function travaLigar() {
+      const users = Array.isArray(appState.users) ? appState.users : [];
+      if (!users.length) return alert("Cadastre a equipe antes em ⋮ → Configurações → Usuários e perfis. Com a lista vazia, só você e o leitor de e-mails entrariam.");
+      const extrasTxt = (document.getElementById("travaExtras") || {}).value;
+      const base = { extras: String(extrasTxt === undefined ? TRAVA_LEITOR : extrasTxt).split(/[\s,;]+/).filter(Boolean) };
+      const w = travaDesejado(base);
+      if (!confirm(`Ligar a trava no servidor?\n\nSó estes e-mails vão conseguir entrar e ler os dados do condomínio:\n${w.emails.map((e) => "• " + e).join("\n")}\n\nConfira se estão o seu e-mail, o de toda a equipe e o do leitor de e-mails (Apps Script).`)) return;
+      try {
+        await setDoc(doc(db, "equipe", "acesso"), Object.assign({}, w, { por: csQuem(), em: new Date().toISOString() }));
+        await travaCarregar();
+        alert(travaEstado.doc ? "🛡️ Trava ligada. A partir de agora, conta fora da lista não lê nem grava nada no Firestore, nem por fora do app." : "Gravou, mas não consegui confirmar. Abra Acessos de novo.");
+      } catch (e) { alert("Não consegui ligar: " + (e.code === "permission-denied" ? "publique as regras novas do Firestore (versão 0.95.3) e tente de novo." : e.message)); }
+      renderAcessos();
+    }
+    async function travaSalvarExtras() {
+      const t = await travaCarregar(); if (!t.doc) return;
+      const ex = String((document.getElementById("travaExtras") || {}).value || "").split(/[\s,;]+/).filter(Boolean);
+      const w = travaDesejado({ extras: ex });
+      try { await setDoc(doc(db, "equipe", "acesso"), Object.assign({}, w, { por: csQuem(), em: new Date().toISOString() })); await travaCarregar(); alert("✅ Lista atualizada."); }
+      catch (e) { alert("Não consegui salvar: " + e.message); }
+      renderAcessos();
+    }
+    async function travaDesligar() {
+      if (!confirm("Desligar a trava no servidor?\n\nQualquer conta com login volta a conseguir ler os dados pelo Firestore.")) return;
+      try { await deleteDoc(doc(db, "equipe", "acesso")); await travaCarregar(); } catch (e) { alert("Não consegui desligar: " + e.message); }
+      renderAcessos();
+    }
+    function travaCard() {
+      const t = travaEstado;
+      if (!t.carregado) { travaCarregar().then(() => { if (activeTabName === "acessos") renderAcessos(); }); return `<div class="card p-3 text-xs text-slate-400">🛡️ Verificando a trava no servidor...</div>`; }
+      if (t.erro === "regras") return `<div class="card p-3 space-y-1" style="border-color:#b45309"><p class="text-sm font-bold text-white">🛡️ Trava no servidor</p><p class="text-[11px] text-amber-300">Para usar, publique as regras novas do Firestore (versão 0.95.3). Depois de publicar, nada muda até você ligar a trava aqui.</p></div>`;
+      if (t.erro) return `<div class="card p-3 text-xs text-rose-300">🛡️ ${esc(t.erro)}</div>`;
+      const extras = (t.doc && Array.isArray(t.doc.extras) ? t.doc.extras : [TRAVA_LEITOR]).join("\n");
+      if (!t.doc) {
+        const w = travaDesejado({ extras: [TRAVA_LEITOR] }), semLista = !(appState.users || []).length;
+        return `<div class="card p-3 space-y-2" style="border-color:#b45309"><div class="flex items-center justify-between gap-2"><p class="text-sm font-bold text-white">🛡️ Trava no servidor</p><span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:#3a2a06;color:#fcd34d">desligada</span></div>
+          <p class="text-[11px] text-slate-300">Hoje qualquer conta com e-mail e senha no Firebase consegue ler os dados do condomínio, até por fora do app. Ligando a trava, o próprio servidor só aceita os e-mails da lista de Usuários.</p>
+          ${semLista ? '<p class="text-[11px] text-amber-300">⚠️ Cadastre a equipe antes em ⋮ → Configurações → Usuários e perfis.</p>' : `<p class="text-[11px] text-slate-400">Vão ficar liberados (${w.emails.length}): ${esc(w.emails.join(", "))}</p>`}
+          <label class="block text-[11px] text-slate-400">Outras contas liberadas (uma por linha). O leitor de e-mails do Apps Script precisa estar aqui.<textarea id="travaExtras" rows="2" class="${inpCls} w-full mt-1 py-2">${esc(extras)}</textarea></label>
+          <button type="button" data-trava="ligar" class="btn-primary w-full py-3 rounded-xl text-xs font-bold" ${semLista ? "disabled" : ""}>Ligar a trava no servidor</button>
+          <p class="text-[10px] text-slate-500">Se alguém ficar sem acesso por engano: Firebase → Firestore → Dados → coleção "equipe" → apague o documento "acesso". A trava desliga na hora.</p></div>`;
+      }
+      const d = t.doc, w = travaDesejado(d), dif = JSON.stringify(w.emails) !== JSON.stringify((d.emails || []).slice().sort());
+      if (dif && !travaCard._sync) { travaCard._sync = true; travaSincronizar().then(() => { if (activeTabName === "acessos") renderAcessos(); }); }
+      return `<div class="card p-3 space-y-2" style="border-color:#1f7a52"><div class="flex items-center justify-between gap-2"><p class="text-sm font-bold text-white">🛡️ Trava no servidor</p><span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:#0b3324;color:#86efac">ligada</span></div>
+        <p class="text-[11px] text-slate-300">Só ${(d.emails || []).length} e-mail(s) leem e gravam dados. A lista acompanha sozinha a de Usuários (Configurações).${dif ? " Atualizando agora..." : ""}</p>
+        <p class="text-[11px] text-slate-400">${esc((d.emails || []).join(", "))}</p>
+        <label class="block text-[11px] text-slate-400">Outras contas liberadas (uma por linha)<textarea id="travaExtras" rows="2" class="${inpCls} w-full mt-1 py-2">${esc(extras)}</textarea></label>
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-trava="extras" class="btn-secondary py-2.5 rounded-xl text-xs font-bold">Salvar lista</button><button type="button" data-trava="desligar" class="rounded-xl text-xs font-bold" style="min-height:40px;background:#2a1215;border:1px solid #5c1f26;color:#fca5a5">Desligar trava</button></div>
+        <p class="text-[10px] text-slate-500">Se alguém ficar sem acesso por engano: Firebase → Firestore → Dados → coleção "equipe" → apague o documento "acesso".</p></div>`;
+    }
 
     try { document.getElementById("lnVer").textContent = APP_VERSAO; } catch (_) {}
     // Histórico de navegação: o botão ‹ do topo volta para a tela anterior
@@ -6299,6 +6382,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ["🔐 Segurança", "Para proteger a sua conta, o app registra em qual aparelho e em que horário você entra. Não use o seu login em outro celular nem passe a senha para outra pessoa."],
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["🛡️ Trava no servidor", "Em Mais → Acessos: ligando a trava, o próprio Firebase só aceita os e-mails da sua lista de Usuários. Conta fora da lista não lê nem grava nada, nem por fora do app. A lista acompanha sozinha a de Usuários."],
         ["🔧 IA mais estável", "Quando a IA devolve a resposta com o formato quebrado, o app agora conserta sozinho ou pede de novo, em vez de mostrar erro."],
         ["🎉 Inventário do salão conferido", "Em Salão → Inventário, toque em \"Atualizar o inventário do salão\" para usar a lista conferida: churrasqueira (2), cozinha e louças (8), salão e sinuca (12) e 5 testes de funcionamento."],
         ["🧹 Check-out pelo prestador", "Depois do check-in do morador, a reserva ganha o botão \"Enviar check-out para a limpeza\": manda pelo WhatsApp o link que já abre a reserva certa, sem senha. O WhatsApp do prestador fica salvo."],
@@ -7465,6 +7549,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         (err) => {
           syncBadge.textContent = "⚠️ Erro de permissão";
           console.error(err);
+          if (err && err.code === "permission-denied" && currentUser && !currentUser.isAnonymous) {
+            appShell.classList.add("hidden"); document.getElementById("bottomNavBar").classList.add("hidden");
+            document.getElementById("noAccessEmail").textContent = currentUser.email || "";
+            document.getElementById("noAccess").classList.remove("hidden");
+          }
         }
       );
     }
