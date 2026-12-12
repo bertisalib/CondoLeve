@@ -782,6 +782,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           </div>
         </div>
       </div>
+      <div id="infPainelBox" class="card p-4 space-y-2 hidden"></div>
 
       <!-- COMPARATIVO SEMANAL -->
       <div class="card p-4 space-y-3">
@@ -1459,6 +1460,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-orcamento" class="tab-panel hidden space-y-4"><div id="orcRoot" class="space-y-3"></div></section>
     <section id="tab-acessos" class="tab-panel hidden space-y-4"><div id="acRoot" class="space-y-3"></div></section>
     <section id="tab-diario" class="tab-panel hidden space-y-4"><div id="diarioRoot" class="space-y-3"></div></section>
+    <section id="tab-infracoes" class="tab-panel hidden space-y-4"><div id="infRoot" class="space-y-3"></div></section>
     <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
     <section id="tab-planos" class="tab-panel hidden space-y-4">
       <div id="panelSub5w2h" class="space-y-4">
@@ -1663,7 +1665,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       </div>
       <div id="lnGrid" class="space-y-6">
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="diario" class="more-tile"><span>📋</span><span>Diário da equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
-        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">MORADORES</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button><button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button><button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button><button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button><button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button><button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button></div></div>
+        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">MORADORES</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button><button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button><button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button><button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button><button type="button" data-sheet="infracoes" class="more-tile"><span>⚖️</span><span>Infrações</span></button><button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button><button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="financas" class="more-tile"><span>💰</span><span>Finanças</span></button><button type="button" data-sheet="orcamento" class="more-tile"><span>🧮</span><span>Orçamento</span></button><button type="button" data-sheet="consumo" class="more-tile"><span>💧</span><span>Consumo</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-sheet="acessos" class="more-tile"><span>🔐</span><span>Acessos</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
       </div>
@@ -1841,7 +1843,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       finOrc: [],
       consumoLeit: [],
       consumoMes: [],
-      diarioEquipe: []
+      diarioEquipe: [],
+      infracoes: []
     };
 
     let currentUser = null;
@@ -1860,7 +1863,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let unsubscribeFirestore = null;
     // ---- Dados grandes em documentos separados (coleção condoParts): evita o limite de 1 MB por documento e
     //      faz cada aparelho gravar só a parte que mudou (um aparelho não apaga o que o outro salvou em outra área).
-    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes", "diarioEquipe"];
+    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes", "diarioEquipe", "infracoes"];
     let unsubParts = null, partsData = {}, partsJson = {}, partIds = {}, partsReady = false, partsServer = false, partsDenied = false, partsMigrated = false, mainLoaded = false, partsWarned = false;
     function partsFromSnap(qs) {
       const g = {}, ids = {};
@@ -1894,8 +1897,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 101; const APP_VERSAO = "0.96"; let mainAppMin = 0, appBlocked = false;
-    const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
+    const APP_VER = 102; const APP_VERSAO = "0.96.1"; let mainAppMin = 0, appBlocked = false;
+    const PART_NAMES = { infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "cloudChk"; ov.className = "fixed inset-0 z-[220] bg-black/70 flex items-end sm:items-center justify-center";
@@ -2071,6 +2074,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (target === "acessos") renderAcessos();
       if (target === "zeladoria") { try { csZelCard(); eqDiaCard(); } catch (_) {} }
       if (target === "diario") renderDiario();
+      if (target === "infracoes") renderInfracoes();
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
 
@@ -4780,6 +4784,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       try { finAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("fin:", e); }
       try { csAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("consumo:", e); }
       try { if (acPriv()) acAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("acessos:", e); }
+      try { if (acPriv()) infAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("infracoes:", e); }
       try { const nv = acPriv() ? eqNovos() : []; if (nv.length) G.push({ id: "eq_diario", sev: "Leve", n: nv.length, titulo: `${nv.length} resumo(s) novo(s) da equipe`, sub: nv.slice(-2).map((x) => `${x.nome || x.email} (${brDate(x.data)}): ${x.resumo || ""}`).join(" • ").slice(0, 160), oque: "A equipe fechou o dia no app: o que fez, o que ficou pendente e o que você precisa saber.", itens: nv.slice(-6).map((x) => `${x.nome || x.email} • ${brDate(x.data)}: ${x.resumo || ""}${(x.pendente || []).length ? " • pendente: " + x.pendente.join(", ") : ""}`), acao: "Abra o Diário da equipe para ler.", tab: "diario", botao: "Abrir o diário", cor: "#60a5fa", peso: 1 }); } catch (e) { console.warn("diário:", e); }
       return G.sort((a, b) => b.peso - a.peso || b.n - a.n);
     }
@@ -5063,6 +5068,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       G.forEach((g) => { L.push("- [" + g.sev + "] " + g.titulo + " (" + g.sub + "): " + g.itens.slice(0, 5).join("; ")); });
       if (!G.length) L.push("- nenhum");
       try { const F = finDados(); if (F) L.push("Finanças (conta normal, últimos 3 meses): " + F.cn.slice(-3).map((r) => r.ym + " receitas " + brl2(r.tc) + ", despesas " + brl2(r.td) + ", saldo " + (r.saldo === null ? "?" : brl2(r.saldo))).join("; ") + ". Fundos: " + Object.entries(F.fundos).map(([g, f]) => g + " " + brl2(f.saldo)).join("; ") + "."); } catch (_) {}
+      try { const I = infDados(12); if (infList().length) L.push(`Infrações (últimos 12 meses): ${I.P.length} (${I.adv} advertências, ${I.mul} multas); prazos vencidos ${I.venc.length}; apartamentos com mais registros: ${I.aptos.filter((o) => o.apt !== "?").slice(0, 5).map((o) => "apto " + o.apt + " (" + o.adv + " adv., " + o.mul + " multa)").join(", ") || "nenhum"}. Regra (Convenção, Art. 143): 1ª vez advertência com prazo; depois multa de 50% da taxa, +100% a cada reincidência, até 10 taxas; salão após 22h multa de 1 taxa (Art. 72).`); } catch (_) {}
       return L.join("\n");
     }
     const iaQuem = (q) => { const sn = appState.staffNames || {}, n = vozNorm(q || ""); if (!n || /sindico|samuel/.test(n) && !/sub/.test(n)) return `Síndico (${sn.sindico || "Samuel"})`; if (/sub|everson/.test(n)) return `Subsíndico (${sn.subsindico || "Everson"})`; if (/zelad/.test(n)) return `Zelador (${sn.zelador || ""})`; if (/limpez/.test(n)) return `Limpeza (${sn.limpeza || ""})`; return String(q); };
@@ -6555,6 +6561,223 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (ds.diaF !== undefined) { eqFiltro = ds.diaF; return renderDiario(); }
     });
 
+    // ============ 0.97: INFRAÇÕES (registro, enquadramento pela Convenção, índice por apartamento) ============
+    const INF_TIPOS = [
+      { id: "silencio", nome: "Barulho no horário de silêncio", art: "Art. 3º, i", regra: "É vedado violar a lei do silêncio ou fazer barulho que perturbe o sossego dos vizinhos." },
+      { id: "obra_horario", nome: "Obra ou reforma fora do horário", art: "Art. 38", regra: "Reformas só de segunda a sábado, exceto feriados, das 8h às 11h30 e das 13h às 18h, com aviso prévio na portaria." },
+      { id: "obra_sujeira", nome: "Sujeira ou entulho de obra em área comum", art: "Arts. 8º e 117", regra: "Quem faz obra responde pela limpeza das áreas comuns por onde passam materiais e entulho, que devem ser retirados na hora." },
+      { id: "mudanca", nome: "Mudança ou transporte de móveis fora das regras", art: "Arts. 36 e 110", regra: "Mudanças agendadas com 24h, de segunda a sábado, das 8h às 11h30 e das 13h às 17h30, com o elevador protegido." },
+      { id: "elevador", nome: "Mau uso do elevador", art: "Arts. 110 a 114", regra: "O elevador deve ser usado conforme as instruções, sem prender a porta e com proteção para cargas." },
+      { id: "vaga_outro", nome: "Uso da vaga de outro morador", art: "Art. 48", regra: "É proibido usar a vaga de outro proprietário sem o consentimento dele." },
+      { id: "box_objetos", nome: "Objetos ou materiais no box da garagem", art: "Art. 51", regra: "A garagem não pode ser usada para guardar móveis, utensílios, ferramentas ou outros objetos." },
+      { id: "estacionar", nome: "Estacionar em área comum ou vaga não permitida", art: "Art. 56", regra: "É proibido obstruir as áreas de acesso, circulação ou manobra da garagem." },
+      { id: "pet_guia", nome: "Animal sem guia ou colo, ou em área proibida", art: "Arts. 119 e 120", regra: "Animais nas áreas comuns só na guia ou no colo (no colo no hall, elevadores e garagem) e nunca no playground, salão ou áreas comuns do térreo." },
+      { id: "pet_sujeira", nome: "Sujeira ou odor de animal", art: "Arts. 121 e 122", regra: "O dono mantém o animal higienizado; sujeira e danos são limpos ou cobrados do morador." },
+      { id: "fachada", nome: "Fachada ou sacada fora do padrão", art: "Art. 3º, a e n", regra: "É vedado alterar a fachada e deixar objetos em sacadas e beirais com risco de queda." },
+      { id: "seguranca", nome: "Segurança: portões, guarita ou TAG", art: "Arts. 2º, d e 57", regra: "Todos devem zelar pela segurança: esperar o portão fechar e não deixar acessos abertos ou TAGs expostas." },
+      { id: "area_comum", nome: "Área comum: sujeira, objetos ou dano", art: "Arts. 2º, d; 3º, v e 5º", regra: "Zelar pelo asseio, não obstruir as áreas comuns e indenizar os danos causados." },
+      { id: "playground", nome: "Playground: idade ou uso", art: "Art. 104", regra: "Playground para crianças até 12 anos; menores de 5 sempre com os pais ou responsáveis." },
+      { id: "salao_barulho", nome: "Salão de festas: barulho após 22h", art: "Art. 72", regra: "Barulho no salão após as 22h tem multa de uma taxa condominial, conforme o termo de responsabilidade assinado na reserva.", direta: true },
+      { id: "salao", nome: "Salão de festas: outras regras", art: "Arts. 66 a 85", regra: "O salão deve ser usado conforme a reserva e o termo de responsabilidade." },
+      { id: "locacao", nome: "Locação por temporada ou uso não residencial", art: "Art. 3º, d e f", regra: "É vedado dar à unidade destino não residencial, como hospedaria ou sublocação." },
+      { id: "prestador", nome: "Prestador de serviço sem acompanhamento ou cadastro", art: "Arts. 39, 40 e 130", regra: "Prestadores só com acompanhamento ou cadastro prévio, e não podem ficar no condomínio após as 18h." },
+      { id: "outros", nome: "Outra infração", art: "Art. 143", regra: "Descumprimento da Convenção ou do Regimento Interno." }
+    ];
+    const infTipo = (id) => INF_TIPOS.find((t) => t.id === id) || INF_TIPOS[INF_TIPOS.length - 1];
+    const infList = () => (appState.infracoes = Array.isArray(appState.infracoes) ? appState.infracoes : []);
+    const INF_ST = { aguardando: "aguardando prazo", atendida: "atendida", virou_multa: "virou multa", a_lancar: "multa a lançar no boleto", lancada: "multa lançada", cancelada: "cancelada", encerrada: "encerrada", registrada: "registrada" };
+    const infCfg = () => { const p = pcfg(); p.inf = p.inf && typeof p.inf === "object" ? p.inf : {}; if (!(p.inf.janela > 0)) p.inf.janela = 12; if (!(p.inf.prazo > 0)) p.inf.prazo = 7; p.inf.taxaApt = p.inf.taxaApt || {}; return p.inf; };
+    function infTaxaRef() {
+      const c = infCfg(); if (c.taxa > 0) return c.taxa;
+      try { const D = orcDados(); if (D && D.u && D.u.cnR["Cota condominial"]) return Math.round(D.u.cnR["Cota condominial"] / ORC_APTOS * 100) / 100; } catch (_) {}
+      return 0;
+    }
+    const infTaxa = (apt) => { const c = infCfg(), v = c.taxaApt[aptKeyN(apt)]; return v > 0 ? v : infTaxaRef(); };
+    const infNomeApt = (apt) => { const c = (appState.residentContacts || []).find((x) => sameApt(x.apartment, apt)); return c ? c.name || "" : ""; };
+    // Enquadramento pela Convenção (Cap. XVI, Art. 143): 1ª vez advertência com prazo; depois multa de 50% da taxa; cada reincidência soma +100% da multa, até 10 taxas
+    function infEnquadrar(apt, tipoId, data, ignorarId) {
+      const T = infTipo(tipoId), c = infCfg(), d = data || todayIso(), ini = ymAdd(d.slice(0, 7), -c.janela) + d.slice(7);
+      const ant = infList().filter((x) => x.id !== ignorarId && x.apt && sameApt(x.apt, apt) && x.tipo === tipoId && x.status !== "cancelada" && x.data && x.data < d && x.data >= ini).sort((a, b) => a.data.localeCompare(b.data));
+      const multas = ant.filter((x) => x.medida === "multa").length, taxa = infTaxa(apt), outras = infList().filter((x) => x.id !== ignorarId && x.apt && sameApt(x.apt, apt) && x.tipo !== tipoId && x.status !== "cancelada" && x.data && x.data >= ini && x.data < d).length;
+      const janelaTxt = `nos últimos ${c.janela} meses`;
+      if (T.direta) { const n = multas + 1, f = Math.min(10, n); return { medida: "multa", fator: f, valor: taxa ? Math.round(taxa * f * 100) / 100 : null, ant, outras, motivo: `${T.art}: barulho no salão após as 22h é multa direta de 1 taxa` + (multas ? `; ${multas} multa(s) anterior(es) deste tipo ${janelaTxt}, reincidência soma +100% (Art. 143, §1º)` : "") + "." }; }
+      if (!ant.length) return { medida: "advertencia", fator: 0, valor: 0, ant, outras, motivo: `Primeira vez deste tipo ${janelaTxt}: advertência por escrito com prazo para corrigir (Art. 143).` };
+      const n = multas + 1, f = Math.min(10, 0.5 * n);
+      return { medida: "multa", fator: f, valor: taxa ? Math.round(taxa * f * 100) / 100 : null, ant, outras, motivo: `Reincidência: ${ant.length} registro(s) deste tipo ${janelaTxt} (o último em ${brDate(ant[ant.length - 1].data)}). ` + (multas ? `Já teve ${multas} multa(s): esta soma +100% da multa-base (Art. 143, §1º), ficando ${nf(f * 100, 0)}% da taxa.` : "Multa de 50% da taxa de condomínio da unidade (Art. 143).") };
+    }
+    function infDados(meses) {
+      const L = infList().filter((x) => x.status !== "cancelada"), hoje = todayIso(), ini = meses ? ymAdd(hoje.slice(0, 7), -meses) + hoje.slice(7) : "";
+      const P = L.filter((x) => !ini || (x.data && x.data >= ini));
+      const porApt = {};
+      P.forEach((x) => { const k = x.apt ? aptKeyN(x.apt) : "?"; const o = (porApt[k] = porApt[k] || { apt: x.apt || "?", nome: x.nome || "", n: 0, adv: 0, mul: 0, pts: 0, tipos: {}, ult: "" }); o.n++; if (x.medida === "multa") { o.mul++; o.pts += 3; } else { o.adv++; o.pts += 1; } o.tipos[x.tipo] = (o.tipos[x.tipo] || 0) + 1; if ((x.data || "") > o.ult) o.ult = x.data || ""; if (x.nome) o.nome = x.nome; });
+      const aptos = Object.values(porApt).map((o) => Object.assign(o, { reinc: Object.values(o.tipos).some((n) => n > 1), nivel: o.pts >= 6 ? 3 : o.pts >= 3 || Object.values(o.tipos).some((n) => n > 1) ? 2 : 1 })).sort((a, b) => b.pts - a.pts || b.ult.localeCompare(a.ult));
+      const porTipo = {}; P.forEach((x) => { porTipo[x.tipo] = (porTipo[x.tipo] || 0) + 1; });
+      const venc = L.filter((x) => x.medida === "advertencia" && x.status === "aguardando" && x.prazo && x.prazo < hoje);
+      const aLancar = L.filter((x) => x.medida === "multa" && x.status === "a_lancar");
+      return { L, P, aptos, porTipo, venc, aLancar, ini, adv: P.filter((x) => x.medida !== "multa").length, mul: P.filter((x) => x.medida === "multa").length, valor: P.reduce((s, x) => s + (x.medida === "multa" && x.valor > 0 ? x.valor : 0), 0) };
+    }
+    function infAlertas() {
+      const A = [], D = infDados(infCfg().janela), add = (o) => A.push(Object.assign({ tab: "infracoes", botao: "Abrir infrações", n: 1 }, o, { cor: o.sev === "Média" ? "#fb923c" : "#60a5fa", peso: o.sev === "Média" ? 2 : 1 }));
+      if (D.venc.length) add({ id: "inf_venc", sev: "Média", n: D.venc.length, titulo: `${D.venc.length} advertência(s) com prazo vencido`, sub: D.venc.slice(0, 3).map((x) => `apto ${x.apt}: ${infTipo(x.tipo).nome}`).join(" • "), oque: "Pelo Art. 143, advertência não atendida no prazo vira multa de 50% da taxa.", itens: D.venc.map((x) => `Apto ${x.apt} • ${infTipo(x.tipo).nome} • prazo ${brDate(x.prazo)}`), acao: "Abra Infrações: marque como atendida ou converta em multa." });
+      if (D.aLancar.length) add({ id: "inf_lancar", sev: "Leve", n: D.aLancar.length, titulo: `${D.aLancar.length} multa(s) para mandar à administradora`, sub: brl2(D.aLancar.reduce((s, x) => s + (x.valor || 0), 0)), oque: "Multas aplicadas que ainda não foram lançadas no boleto.", itens: D.aLancar.map((x) => `Apto ${x.apt} • ${infTipo(x.tipo).nome} • ${x.valor ? brl2(x.valor) : "valor a definir"}`), acao: "Envie à administradora e marque como lançada." });
+      const rei = D.aptos.filter((o) => o.nivel >= 2 && o.apt !== "?");
+      if (rei.length) add({ id: "inf_reinc", sev: "Leve", n: rei.length, titulo: `${rei.length} apartamento(s) reincidente(s)`, sub: rei.slice(0, 4).map((o) => "apto " + o.apt).join(", "), oque: `Mais de um registro do mesmo tipo, ou muitos registros, nos últimos ${infCfg().janela} meses.`, itens: rei.map((o) => `Apto ${o.apt}${o.nome ? " (" + o.nome + ")" : ""}: ${o.adv} advertência(s), ${o.mul} multa(s)`), acao: "Na próxima ocorrência desses apartamentos o app já enquadra como multa." });
+      return A;
+    }
+    let infPeriodo = null, infFiltro = "", infBusca = "", infTodos = false;
+    // Abre em 12 meses; se não houver nada recente (ex.: só o histórico importado), abre em "Tudo"
+    const infPerAuto = () => { if (infPeriodo === null) { const ini = ymAdd(todayIso().slice(0, 7), -12) + todayIso().slice(7); infPeriodo = infList().some((x) => x.status !== "cancelada" && x.data && x.data >= ini) ? 12 : 0; } return infPeriodo; };
+    function infPainelCard() {
+      const box = document.getElementById("infPainelBox"); if (!box) return;
+      if (!acPriv() || isAnyStaffRestricted() || !infList().length) { box.innerHTML = ""; box.classList.add("hidden"); return; }
+      const per = infPerAuto(), D = infDados(per), top = D.aptos.filter((o) => o.apt !== "?").slice(0, 5), mx = Math.max(1, ...top.map((o) => o.pts)), cor = { 1: "#fbbf24", 2: "#fb923c", 3: "#f87171" };
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-sm font-bold text-white">⚖️ Infrações por apartamento</h2><span class="text-[11px] text-slate-400">${per ? "últimos " + per + " meses" : "todo o histórico"}</span></div>
+        <p class="text-[11px] text-slate-400">${D.P.length} registro(s): ${D.adv} advertência(s) e ${D.mul} multa(s)${D.venc.length ? ` • <span style="color:#fca5a5">${D.venc.length} prazo(s) vencido(s)</span>` : ""}</p>
+        <div class="space-y-1.5">${top.map((o) => `<div><div class="flex justify-between text-[11px]"><span class="text-slate-200">Apto ${esc(o.apt)}${o.nome ? " • " + esc(o.nome) : ""}</span><span class="text-slate-400">${o.adv} adv. • ${o.mul} multa(s)</span></div><div style="height:6px;background:#0d2038;border-radius:3px"><div style="width:${Math.round(o.pts / mx * 100)}%;height:6px;background:${cor[o.nivel]};border-radius:3px"></div></div></div>`).join("") || '<p class="text-[11px] text-slate-400">Nenhum registro no período.</p>'}</div>
+        <button type="button" data-inf-abrir="1" class="btn-secondary w-full py-2.5 rounded-xl text-xs font-bold">Abrir infrações</button>`;
+      box.onclick = (e) => { if (e.target.closest("[data-inf-abrir]")) goTab("infracoes"); };
+    }
+    function renderInfracoes() {
+      const root = document.getElementById("infRoot"); if (!root) return;
+      if (isAnyStaffRestricted()) { root.innerHTML = '<div class="card p-3 text-xs text-slate-300">Só o síndico e o subsíndico veem as infrações.</div>'; return; }
+      const c = infCfg(), D = infDados(infPerAuto()), taxa = infTaxaRef();
+      const kpi = (t, v, s, cor) => `<div class="card p-3"><p class="text-[10px] text-slate-400">${t}</p><p class="text-xl font-extrabold" style="color:${cor || "#fff"}">${v}</p><p class="text-[10px] text-slate-500">${s}</p></div>`;
+      const per = infPeriodo ? `últimos ${infPeriodo} meses` : "todo o histórico";
+      let h = `<div><h2 class="text-lg font-extrabold text-white">Infrações</h2><p class="text-xs text-slate-400">Registro, enquadramento pela Convenção e índice por apartamento</p></div>
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-inf="nova" class="btn-primary py-3 rounded-xl text-xs font-bold">➕ Nova infração</button><label class="btn-secondary py-3 rounded-xl text-xs font-bold text-center cursor-pointer">📥 Importar arquivo<input id="infFile" type="file" accept=".json,application/json,text/plain,application/octet-stream" class="hidden" /></label></div>
+        <div class="flex gap-2">${[[12, "12 meses"], [24, "24 meses"], [0, "Tudo"]].map(([v, l]) => `<button type="button" data-inf-per="${v}" class="flex-1 rounded-xl py-2 text-xs font-bold" style="min-height:40px;background:${infPeriodo === v ? "#123056" : "#0d2038"};border:1px solid ${infPeriodo === v ? "#3c6fa8" : "#1c3657"};color:#e2e8f0">${l}</button>`).join("")}</div>
+        <div class="grid grid-cols-2 gap-2">${kpi("Infrações", D.P.length, per)}${kpi("Advertências / multas", `${D.adv} / ${D.mul}`, D.valor ? "multas: " + brl2(D.valor) : "multas aplicadas")}${kpi("Apartamentos", D.aptos.filter((o) => o.apt !== "?").length, D.aptos.filter((o) => o.nivel >= 2 && o.apt !== "?").length + " reincidente(s)", "#fdba74")}${kpi("Prazos vencidos", D.venc.length, D.aLancar.length + " multa(s) a lançar", D.venc.length ? "#fca5a5" : "#86efac")}</div>`;
+      if (!infList().length) h += `<div class="card p-3 text-xs text-slate-300">Ainda não há infrações. Registre uma nova ou importe o arquivo da planilha.</div>`;
+      // por mês: o período escolhido (em "Tudo", desde o primeiro registro, até 36 meses)
+      const ymHoje = todayIso().slice(0, 7), ymMin = D.L.reduce((m, x) => (x.data && x.data.slice(0, 7) < m ? x.data.slice(0, 7) : m), ymHoje), nMes = infPeriodo ? infPeriodo : Math.min(36, Math.max(12, (Number(ymHoje.slice(0, 4)) - Number(ymMin.slice(0, 4))) * 12 + Number(ymHoje.slice(5)) - Number(ymMin.slice(5)) + 1));
+      const meses = Array.from({ length: nMes }, (_, i) => ymAdd(ymHoje, i - nMes + 1)), pm = meses.map((m) => ({ m, a: D.L.filter((x) => x.data && x.data.slice(0, 7) === m && x.medida !== "multa").length, b: D.L.filter((x) => x.data && x.data.slice(0, 7) === m && x.medida === "multa").length }));
+      const mx = Math.max(1, ...pm.map((x) => x.a + x.b));
+      if (D.L.length) h += `<p class="text-sm font-extrabold text-white pt-1">Por mês • ${per}</p><div class="card p-3"><div class="flex items-end gap-0.5" style="height:90px">${pm.map((x) => `<div class="flex-1 flex flex-col justify-end" style="height:76px" title="${ymAbr(x.m)}: ${x.a} adv., ${x.b} multa(s)">${x.b ? `<div style="height:${Math.round(x.b / mx * 76)}px;background:#f87171;border-radius:2px 2px 0 0"></div>` : ""}${x.a ? `<div style="height:${Math.round(x.a / mx * 76)}px;background:#fbbf24;${x.b ? "" : "border-radius:2px 2px 0 0"}"></div>` : ""}</div>`).join("")}</div><div class="flex justify-between text-[8px] text-slate-500 pt-1"><span>${ymAbr(meses[0])}</span><span>${ymAbr(meses[Math.floor(nMes / 2)])}</span><span>${ymAbr(meses[nMes - 1])}</span></div><p class="text-[10px] text-slate-400"><span style="color:#fbbf24">■</span> advertências <span style="color:#f87171">■</span> multas</p></div>`;
+      // por tipo
+      const tp = Object.entries(D.porTipo).sort((a, b) => b[1] - a[1]), mt = Math.max(1, ...tp.map((x) => x[1]));
+      if (tp.length) h += `<p class="text-sm font-extrabold text-white pt-1">Tipos mais comuns • ${per}</p><div class="card p-3 space-y-1.5">${tp.map(([t, n]) => `<button type="button" data-inf-tipo="${t}" class="w-full text-left"><div class="flex justify-between text-[11px]"><span class="text-slate-200">${esc(infTipo(t).nome)}</span><span class="text-slate-400">${n}</span></div><div style="height:6px;background:#0d2038;border-radius:3px"><div style="width:${Math.round(n / mt * 100)}%;height:6px;background:${infFiltro === t ? "#4ade80" : "#60a5fa"};border-radius:3px"></div></div></button>`).join("")}</div>`;
+      // índice por apartamento
+      const NIV = { 1: ["#fde68a", "atenção"], 2: ["#fdba74", "reincidente"], 3: ["#fca5a5", "crítico"] };
+      if (D.aptos.length) h += `<p class="text-sm font-extrabold text-white pt-1">Índice por apartamento • ${per}</p><div class="card p-2"><table class="w-full text-[11px]"><tr class="text-slate-400"><th class="text-left p-1">Apto</th><th class="text-right p-1">Adv.</th><th class="text-right p-1">Multas</th><th class="text-right p-1">Índice</th></tr>${D.aptos.slice(0, 25).map((o) => `<tr style="border-top:1px solid #1c3657"><td class="p-1"><button type="button" data-inf-apt="${esc(o.apt)}" class="text-left"><b class="text-white">${esc(o.apt === "?" ? "a confirmar" : o.apt)}</b><span class="block text-[10px] text-slate-400">${esc(o.nome)}</span></button></td><td class="p-1 text-right text-slate-200">${o.adv}</td><td class="p-1 text-right text-slate-200">${o.mul}</td><td class="p-1 text-right"><span class="font-bold" style="color:${NIV[o.nivel][0]}">${o.pts}</span><span class="block text-[9px]" style="color:${NIV[o.nivel][0]}">${NIV[o.nivel][1]}</span></td></tr>`).join("")}</table><p class="text-[10px] text-slate-500 p-1">Índice: advertência = 1 ponto, multa = 3. Reincidente = mesmo tipo mais de uma vez no período ou 3+ pontos; crítico = 6+ pontos.</p></div>`;
+      // lista
+      const L = D.L.filter((x) => (!infFiltro || x.tipo === infFiltro) && (!infBusca || sameApt(x.apt, infBusca))).sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+      h += `<p class="text-sm font-extrabold text-white pt-1">Registros${infFiltro ? " • " + esc(infTipo(infFiltro).nome) : ""}${infBusca ? " • apto " + esc(infBusca) : ""}</p>${infFiltro || infBusca ? '<button type="button" data-inf-limpar="1" class="text-[11px] text-sky-300 underline">Mostrar todos</button>' : ""}`;
+      h += L.slice(0, infTodos || infFiltro || infBusca ? 400 : 12).map((x) => { const T = infTipo(x.tipo), venc = x.medida === "advertencia" && x.status === "aguardando" && x.prazo && x.prazo < todayIso(); return `<div class="card p-3 space-y-1" style="border-left:4px solid ${x.medida === "multa" ? "#f87171" : "#fbbf24"}"><div class="flex items-start justify-between gap-2"><p class="text-xs font-bold text-white">Apto ${esc(x.apt || "a confirmar")} • ${x.medida === "multa" ? "Multa" : "Advertência"}${x.medida === "multa" && x.valor ? " " + brl2(x.valor) : ""}</p><span class="text-[10px] text-slate-400 shrink-0">${x.data ? brDate(x.data) : "sem data"}</span></div><p class="text-[11px] text-slate-400">${esc(x.nome || "")}${x.nome ? " • " : ""}${esc(T.nome)} (${esc(T.art)})</p><p class="text-xs text-slate-200">${esc(x.descricao || "")}</p>${x.cobranca ? `<p class="text-[11px] text-slate-300">Cobrança de ressarcimento: ${brl2(x.cobranca)}</p>` : ""}<p class="text-[11px]" style="color:${venc ? "#fca5a5" : "#94a3b8"}">Situação: ${esc(INF_ST[x.status] || x.status || "")}${x.prazo && x.medida === "advertencia" ? " • prazo " + brDate(x.prazo) : ""}${venc ? " • VENCIDO" : ""}</p>${x.obs ? `<p class="text-[10px] text-slate-500">${esc(x.obs)}</p>` : ""}<div class="flex flex-wrap gap-2 pt-1"><button type="button" data-inf-not="${esc(x.id)}" class="ai-chip">📄 Notificação</button>${x.status === "aguardando" ? `<button type="button" data-inf-st="atendida" data-inf-id="${esc(x.id)}" class="ai-chip">✅ Atendida</button><button type="button" data-inf-conv="${esc(x.id)}" class="ai-chip">⚖️ Converter em multa</button>` : ""}${x.status === "a_lancar" ? `<button type="button" data-inf-st="lancada" data-inf-id="${esc(x.id)}" class="ai-chip">📤 Lançada no boleto</button>` : ""}<button type="button" data-inf-edit="${esc(x.id)}" class="ai-chip">✏️ Editar</button></div></div>`; }).join("") || '<p class="text-xs text-slate-400">Nenhum registro.</p>';
+      if (L.length > 12 && !infTodos && !infFiltro && !infBusca) h += `<button type="button" data-inf-todos="1" class="btn-secondary w-full py-2.5 rounded-xl text-xs font-bold">Ver todos os ${L.length} registros</button>`;
+      h += `<details class="card p-3"><summary class="text-xs font-bold text-white cursor-pointer">⚙️ Regras usadas no enquadramento</summary><div class="space-y-2 pt-2 text-[11px] text-slate-300">
+        <p><b>Convenção, Cap. XVI, Art. 143:</b> 1ª vez: advertência por escrito com prazo. Não atendida ou repetida: multa de 50% da taxa da unidade. Cada reincidência soma +100% da multa-base, até 10 taxas. A multa é cobrada em boleto separado, vencendo no dia seguinte ao da taxa. Cabe recurso à Assembleia (Art. 13).</p>
+        <p><b>Art. 72:</b> barulho no salão de festas após as 22h: multa de 1 taxa direto.</p>
+        <div class="grid grid-cols-3 gap-2"><label>Reincidência conta por (meses)<input data-inf-cfg="janela" inputmode="numeric" value="${c.janela}" class="${inpCls} w-full mt-1 py-1.5" /></label><label>Prazo da advertência (dias)<input data-inf-cfg="prazo" inputmode="numeric" value="${c.prazo}" class="${inpCls} w-full mt-1 py-1.5" /></label><label>Taxa de referência (R$)<input data-inf-cfg="taxa" inputmode="decimal" value="${c.taxa > 0 ? String(c.taxa).replace(".", ",") : ""}" placeholder="${taxa ? String(taxa).replace(".", ",") : "ex.: 345,00"}" class="${inpCls} w-full mt-1 py-1.5" /></label></div>
+        <p class="text-[10px] text-slate-500">Sem taxa preenchida, o app usa a cota média por apartamento das Finanças (${taxa ? brl2(taxa) : "sem dados"}). A taxa de cada unidade depende da fração ideal: ajuste na hora de registrar a multa.</p></div></details>`;
+      root.innerHTML = h;
+    }
+    function infTexto(x) {
+      const T = infTipo(x.tipo), sn = appState.staffNames || {}, hoje = new Date().toLocaleDateString("pt-BR");
+      const L = [`NOTIFICAÇÃO DE ${x.medida === "multa" ? "MULTA" : "ADVERTÊNCIA"}`, `Condomínio Horizon Residence`, ``, `Unidade: apartamento ${x.apt || "___"}${x.nome ? " • " + x.nome : ""}`, `Data do fato: ${x.data ? brDate(x.data) : "___"}`, `Ocorrência: ${x.descricao || ""}`, ``, `Enquadramento: ${T.nome}. ${T.art} da Convenção e Regimento Interno: "${T.regra}"`, ``];
+      if (x.medida === "multa") L.push(`Fica aplicada multa de ${x.valor ? brl2(x.valor) : "R$ ____"}, nos termos do Art. 143${T.direta ? " e do Art. 72" : ""} da Convenção${x.motivo && /reincid/i.test(x.motivo) ? " (reincidência, §1º)" : ""}, cobrada em boleto separado com vencimento no dia seguinte ao da taxa de condomínio.`, `Das decisões do síndico cabe recurso à Assembleia Geral (Art. 13).`);
+      else L.push(`Nos termos do Art. 143 da Convenção, fica o(a) condômino(a) advertido(a) por escrito, devendo regularizar a situação${x.prazo ? " até " + brDate(x.prazo) : " no prazo de " + infCfg().prazo + " dias"}.`, `O não atendimento no prazo, ou a repetição da infração, converte esta advertência em multa de 50% da taxa de condomínio da unidade, acrescida de 100% a cada reincidência.`);
+      L.push(``, `Caxias do Sul, ${hoje}.`, ``, `${sn.sindico || "Síndico"}`, `Síndico do Condomínio Horizon Residence`);
+      return L.join("\n");
+    }
+    function infNotificar(id) {
+      const x = infList().find((y) => y.id === id); if (!x) return;
+      const txt = infTexto(x), c = (appState.residentContacts || []).find((y) => sameApt(y.apartment, x.apt)), ph = c ? normPhone(c.phone || c.tel || c.whatsapp || "") : "";
+      const { body } = csSheet("infNotOv", "INFRAÇÕES", "Notificação");
+      body.innerHTML = `<pre class="text-[11px] text-slate-200 whitespace-pre-wrap rounded-xl p-3" style="background:#0d2038;border:1px solid #1c3657;font-family:inherit">${esc(txt)}</pre>
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-inn="copy" class="btn-secondary py-3 rounded-xl text-xs font-bold">Copiar</button><button type="button" data-inn="wa" class="btn-primary py-3 rounded-xl text-xs font-bold">WhatsApp${ph.length >= 12 ? " do apto" : ""}</button></div>
+        <p class="text-[10px] text-slate-500">Para ter prova de entrega, mande também por e-mail ou entregue impressa com assinatura de recebimento.</p>`;
+      body.onclick = async (e) => {
+        const b = e.target.closest("[data-inn]"); if (!b) return;
+        if (b.dataset.inn === "copy") { try { await navigator.clipboard.writeText(txt); b.textContent = "✓ Copiado"; } catch (_) { prompt("Copie:", txt); } }
+        else window.open((ph.length >= 12 ? "https://wa.me/" + ph : "https://wa.me/") + "?text=" + encodeURIComponent(txt), "_blank");
+      };
+    }
+    function infForm(id, base) {
+      const ed = id ? infList().find((y) => y.id === id) : null, x = Object.assign({ apt: "", nome: "", data: todayIso(), tipo: "silencio", descricao: "", foto: "" }, base || {}, ed || {});
+      const { body } = csSheet("infFormOv", "INFRAÇÕES", ed ? "Editar infração" : "Nova infração");
+      body.innerHTML = `<div class="grid grid-cols-2 gap-2"><label class="text-[11px] text-slate-400">Apartamento<input id="ifApt" list="ifAptList" value="${esc(x.apt)}" inputmode="numeric" class="${inpCls} w-full mt-1 py-2" /></label><label class="text-[11px] text-slate-400">Data do fato<input id="ifData" type="date" value="${esc(x.data || "")}" class="${inpCls} w-full mt-1 py-2" /></label></div>
+        <datalist id="ifAptList">${(appState.residentContacts || []).map((c) => `<option value="${esc(c.apartment)}">${esc(c.name || "")}</option>`).join("")}</datalist>
+        <label class="block text-[11px] text-slate-400">Nome (proprietário ou morador)<input id="ifNome" value="${esc(x.nome || "")}" class="${inpCls} w-full mt-1 py-2" /></label>
+        <label class="block text-[11px] text-slate-400">Tipo<select id="ifTipo" class="${inpCls} w-full mt-1 py-2">${INF_TIPOS.map((t) => `<option value="${t.id}" ${t.id === x.tipo ? "selected" : ""}>${esc(t.nome)} (${esc(t.art)})</option>`).join("")}</select></label>
+        <label class="block text-[11px] text-slate-400">O que aconteceu<textarea id="ifDesc" rows="3" class="${inpCls} w-full mt-1 py-2">${esc(x.descricao || "")}</textarea></label>
+        <label class="btn-secondary block py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer">📷 Foto ou prova (opcional)<input id="ifFoto" type="file" accept="image/*" class="hidden" /></label><div id="ifFotoPrev">${x.foto ? `<img src="${x.foto}" alt="Prova" class="max-h-32 rounded-lg" />` : ""}</div>
+        <div id="ifEnq"></div>
+        <button type="button" data-if-ok="1" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Salvar</button>
+        ${ed ? '<button type="button" data-if-del="1" class="w-full text-[11px] text-rose-300 py-2">Cancelar esta infração (fica no histórico como cancelada)</button>' : ""}`;
+      let foto = x.foto || "", over = null, autoNome = "";
+      const enq = () => {
+        const apt = document.getElementById("ifApt").value.trim(), tp = document.getElementById("ifTipo").value, dt = document.getElementById("ifData").value || todayIso();
+        const nEl = document.getElementById("ifNome"); if (!ed && apt && (!nEl.value || nEl.value === autoNome)) { autoNome = infNomeApt(apt); nEl.value = autoNome; }
+        const E = infEnquadrar(apt, tp, dt, ed && ed.id), med = over ? over.medida : ed ? ed.medida : E.medida, taxa = infTaxa(apt);
+        const val = over && over.valor !== undefined ? over.valor : ed ? ed.valor : E.valor;
+        document.getElementById("ifEnq").innerHTML = `<div class="rounded-xl p-3 space-y-1.5" style="background:${med === "multa" ? "#2a1215" : "#2a2208"};border:1px solid ${med === "multa" ? "#5c1f26" : "#5c4a10"}"><p class="text-xs font-bold text-white">Enquadramento sugerido: ${E.medida === "multa" ? "MULTA" + (E.valor ? " de " + brl2(E.valor) : "") : "ADVERTÊNCIA por escrito"}</p><p class="text-[11px] text-slate-300">${esc(E.motivo)}${E.outras ? ` Este apartamento tem mais ${E.outras} registro(s) de outros tipos no período.` : ""}</p>
+          <div class="grid grid-cols-2 gap-2"><label class="text-[10px] text-slate-400">Medida<select id="ifMed" class="${inpCls} w-full mt-1 py-1.5"><option value="advertencia" ${med !== "multa" ? "selected" : ""}>Advertência</option><option value="multa" ${med === "multa" ? "selected" : ""}>Multa</option></select></label>
+          <label class="text-[10px] text-slate-400">${med === "multa" ? "Valor da multa (R$)" : "Prazo para corrigir"}${med === "multa" ? `<input id="ifVal" inputmode="decimal" value="${val ? String(val).replace(".", ",") : ""}" placeholder="${taxa ? "taxa " + String(taxa).replace(".", ",") : "valor"}" class="${inpCls} w-full mt-1 py-1.5" />` : `<input id="ifPrazo" type="date" value="${esc((ed && ed.prazo) || addDays(dt > todayIso() ? dt : todayIso(), infCfg().prazo))}" class="${inpCls} w-full mt-1 py-1.5" />`}</label></div>
+          ${med === "multa" && !taxa ? '<p class="text-[10px] text-amber-300">Sem taxa de referência: preencha o valor ou a taxa em "Regras usadas".</p>' : ""}</div>`;
+        return E;
+      };
+      enq();
+      body.addEventListener("change", async (e) => {
+        const t = e.target;
+        if (t.id === "ifFoto" && t.files[0]) { try { foto = await compressCameraFile(t.files[0], 900, 0.6); document.getElementById("ifFotoPrev").innerHTML = `<img src="${foto}" alt="Prova" class="max-h-32 rounded-lg" />`; } catch (_) { alert("Não consegui ler a foto."); } return; }
+        if (t.id === "ifMed") { over = { medida: t.value, valor: t.value === "multa" ? (infEnquadrar(document.getElementById("ifApt").value, document.getElementById("ifTipo").value, document.getElementById("ifData").value).valor || infTaxa(document.getElementById("ifApt").value) * 0.5 || null) : 0 }; return enq(); }
+        if (["ifApt", "ifTipo", "ifData"].includes(t.id)) { over = null; enq(); }
+      });
+      body.addEventListener("click", async (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.ifDel) { if (!confirm("Cancelar esta infração? Ela fica no histórico como cancelada e não conta para reincidência.")) return; ed.status = "cancelada"; await saveState(); renderInfracoes(); document.getElementById("infFormOv").remove(); return; }
+        if (!b.dataset.ifOk) return;
+        const apt = document.getElementById("ifApt").value.trim(), tp = document.getElementById("ifTipo").value, dt = document.getElementById("ifData").value, desc = document.getElementById("ifDesc").value.trim();
+        if (!apt || !dt || !desc) return alert("Preencha apartamento, data e o que aconteceu.");
+        const E = infEnquadrar(apt, tp, dt, ed && ed.id), med = document.getElementById("ifMed").value;
+        const valEl = document.getElementById("ifVal"), prazoEl = document.getElementById("ifPrazo"), valor = med === "multa" ? (valEl && isFinite(csNum(valEl.value)) ? csNum(valEl.value) : null) : 0;
+        const rec = Object.assign(ed || { id: "inf_" + Date.now().toString(36), fonte: "app", em: new Date().toISOString(), por: csQuem() }, { apt, nome: document.getElementById("ifNome").value.trim(), data: dt, tipo: tp, descricao: desc, medida: med, valor, prazo: med === "advertencia" ? (prazoEl && prazoEl.value) || "" : "", foto, motivo: E.motivo });
+        const legado = ed && ["encerrada", "registrada", "cancelada"].includes(ed.status);
+        if (!legado) rec.status = med === "multa" ? (ed && ["lancada", "a_lancar"].includes(ed.status) ? ed.status : "a_lancar") : (ed && ["atendida", "virou_multa"].includes(ed.status) ? ed.status : "aguardando");
+        if (!ed) infList().push(rec);
+        await saveState(); renderAll(); renderInfracoes();
+        document.getElementById("infFormOv").remove();
+        if (!ed && confirm("Infração salva. Abrir o texto da notificação para enviar?")) infNotificar(rec.id);
+      });
+    }
+    async function infImportar(file) {
+      try {
+        const j = JSON.parse(await file.text());
+        if (!j || j.tipo !== "condoleve-infracoes" || !Array.isArray(j.recs)) throw new Error("não é um arquivo de infrações do CondoLeve.");
+        const ok = j.recs.filter((x) => x && x.id && x.tipo && x.descricao), ids = new Set(ok.map((x) => x.id));
+        appState.infracoes = infList().filter((x) => !ids.has(x.id)).concat(ok);
+        await saveState(); renderAll(); renderInfracoes();
+        const semApt = ok.filter((x) => !x.apt).length, semData = ok.filter((x) => !x.data).length;
+        alert(`✅ ${ok.length} infrações importadas.${semApt ? `\n${semApt} sem apartamento: abra e confirme (aparecem como "a confirmar").` : ""}${semData ? `\n${semData} sem data na planilha.` : ""}`);
+      } catch (e) { alert("⚠️ " + e.message); }
+    }
+    document.getElementById("infRoot").addEventListener("change", async (e) => {
+      const t = e.target;
+      if (t.id === "infFile" && t.files[0]) return infImportar(t.files[0]);
+      if (t.dataset.infCfg) { const c = infCfg(), k = t.dataset.infCfg, v = csNum(t.value); if (k === "taxa") c.taxa = isFinite(v) && v > 0 ? v : 0; else if (isFinite(v) && v > 0) c[k] = Math.round(v); await saveState(); renderInfracoes(); }
+    });
+    document.getElementById("infRoot").addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return; const ds = b.dataset;
+      if (ds.inf === "nova") return infForm(null);
+      if (ds.infPer !== undefined) { infPeriodo = Number(ds.infPer); return renderInfracoes(); }
+      if (ds.infTipo) { infFiltro = infFiltro === ds.infTipo ? "" : ds.infTipo; return renderInfracoes(); }
+      if (ds.infApt) { infBusca = ds.infApt === "?" ? "" : ds.infApt; return renderInfracoes(); }
+      if (ds.infLimpar) { infFiltro = ""; infBusca = ""; return renderInfracoes(); }
+      if (ds.infTodos) { infTodos = true; return renderInfracoes(); }
+      if (ds.infNot) return infNotificar(ds.infNot);
+      if (ds.infEdit) return infForm(ds.infEdit);
+      if (ds.infSt) { const x = infList().find((y) => y.id === ds.infId); if (!x) return; x.status = ds.infSt; x.statusEm = new Date().toISOString(); await saveState(); renderAll(); return renderInfracoes(); }
+      if (ds.infConv) {
+        const x = infList().find((y) => y.id === ds.infConv); if (!x) return;
+        const E = infEnquadrar(x.apt, x.tipo, todayIso(), x.id), mult = E.medida === "multa" ? E : { valor: infTaxa(x.apt) ? Math.round(infTaxa(x.apt) * 0.5 * 100) / 100 : null, motivo: "Advertência não atendida no prazo: multa de 50% da taxa (Art. 143)." };
+        if (!confirm(`Converter em multa${mult.valor ? " de " + brl2(mult.valor) : ""}?\n\n${mult.motivo}`)) return;
+        x.status = "virou_multa";
+        const m = { id: "inf_" + Date.now().toString(36), apt: x.apt, nome: x.nome, data: todayIso(), tipo: x.tipo, descricao: "Advertência de " + brDate(x.data) + " não atendida no prazo: " + x.descricao, medida: "multa", valor: mult.valor, prazo: "", status: "a_lancar", motivo: mult.motivo, origem: x.id, fonte: "app", em: new Date().toISOString(), por: csQuem() };
+        infList().push(m); await saveState(); renderAll(); renderInfracoes(); infNotificar(m.id);
+      }
+    });
+
     try { document.getElementById("lnVer").textContent = APP_VERSAO; document.getElementById("hdrVer").textContent = APP_VERSAO; document.getElementById("menuVer").textContent = APP_VERSAO; } catch (_) {}
     // Histórico de navegação: o botão ‹ do topo volta para a tela anterior
     var tabHist = [];
@@ -6578,6 +6801,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ...(isZeladorRestricted() ? [["📋 Meu dia", "Na tela Hoje: veja o que já fez e o que ficou pendente. Toque em 🎙️ Relatar problema para avisar o síndico falando, e em 📋 Fechar o dia no fim do expediente."]] : []),
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["⚖️ Infrações (Mais → Moradores)", "Registre a infração por apartamento e o app enquadra pela Convenção: tipo, artigo e se é advertência ou multa (Art. 143), com o valor calculado pela reincidência."],
+        ["Índice por apartamento", "Ranking de quem mais tem registros (advertência 1 ponto, multa 3), tipos mais comuns e gráfico por mês. Também aparece no Painel, abaixo dos gráficos."],
+        ["📄 Notificação pronta", "Cada registro gera o texto da advertência ou da multa com o artigo, o prazo e o direito de recurso (Art. 13), para copiar ou mandar pelo WhatsApp do apartamento."],
+        ["📥 Planilha antiga", "Importe o arquivo infracoes-horizon.json (a sua planilha de notificações e multas convertida). Fica guardado só na nuvem do app, com login."],
         ["📋 Diário da equipe (Mais → Operação)", "O zelador fecha o dia no app e você lê aqui um resumo curto: o que ele fez, o que ficou pendente e o que precisa saber. Resumo novo aparece no Painel."],
         ["🎙️ Relatos do zelador", "O zelador fala o problema e a IA monta o chamado (local, urgência, primeira providência), que cai direto na sua Triagem."],
         ["Assistente do zelador", "A IA do zelador agora só usa a rotina dele (tarefas, encomendas, mudanças e regras), sem finanças nem dados de moradores. Os botões de IA rápida e Verificar nuvem saíram do menu dele."],
@@ -6612,7 +6839,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     document.querySelector("[data-sheet-nov]").addEventListener("click", () => { closeMoreSheet(); showNovidades(true); });
 
     const NAV_ALL = [
-      { id: "overview", i: "📊", l: "Painel" }, { id: "zeladoria", i: "✅", l: "Rotina" }, { id: "diario", i: "📋", l: "Diário da equipe", s: "Diário" }, { id: "limpeza", i: "🧹", l: "Limpeza" }, { id: "salao", i: "🎉", l: "Salão" },
+      { id: "overview", i: "📊", l: "Painel" }, { id: "zeladoria", i: "✅", l: "Rotina" }, { id: "diario", i: "📋", l: "Diário da equipe", s: "Diário" }, { id: "infracoes", i: "⚖️", l: "Infrações" }, { id: "limpeza", i: "🧹", l: "Limpeza" }, { id: "salao", i: "🎉", l: "Salão" },
       { id: "triagem", i: "🏢", l: "Aptos / Triagem", s: "Aptos" }, { id: "planos", i: "📋", l: "Planos 5W2H", s: "5W2H" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
       { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
       { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
@@ -6620,7 +6847,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     ];
     const NAV_DEFAULT = ["overview", "equipe", "salao", "moradores"], NAV_MAX = 5;
     try { if (!localStorage.getItem("cl_nav050")) { localStorage.removeItem("clNavTabs"); localStorage.setItem("cl_nav050", "1"); } } catch (_) {}
-    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", orcamento: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1", acessos: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 15v2", diario: "M7 3h10v18H7zM10 8h4M10 12h4M10 16h2", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
+    const NAV_ICON = { infracoes: "M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z", overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", orcamento: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1", acessos: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 15v2", diario: "M7 3h10v18H7zM10 8h4M10 12h4M10 16h2", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
     const navSvg = (id) => NAV_ICON[id] ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAV_ICON[id]}"/></svg>` : null;
     function navGet() {
       if (isAnyStaffRestricted()) return (ROLE_TABS[activeUserRole] || []).slice();
@@ -9984,8 +10211,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function renderAll() {
       painelTick();
-      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); else if (activeTabName === "consumo") renderConsumo(); else if (activeTabName === "orcamento") renderOrcamento(); else if (activeTabName === "acessos") renderAcessos(); else if (activeTabName === "diario") renderDiario(); } catch (_) {}
+      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); else if (activeTabName === "consumo") renderConsumo(); else if (activeTabName === "orcamento") renderOrcamento(); else if (activeTabName === "acessos") renderAcessos(); else if (activeTabName === "diario") renderDiario(); else if (activeTabName === "infracoes") renderInfracoes(); } catch (_) {}
       try { csZelCard(); eqDiaCard(); } catch (_) {}
+      try { infPainelCard(); } catch (e) { console.warn("inf:", e); }
       document.getElementById("currentWeekLabel").textContent = appState.activeWeek || getWeekKey();
 
       document.getElementById("zeladorHolderLabel").textContent = appState.staffNames.zelador;
