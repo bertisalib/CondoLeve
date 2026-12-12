@@ -1891,7 +1891,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 97; const APP_VERSAO = "0.95.1"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 98; const APP_VERSAO = "0.95.2"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -4960,7 +4960,15 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         return j.resposta || "";
       } finally { clearTimeout(to); }
     }
+    // Pedido em JSON: se a resposta vier quebrada, pede de novo uma vez antes de desistir
     async function iaPedir(prompt, onStatus, json) {
+      const r = await iaPedir1(prompt, onStatus, json);
+      if (!json || iaJsonLivre(r)) return r;
+      console.warn("IA: JSON inválido, pedindo de novo:", String(r).slice(0, 400));
+      if (onStatus) onStatus("🔁 A resposta veio com o formato quebrado. Pedindo de novo...");
+      return iaPedir1(prompt + "\n\nIMPORTANTE: responda somente com JSON válido: aspas duplas em todas as chaves e textos, sem vírgula sobrando no fim de listas e objetos, sem comentários e sem texto fora do JSON.", onStatus, json);
+    }
+    async function iaPedir1(prompt, onStatus, json) {
       const url = await iaUrl();
       if (url) {
         try { if (onStatus) onStatus("⚡ A IA está analisando (IA rápida)..."); return await iaDireto(url, prompt, json); }
@@ -5010,10 +5018,32 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       };
       draw();
     }
+    // Lê o JSON da IA mesmo com defeitos comuns: vírgula sobrando, aspas curvas, chave sem aspas, resposta cortada no fim
+    function iaJsonLivre(txt) {
+      const tenta = (x) => { try { const o = JSON.parse(x); return o && typeof o === "object" ? o : undefined; } catch (_) { return undefined; } };
+      let t = String(txt || "").replace(/```(?:json)?/gi, "").trim();
+      const a = t.indexOf("{"); if (a < 0) return null;
+      t = t.slice(a);
+      const b = t.lastIndexOf("}"), corpo = b > 0 ? t.slice(0, b + 1) : t;
+      const semVirg = (x) => x.replace(/,\s*([}\]])/g, "$1");
+      const aspas = (x) => x.replace(/[\u201C\u201D]/g, '"');
+      const tentativas = [corpo, semVirg(corpo), semVirg(aspas(corpo)), semVirg(aspas(corpo)).replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:/g, '$1"$2":')];
+      for (const x of tentativas) { const o = tenta(x); if (o) return o; }
+      // resposta cortada: fecha aspas, listas e chaves que ficaram abertas
+      let s = semVirg(aspas(t)), pilha = [], dentro = false, esc2 = false;
+      for (const ch of s) {
+        if (dentro) { if (esc2) esc2 = false; else if (ch === "\\") esc2 = true; else if (ch === '"') dentro = false; continue; }
+        if (ch === '"') dentro = true; else if (ch === "{" || ch === "[") pilha.push(ch); else if (ch === "}" || ch === "]") pilha.pop();
+      }
+      s += dentro ? '"' : "";
+      s = s.replace(/,\s*$/, "").replace(/:\s*$/, ': ""').replace(/,\s*"[^"]*"\s*$/, (m) => (pilha[pilha.length - 1] === "{" ? "" : m));
+      while (pilha.length) s += pilha.pop() === "{" ? "}" : "]";
+      return tenta(semVirg(s)) || null;
+    }
     function iaJson(txt) {
-      const t = String(txt || ""), a = t.indexOf("{"), b = t.lastIndexOf("}");
-      if (a < 0 || b <= a) throw new Error("a IA respondeu fora do formato. Tente de novo.");
-      return JSON.parse(t.slice(a, b + 1));
+      const o = iaJsonLivre(txt);
+      if (!o) throw new Error("a IA respondeu fora do formato. Toque no botão de novo para tentar outra vez.");
+      return o;
     }
     const IA_REGRAS = "Você é um consultor experiente de gestão de condomínios no Brasil, ajudando o síndico. Responda SOMENTE com um JSON válido, sem texto antes ou depois e sem markdown. Escreva em português do Brasil, com frases curtas, práticas e diretas. Não invente números, valores, datas ou fatos que não estejam nos dados; se faltar informação, diga o que falta. Sobre impostos, retenções, normas técnicas, seguro ou convenção, aponte o ponto de atenção e recomende confirmar com o contador, a administradora ou a convenção, sem dar como certo.";
     function iaContexto() {
@@ -6269,6 +6299,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ["🔐 Segurança", "Para proteger a sua conta, o app registra em qual aparelho e em que horário você entra. Não use o seu login em outro celular nem passe a senha para outra pessoa."],
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["🔧 IA mais estável", "Quando a IA devolve a resposta com o formato quebrado, o app agora conserta sozinho ou pede de novo, em vez de mostrar erro."],
         ["🎉 Inventário do salão conferido", "Em Salão → Inventário, toque em \"Atualizar o inventário do salão\" para usar a lista conferida: churrasqueira (2), cozinha e louças (8), salão e sinuca (12) e 5 testes de funcionamento."],
         ["🧹 Check-out pelo prestador", "Depois do check-in do morador, a reserva ganha o botão \"Enviar check-out para a limpeza\": manda pelo WhatsApp o link que já abre a reserva certa, sem senha. O WhatsApp do prestador fica salvo."],
         ["Testes de funcionamento", "Iluminação, churrasqueira elétrica, aquecedor, geladeira e cooktop aparecem como \"funciona / não funciona\" no check-in e no check-out."],
