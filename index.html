@@ -1057,6 +1057,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       </div>
 
       <div id="panelSalaoInventario" class="hidden space-y-4">
+        <div id="salInvNovo"></div>
         <div id="salaoInventoryAdminBox" class="card p-4 space-y-3 border-emerald-500/30">
           <div>
             <h3 class="text-sm font-bold text-white">➕ Adicionar Novo Item ao Inventário do Salão de Festas</h3>
@@ -1064,11 +1065,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           </div>
           <form id="addSalaoItemForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
             <select id="newSalaoItemCat" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-              <option value="Talheres">🍴 Talheres (Garfos, Facas, Colheres)</option>
-              <option value="Louças & Copos">🍷 Louças, Pratos, Copos & Taças</option>
-              <option value="Cozinha & Utensílios">🍳 Cozinha, Panelas & Utensílios</option>
-              <option value="Eletrodomésticos">🔌 Eletrodomésticos & Climatização</option>
-              <option value="Móveis & Estrutura">🪑 Mesas, Cadeiras & Estrutura</option>
+              <option value="Churrasqueira">🔥 Churrasqueira</option>
+              <option value="Cozinha & Louças">🍴 Cozinha & Louças</option>
+              <option value="Salão & Sinuca">🎱 Salão & Sinuca</option>
+              <option value="Testes de funcionamento">⚡ Testes de funcionamento (funciona / não)</option>
             </select>
             <input id="newSalaoItemName" type="text" required placeholder="Nome do item (ex: Garfos de mesa inox)"
               class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
@@ -1456,6 +1456,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-financas" class="tab-panel hidden space-y-4"><div id="finRoot" class="space-y-3"></div></section>
     <section id="tab-consumo" class="tab-panel hidden space-y-4"><div id="csRoot" class="space-y-3"></div></section>
     <section id="tab-orcamento" class="tab-panel hidden space-y-4"><div id="orcRoot" class="space-y-3"></div></section>
+    <section id="tab-acessos" class="tab-panel hidden space-y-4"><div id="acRoot" class="space-y-3"></div></section>
     <section id="tab-docs" class="tab-panel hidden space-y-4"><div id="docsRoot" class="space-y-3"></div></section>
     <section id="tab-planos" class="tab-panel hidden space-y-4">
       <div id="panelSub5w2h" class="space-y-4">
@@ -1662,9 +1663,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">MORADORES</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button><button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button><button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button><button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button><button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button><button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="financas" class="more-tile"><span>💰</span><span>Finanças</span></button><button type="button" data-sheet="orcamento" class="more-tile"><span>🧮</span><span>Orçamento</span></button><button type="button" data-sheet="consumo" class="more-tile"><span>💧</span><span>Consumo</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
-        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
+        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-sheet="acessos" class="more-tile"><span>🔐</span><span>Acessos</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
       </div>
-      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve 0.91 • Rotina garantida, gestão transparente.</p>
+      <p class="text-center text-[10px] text-slate-500 mt-6">CondoLeve <span id="lnVer"></span> • Rotina garantida, gestão transparente.</p>
       </div>
     </div>
   </div>
@@ -1783,27 +1784,19 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       "Corredor / Escada de Andar"
     ];
 
+    // Inventário conferido no salão em 12/12/2026 (mesmos nomes, categorias e quantidades do checklist)
     const defaultSalaoInventory = [
-      { id: "si_garfos", category: "Talheres", name: "Garfos de mesa inox", qty: 48 },
-      { id: "si_facas", category: "Talheres", name: "Facas de mesa inox", qty: 48 },
-      { id: "si_colheres_sopa", category: "Talheres", name: "Colheres de sopa inox", qty: 36 },
-      { id: "si_colheres_sob", category: "Talheres", name: "Colheres de sobremesa inox", qty: 36 },
-      { id: "si_talheres_servir", category: "Talheres", name: "Conchas, pegadores e talheres de servir", qty: 6 },
-      { id: "si_pratos_rasos", category: "Louças & Copos", name: "Pratos rasos de porcelana/vidro", qty: 48 },
-      { id: "si_pratos_sob", category: "Louças & Copos", name: "Pratos de sobremesa", qty: 48 },
-      { id: "si_copos", category: "Louças & Copos", name: "Copos de vidro (água/refrigerante)", qty: 48 },
-      { id: "si_tacas", category: "Louças & Copos", name: "Taças de vidro (vinho/espumante)", qty: 36 },
-      { id: "si_xicaras", category: "Louças & Copos", name: "Xícaras com pires", qty: 24 },
-      { id: "si_jarras", category: "Cozinha & Utensílios", name: "Jarras de vidro / suco", qty: 4 },
-      { id: "si_travessas", category: "Cozinha & Utensílios", name: "Travessas / refratários", qty: 4 },
-      { id: "si_espetos", category: "Cozinha & Utensílios", name: "Espetos de churrasco e grelha inox", qty: 10 },
-      { id: "si_tabua", category: "Cozinha & Utensílios", name: "Tábua de corte e faca de churrasco", qty: 2 },
-      { id: "si_geladeira", category: "Eletrodomésticos", name: "Geladeira / Freezer vertical funcionando", qty: 2 },
-      { id: "si_fogao_micro", category: "Eletrodomésticos", name: "Fogão / Cooktop e Micro-ondas", qty: 2 },
-      { id: "si_ar_cond", category: "Eletrodomésticos", name: "Ar-condicionado + Controles remotos", qty: 2 },
-      { id: "si_mesas", category: "Móveis & Estrutura", name: "Mesas do salão", qty: 10 },
-      { id: "si_cadeiras", category: "Móveis & Estrutura", name: "Cadeiras estofadas / poltronas", qty: 40 }
-    ];
+      ["Churrasqueira", "Espetos Inox", 9], ["Churrasqueira", "Churrasqueira Inox", 1],
+      ["Cozinha & Louças", "Facas Inox", 23], ["Cozinha & Louças", "Garfos Inox", 23], ["Cozinha & Louças", "Pratos Rasos", 16], ["Cozinha & Louças", "Taças Cerveja", 16],
+      ["Cozinha & Louças", "Cooktop Fischer 4 Bocas", 1], ["Cozinha & Louças", "Lixeiras Inox Pedal 30L", 2], ["Cozinha & Louças", "Geladeira", 1], ["Cozinha & Louças", "Aquecedor Elétr. Água", 1],
+      ["Salão & Sinuca", "Cooktop Fischer 4b. (Salão)", 1], ["Salão & Sinuca", "Cadeiras Estof. Cinza", 12], ["Salão & Sinuca", "Cadeiras Madeira", 4], ["Salão & Sinuca", "Banquetas Estofadas", 4],
+      ["Salão & Sinuca", "Mesa de Sinuca", 1], ["Salão & Sinuca", "Bolas de Sinuca", 16], ["Salão & Sinuca", "Tacos de Sinuca (G)", 4], ["Salão & Sinuca", "Tacos de Sinuca (P)", 2],
+      ["Salão & Sinuca", "Triângulo de Sinuca", 1], ["Salão & Sinuca", "Suporte de Tacos", 1], ["Salão & Sinuca", "Vaso c/ Planta Artif.", 1], ["Salão & Sinuca", "Luminárias Cobre", 3],
+      ["Testes de funcionamento", "Iluminação Geral", 1], ["Testes de funcionamento", "Churrasqueira Elétrica", 1], ["Testes de funcionamento", "Aquecedor Torneira", 1],
+      ["Testes de funcionamento", "Geladeira", 1], ["Testes de funcionamento", "Cooktop", 1]
+    ].map(([category, name, qty], i) => ({ id: "si26_" + String(i + 1).padStart(2, "0"), category, name, qty }));
+    const salTeste = (it) => /^testes? de funcionamento/i.test(String((it && it.category) || ""));
+    const salInvAssin = (L) => JSON.stringify((L || []).map((x) => [x.category, x.name, Number(x.qty)]));
 
     const defaultState = {
       activeWeek: getWeekKey(),
@@ -1898,7 +1891,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 95; const APP_VERSAO = "0.94"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 97; const APP_VERSAO = "0.95.1"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -2072,6 +2065,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (target === "financas") renderFinancas();
       if (target === "consumo") renderConsumo();
       if (target === "orcamento") renderOrcamento();
+      if (target === "acessos") renderAcessos();
       if (target === "zeladoria") { try { csZelCard(); } catch (_) {} }
       document.querySelectorAll("[data-znav]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.znav === target));
     }
@@ -2084,6 +2078,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         document.getElementById("bottomNavBar").classList.add("hidden");
         return;
       }
+      if (currentUser && !currentUser.isAnonymous && acSessUid !== currentUser.uid) { acSessUid = currentUser.uid; setTimeout(() => acRegistrar("abre"), 0); }
       if (activeUserRole === "sem_acesso") {
         appShell.classList.add("hidden");
         document.getElementById("bottomNavBar").classList.add("hidden");
@@ -2555,21 +2550,21 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
       document.getElementById("resSalaoTotalItemsBadge").textContent = `${items.length} itens cadastrados`;
       const container = document.getElementById("residentSalaoItemsChecklist");
-      container.innerHTML = items.map((item) => `
+      let catAnt = null;
+      container.innerHTML = items.map((item) => (item.category !== catAnt ? (catAnt = item.category, `<p class="text-xs font-extrabold text-purple-200 pt-2">${esc(item.category)} <span class="text-slate-500 font-normal">(${items.filter((x) => x.category === item.category).length} ${salTeste(item) ? "testes" : "itens"})</span></p>`) : "") + `
         <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] uppercase tracking-wider text-purple-300 font-semibold">${item.category}</span>
               <p class="text-xs font-bold text-white">${item.name}</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300">
-              Qtd: ${item.qty}
+              ${salTeste(item) ? "Teste" : "Qtd: " + item.qty}
             </span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs text-emerald-300 cursor-pointer">
               <input type="checkbox" class="res-salao-item-ok accent-emerald-500" data-itemid="${item.id}" checked />
-              <span>Conferido OK (${item.qty} un.)</span>
+              <span>${salTeste(item) ? "Testado: funcionando" : `Conferido OK (${item.qty} un.)`}</span>
             </label>
             <input type="text" class="res-salao-item-note flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white"
               data-itemid="${item.id}" placeholder="Alguma avaria ou diferença? (opcional)" />
@@ -2731,8 +2726,47 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       document.getElementById("bottomNavBar").classList.add("hidden");
       staffCoPortal.classList.remove("hidden");
       await ensureResidentAuth();
+      const idLink = new URLSearchParams(location.search).get("id");
+      if (idLink) { try { return await staffCoShowForm(idLink); } catch (_) {} }
       await staffCoShowList();
     }
+    // Link do check-out para o prestador da limpeza (sem login), já abrindo a reserva certa
+    const salCoLink = (b) => { const u = new URL(location.origin + location.pathname); u.searchParams.set("salao_checkout", "1"); u.searchParams.set("id", b.id); return u.toString(); };
+    function salCoMsg(b) {
+      const sn = appState.staffNames || {}, nome = sn.salaoLimpeza || "", d = String(b.eventDate || "").slice(0, 10), per = b.eventPeriod === "d" ? " (diurno)" : b.eventPeriod === "n" ? " (noturno)" : "";
+      return `Olá${nome ? ", " + nome : ""}! Check-out do Salão de Festas do Horizon Residence: evento de ${/^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split("-").reverse().join("/") : String(b.eventDate || "")}${per}, apto ${String(b.apartment || "").replace(/^Apartamento\s*/i, "")}.\n\nDepois da limpeza, confira os itens, os testes de funcionamento e mande as fotos por este link (não precisa de senha):\n${salCoLink(b)}\n\nObrigado! 🧹`;
+    }
+    const salCoBotoes = (b) => `<div class="grid grid-cols-2 gap-2"><button type="button" data-salco-wa="${esc(b.id)}" class="btn-primary py-2 rounded-lg text-[11px]">🧹 Enviar check-out para a limpeza</button><button type="button" data-salco-copy="${esc(b.id)}" class="btn-secondary py-2 rounded-lg text-[11px]">🔗 Copiar link do check-out</button></div>`;
+    function salCoBotoesRsv(r) {
+      const p = rsvPer(r.hora), b = (appState.salaoBookings || []).find((x) => sameApt(x.apartment, r.apt) && String(x.eventDate).slice(0, 10) === r.date && (!x.eventPeriod || !p || x.eventPeriod === p));
+      if (!b) return "";
+      return b.status === "Aguardando Check-out" ? salCoBotoes(b) : '<p class="text-[11px] text-emerald-300">✅ Check-out concluído</p>';
+    }
+    document.addEventListener("click", async (e) => {
+      const bt = e.target.closest("[data-salco-wa],[data-salco-copy],[data-salco-edit],[data-salinv-ok]"); if (!bt) return;
+      const ds = bt.dataset;
+      if (ds.salinvOk) {
+        if (!confirm(`Trocar o inventário do salão pela lista conferida (${defaultSalaoInventory.length} itens)?`)) return;
+        appState.salaoInventory = deepCopy(defaultSalaoInventory); renderSalaoModule(); await saveState(); try { mirrorInventory(); } catch (_) {}
+        return alert("✅ Inventário do salão atualizado.");
+      }
+      const sn = (appState.staffNames = appState.staffNames || {});
+      if (ds.salcoEdit) {
+        const f = prompt("WhatsApp do prestador da limpeza do salão (com DDD):", sn.salaoLimpezaFone || ""); if (f === null) return;
+        const n = prompt("Nome do prestador (opcional):", sn.salaoLimpeza || ""); sn.salaoLimpezaFone = f.trim(); if (n !== null) sn.salaoLimpeza = n.trim();
+        await saveState(); return renderAll();
+      }
+      const b = (appState.salaoBookings || []).find((x) => x.id === (ds.salcoWa || ds.salcoCopy)); if (!b) return;
+      if (ds.salcoCopy) { try { await navigator.clipboard.writeText(salCoLink(b)); alert("🔗 Link do check-out copiado:\n\n" + salCoLink(b)); } catch (_) { prompt("Copie o link:", salCoLink(b)); } return; }
+      let ph = normPhone(sn.salaoLimpezaFone || ""), salvar = false;
+      if (ph.length < 12) {
+        const f = prompt("WhatsApp do prestador da limpeza do salão (com DDD). Fica salvo para as próximas vezes.\nDeixe em branco para escolher o contato no WhatsApp.", "");
+        if (f === null) return;
+        if (f.trim()) { sn.salaoLimpezaFone = f.trim(); ph = normPhone(f); salvar = true; }
+      }
+      window.open(ph.length >= 12 ? "https://wa.me/" + ph + "?text=" + encodeURIComponent(salCoMsg(b)) : "https://wa.me/?text=" + encodeURIComponent(salCoMsg(b)), "_blank");
+      if (salvar) { await saveState(); renderAll(); }
+    });
 
     async function staffCoShowList() {
       staffCoBody.innerHTML = '<p class="text-xs text-slate-400">Carregando reservas...</p>';
@@ -2785,9 +2819,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <input id="staffCoProvider" type="text" placeholder="Nome de quem fez a limpeza" class="w-full ${inpCls} py-2" /></div>
         <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">${(b.items || []).map((it) => `
           <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-            <div class="flex justify-between text-xs"><strong class="text-white">${esc(it.name)}</strong><span class="text-emerald-300">Entregue: ${esc(it.expectedQty)}</span></div>
+            <div class="flex justify-between text-xs"><strong class="text-white">${esc(it.name)}</strong><span class="text-emerald-300">${salTeste(it) ? "Teste" : "Entregue: " + esc(it.expectedQty)}</span></div>
             <div class="flex gap-2">
-              <input type="number" min="0" max="999" value="${Number(it.expectedQty) || 0}" data-qty="${esc(it.id)}" class="w-20 ${inpCls}" />
+              ${salTeste(it) ? `<select data-qty="${esc(it.id)}" class="w-32 ${inpCls}"><option value="${Number(it.expectedQty) || 1}">✓ Funciona</option><option value="0">✕ Não funciona</option></select>` : `<input type="number" min="0" max="999" value="${Number(it.expectedQty) || 0}" data-qty="${esc(it.id)}" class="w-20 ${inpCls}" />`}
               <input type="text" data-note="${esc(it.id)}" placeholder="Avaria/falta (opcional)" class="flex-1 ${inpCls}" />
             </div>
           </div>`).join("")}</div>
@@ -4740,6 +4774,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (d.semTel.length || falta) add({ id: "cad", sev: "Leve", n: d.semTel.length + falta, titulo: "Cadastro de moradores incompleto", sub: `${falta ? falta + " apto(s) sem cadastro • " : ""}${d.semTel.length} sem telefone`, oque: "Sem telefone, o morador não recebe avisos de encomenda, reserva e manutenção.", itens: d.semTel.slice(0, 8).map((c) => `Apto ${c.apartment}${c.name ? " • " + c.name : ""}`), acao: "Complete pelo botão ✏️ de cada morador ou importe a planilha atualizada.", botao: "Abrir moradores", tab: "moradores" });
       try { finAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("fin:", e); }
       try { csAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("consumo:", e); }
+      try { if (acPriv()) acAlertas().forEach((a) => G.push(a)); } catch (e) { console.warn("acessos:", e); }
       return G.sort((a, b) => b.peso - a.peso || b.n - a.n);
     }
     let painelTodos = false, painelLast = [];
@@ -6055,6 +6090,164 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }
     });
 
+    // ============ 0.95: ACESSOS (quem entrou, em quais aparelhos e quando; liberar e bloquear aparelhos) ============
+    let acMeuId = null, acUnsub = null, acUnsubCfg = null, acCfg = { aprovacao: false }, acList = [], acErro = "", acUltGrav = 0, acSessUid = null, acMeuDoc = null, acCarregadoEm = 0;
+    const acDevId = () => { let d = null; try { d = localStorage.getItem("cl_dev"); if (!d) { d = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); localStorage.setItem("cl_dev", d); } } catch (_) {} return d || "semid"; };
+    const acCod = (dev) => String(dev || "").slice(0, 4).toUpperCase();
+    const acPriv = () => activeUserRole === "sindico" || activeUserRole === "subsindico";
+    const AC_ROTULO = { sindico: "Síndico", subsindico: "Subsíndico", zeladoria: "Zelador", limpeza: "Limpeza", gestaolimpeza: "Gestão da limpeza", conferente: "Conferente do salão", sem_acesso: "Sem acesso" };
+    async function acAparelho() {
+      let model = "", plat = "", pv = "";
+      try { if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) { const h = await navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]); model = h.model || ""; plat = navigator.userAgentData.platform || ""; pv = h.platformVersion || ""; } } catch (_) {}
+      const ua = navigator.userAgent || "";
+      if (!plat) plat = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "Mac" : /Linux/i.test(ua) ? "Linux" : "";
+      if (!pv) { const m = ua.match(/Android ([\d.]+)/) || ua.match(/OS ([\d_]+) like Mac/); if (m) pv = m[1].replace(/_/g, "."); }
+      if (!model) { const m = ua.match(/Android [\d.]+; ([^;)]+)\)/); if (m && m[1].trim() !== "K") model = m[1].trim(); if (/iPhone/.test(ua)) model = "iPhone"; if (/iPad/.test(ua)) model = "iPad"; }
+      const SAMS = { "SM-S928": "Galaxy S24 Ultra", "SM-S926": "Galaxy S24+", "SM-S921": "Galaxy S24", "SM-S918": "Galaxy S23 Ultra", "SM-S916": "Galaxy S23+", "SM-S911": "Galaxy S23", "SM-S938": "Galaxy S25 Ultra", "SM-S936": "Galaxy S25+", "SM-S931": "Galaxy S25" };
+      const nome = SAMS[model.slice(0, 7)] || model;
+      const nav = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /EdgA?\//.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "navegador";
+      let inst = false; try { inst = matchMedia("(display-mode: standalone)").matches || !!navigator.standalone; } catch (_) {}
+      const tela = (screen.width || 0) + "x" + (screen.height || 0);
+      const fpSrc = [tela, window.devicePixelRatio, navigator.hardwareConcurrency, navigator.deviceMemory, (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone, navigator.language, plat, model].join("|");
+      let hs = 0; for (let i = 0; i < fpSrc.length; i++) hs = (hs * 31 + fpSrc.charCodeAt(i)) | 0;
+      return { label: [nome || (plat === "Windows" || plat === "Mac" ? "Computador" : "Celular"), plat + (pv ? " " + pv.split(".")[0] : ""), inst ? "app instalado" : nav].filter(Boolean).join(" • "), model: nome || model, plat, ua: ua.slice(0, 220), tela, fp: (hs >>> 0).toString(36) };
+    }
+    async function acRegistrar(motivo) {
+      if (!currentUser || currentUser.isAnonymous) return;
+      const agora = Date.now();
+      if (motivo === "volta" && agora - acUltGrav < 5 * 60e3) return;
+      acUltGrav = agora;
+      const dev = acDevId(), id = dev + "_" + currentUser.uid, ref = doc(db, "acessos", id); acMeuId = id;
+      try {
+        const [snap, ap] = await Promise.all([getDoc(ref), acAparelho()]);
+        const em = String(currentUser.email || "").toLowerCase().trim(), du = (Array.isArray(appState.users) ? appState.users : []).find((x) => String(x.email || "").toLowerCase().trim() === em);
+        const nome = (du && du.name) || ((document.getElementById("hdrQuem") || {}).textContent || "").split(" • ")[0] || em, iso = new Date().toISOString();
+        if (!snap.exists()) {
+          await setDoc(ref, { uid: currentUser.uid, email: em, nome, role: activeUserRole, dev, label: ap.label, model: ap.model, plat: ap.plat, ua: ap.ua, tela: ap.tela, fp: ap.fp, firstAt: iso, lastAt: iso, n: 1, hist: [iso], status: "novo", appVer: APP_VERSAO });
+        } else {
+          const d = snap.data() || {}, nova = !d.lastAt || agora - new Date(d.lastAt).getTime() > 20 * 60e3;
+          await updateDoc(ref, { lastAt: iso, n: (Number(d.n) || 0) + (nova ? 1 : 0), hist: (Array.isArray(d.hist) ? d.hist : []).concat(nova ? [iso] : []).slice(-60), role: activeUserRole, nome, email: em, label: ap.label, model: ap.model, plat: ap.plat, ua: ap.ua, tela: ap.tela, fp: ap.fp, appVer: APP_VERSAO });
+        }
+        acErro = "";
+        if (!acUnsub) acUnsub = onSnapshot(ref, (s) => { acMeuDoc = s.exists() ? s.data() : null; acChecar(); }, () => {});
+        if (!acUnsubCfg) acUnsubCfg = onSnapshot(doc(db, "publico", "acessos"), (s) => { acCfg = (s.exists() && s.data()) || { aprovacao: false }; acChecar(); }, () => {});
+        if (acPriv()) acCarregar();
+      } catch (e) { acErro = e && e.code === "permission-denied" ? "regras" : String((e && e.message) || e); console.warn("acessos:", e); }
+    }
+    function acChecar() {
+      const d = acMeuDoc; let modo = null;
+      if (d && d.status === "bloqueado") modo = "bloqueado";
+      else if (d && acCfg.aprovacao && !acPriv() && activeUserRole !== "sem_acesso" && d.status !== "ok") modo = "pendente";
+      let g = document.getElementById("acGate");
+      if (!modo) { if (g) g.remove(); return; }
+      if (!g) { g = document.createElement("div"); g.id = "acGate"; g.style.cssText = "position:fixed;inset:0;z-index:99999;background:#06101e;display:flex;align-items:center;justify-content:center;padding:24px"; document.body.appendChild(g); }
+      g.innerHTML = `<div style="max-width:380px;width:100%;text-align:center" class="space-y-3"><p style="font-size:46px">${modo === "bloqueado" ? "⛔" : "🔐"}</p><p class="text-lg font-extrabold text-white">${modo === "bloqueado" ? "Este aparelho foi bloqueado" : "Aparelho aguardando liberação"}</p><p class="text-sm text-slate-300">${modo === "bloqueado" ? "O síndico bloqueou o acesso ao CondoLeve neste aparelho. Se for engano, fale com ele." : "Este celular ainda não foi liberado. Peça ao síndico para liberar em Mais → Acessos. A tela abre sozinha quando ele liberar."}</p><p class="text-xs text-slate-400">Código do aparelho: <b style="color:#fff;letter-spacing:3px">${acCod(acDevId())}</b><br>${esc((currentUser && currentUser.email) || "")}</p><button type="button" id="acGateSair" class="btn-secondary w-full py-3 rounded-xl text-sm font-bold">Sair</button></div>`;
+      g.querySelector("#acGateSair").onclick = () => document.getElementById("logoutBtn").click();
+    }
+    function acParar() { if (acUnsub) { acUnsub(); acUnsub = null; } if (acUnsubCfg) { acUnsubCfg(); acUnsubCfg = null; } acMeuDoc = null; acMeuId = null; acSessUid = null; acList = []; const g = document.getElementById("acGate"); if (g) g.remove(); }
+    async function acCarregar() {
+      try { const qs = await getDocs(collection(db, "acessos")); acList = qs.docs.map((d) => Object.assign({ id: d.id }, d.data())); acErro = ""; acCarregadoEm = Date.now(); }
+      catch (e) { acErro = e && e.code === "permission-denied" ? "regras" : String((e && e.message) || e); }
+      try { renderAll(); } catch (_) {}
+      if (activeTabName === "acessos") renderAcessos();
+    }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && currentUser && !currentUser.isAnonymous && stateLoaded) acRegistrar("volta"); });
+    const acT = (iso) => new Date(iso).getTime() || 0;
+    const acSess = (d) => (Array.isArray(d.hist) ? d.hist : []).concat(d.lastAt ? [d.lastAt] : []).map(acT).filter((t) => t > 0);
+    // Mesma conta em dois aparelhos com acessos a menos de 15 minutos um do outro (últimos 30 dias)
+    function acSimultaneos() {
+      const porUid = {}, out = [], lim = Date.now() - 30 * 864e5;
+      acList.forEach((d) => { if (d.uid) (porUid[d.uid] = porUid[d.uid] || []).push(d); });
+      Object.values(porUid).forEach((ds) => {
+        for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) {
+          const a = ds[i], b = ds[j]; if (a.status === "ok" && b.status === "ok") continue;
+          const ta = acSess(a).filter((t) => t > lim), tb = acSess(b).filter((t) => t > lim);
+          let hit = null; ta.forEach((x) => tb.forEach((y) => { if (!hit && Math.abs(x - y) < 15 * 60e3) hit = [x, y]; }));
+          if (hit) out.push({ a, b, t: Math.max(hit[0], hit[1]) });
+        }
+      });
+      return out;
+    }
+    function acForaHorario() {
+      const lim = Date.now() - 14 * 864e5, out = [];
+      acList.filter((d) => ["zeladoria", "limpeza", "gestaolimpeza", "conferente"].includes(d.role)).forEach((d) => (Array.isArray(d.hist) ? d.hist : []).forEach((iso) => { const t = acT(iso), h = new Date(t).getHours(); if (t > lim && (h < 6 || h >= 22)) out.push({ d, t }); }));
+      return out.sort((a, b) => b.t - a.t);
+    }
+    function acAlertas() {
+      const A = [], SEV = { Alta: ["#f87171", 3], "Média": ["#fb923c", 2], Leve: ["#60a5fa", 1] };
+      const add = (o) => A.push(Object.assign({ tab: "acessos", botao: "Abrir acessos", n: 1 }, o, { cor: SEV[o.sev][0], peso: SEV[o.sev][1] }));
+      const users = Array.isArray(appState.users) ? appState.users : [], set = new Set(users.map((u) => String(u.email || "").toLowerCase().trim()));
+      if (!users.length) add({ id: "ac_semlista", sev: "Alta", titulo: "Lista de usuários vazia", sub: "toda conta que entra tem acesso de síndico", oque: "Sem a lista, o app não sabe quem é quem: qualquer login entra com acesso total.", itens: [...new Set(acList.map((d) => d.email).filter(Boolean))].map((e) => "Conta que já entrou: " + e), acao: "Em ⋮ → Configurações → Usuários, cadastre cada pessoa com o e-mail e o perfil. Quem não estiver na lista fica sem acesso." });
+      if (!acList.length) return A;
+      const fora = acList.filter((d) => d.role === "sem_acesso" || (users.length && d.email && !set.has(d.email)));
+      if (fora.length) add({ id: "ac_fora", sev: "Alta", n: fora.length, titulo: "Conta fora da lista de usuários tentou entrar", sub: fora.map((d) => d.email).join(", "), oque: "Alguém entrou com um login que não está na sua lista de usuários.", itens: fora.map((d) => `${d.email} • ${d.label || "aparelho"} • ${csQuando(d.lastAt)}`), acao: "Se não conhece a conta, apague-a no Firebase (Authentication → Users) e troque as senhas da equipe." });
+      const novos = acList.filter((d) => d.status === "novo" && d.id !== acMeuId && Date.now() - acT(d.firstAt) < 14 * 864e5 && d.role !== "sem_acesso");
+      if (novos.length) add({ id: "ac_novo", sev: "Média", n: novos.length, titulo: `${novos.length} aparelho(s) novo(s) para revisar`, sub: novos.slice(0, 2).map((d) => `${d.nome || d.email}: ${d.model || d.plat || "aparelho"}`).join(" • "), oque: "Um login foi usado num aparelho que ainda não apareceu antes.", itens: novos.map((d) => `${d.nome || d.email} (${AC_ROTULO[d.role] || d.role}) • ${d.label} • primeiro acesso ${csQuando(d.firstAt)}`), acao: "Abra Acessos: libere se o aparelho é da pessoa ou bloqueie se não reconhece." });
+      const sim = acSimultaneos();
+      if (sim.length) add({ id: "ac_sim", sev: "Alta", n: sim.length, titulo: "Mesmo login em dois aparelhos ao mesmo tempo", sub: sim.slice(0, 2).map((x) => x.a.nome || x.a.email).join(", "), oque: "A mesma conta foi usada em dois aparelhos com menos de 15 minutos de diferença. Pode ser normal (celular e computador da mesma pessoa) ou senha emprestada.", itens: sim.map((x) => `${x.a.nome || x.a.email}: ${x.a.label} e ${x.b.label} • ${csQuando(new Date(x.t).toISOString())}`), acao: "Pergunte à pessoa. Se não for dela, bloqueie o aparelho em Acessos e troque a senha dessa conta." });
+      const contas = {}; acList.filter((d) => Date.now() - acT(d.lastAt) < 30 * 864e5).forEach((d) => { (contas[d.uid] = contas[d.uid] || []).push(d); });
+      const muitos = Object.values(contas).filter((ds) => ds.length >= 3 && ds.some((d) => d.status !== "ok"));
+      if (muitos.length) add({ id: "ac_muitos", sev: "Média", n: muitos.length, titulo: "Login usado em 3 ou mais aparelhos", sub: muitos.map((ds) => `${ds[0].nome || ds[0].email}: ${ds.length} aparelhos`).join(" • "), oque: "Nos últimos 30 dias a mesma conta entrou em vários aparelhos.", itens: muitos.flatMap((ds) => ds.map((d) => `${d.nome || d.email} • ${d.label} • último ${csQuando(d.lastAt)}`)), acao: "Libere os aparelhos que são da pessoa e bloqueie os outros." });
+      const fh = acForaHorario();
+      if (fh.length) add({ id: "ac_hora", sev: "Leve", n: fh.length, titulo: "Acessos da equipe fora do horário", sub: `${fh.length} acesso(s) entre 22h e 6h nos últimos 14 dias`, oque: "Login da equipe usado de madrugada. Pode ser normal (plantão) ou outra pessoa usando.", itens: fh.slice(0, 10).map((x) => `${x.d.nome || x.d.email} • ${x.d.label} • ${csQuando(new Date(x.t).toISOString())}`), acao: "Confira com a pessoa." });
+      return A;
+    }
+    async function acStatus(id, status) {
+      const d = acList.find((x) => x.id === id); if (!d) return;
+      if (id === acMeuId && status === "bloqueado") return alert("Este é o aparelho que você está usando agora.");
+      if (status === "bloqueado" && !confirm(`Bloquear o aparelho ${d.label} de ${d.nome || d.email}?\nO app fecha nele na hora e não abre mais até você liberar.`)) return;
+      try { await updateDoc(doc(db, "acessos", id), { status, statusPor: csQuem(), statusEm: new Date().toISOString() }); d.status = status; }
+      catch (e) { return alert("Não consegui gravar: " + (e.code === "permission-denied" ? "publique as regras novas do Firestore (bloco acessos)." : e.message)); }
+      renderAcessos(); try { renderAll(); } catch (_) {}
+    }
+    async function acAprovacao(ligar) {
+      try {
+        if (ligar) {
+          const pend = acList.filter((d) => d.status === "novo" && d.role !== "sem_acesso");
+          if (pend.length && confirm(`Liberar agora os ${pend.length} aparelho(s) que já usam o app?\n\n${pend.map((d) => "• " + (d.nome || d.email) + ": " + d.label).join("\n")}\n\nSe tocar em Cancelar, eles ficam travados até você liberar um por um.`)) {
+            for (let i = 0; i < pend.length; i += 400) { const b = writeBatch(db); pend.slice(i, i + 400).forEach((d) => b.update(doc(db, "acessos", d.id), { status: "ok", statusPor: csQuem(), statusEm: new Date().toISOString() })); await b.commit(); }
+            pend.forEach((d) => { d.status = "ok"; });
+          }
+        }
+        await setDoc(doc(db, "publico", "acessos"), { aprovacao: !!ligar, por: csQuem(), em: new Date().toISOString() });
+        acCfg = { aprovacao: !!ligar };
+      } catch (e) { alert("Não consegui gravar: " + (e.code === "permission-denied" ? "publique as regras novas do Firestore (bloco acessos)." : e.message)); }
+      renderAcessos();
+    }
+    function renderAcessos() {
+      const root = document.getElementById("acRoot"); if (!root) return;
+      if (!acPriv()) { root.innerHTML = '<div class="card p-3 text-xs text-slate-300">Só o síndico e o subsíndico veem os acessos.</div>'; return; }
+      if (Date.now() - acCarregadoEm > 60e3 && !root.dataset.carregando) { root.dataset.carregando = "1"; acCarregar().finally(() => { delete root.dataset.carregando; }); }
+      const lim7 = Date.now() - 7 * 864e5, ativos = acList.filter((d) => Date.now() - acT(d.lastAt) < 15 * 60e3);
+      const s7 = acList.reduce((s, d) => s + (Array.isArray(d.hist) ? d.hist : []).filter((x) => acT(x) > lim7).length, 0);
+      const pessoas = {}; acList.forEach((d) => { (pessoas[d.uid || d.email] = pessoas[d.uid || d.email] || []).push(d); });
+      const kpi = (t, v, s) => `<div class="card p-3"><p class="text-[10px] text-slate-400">${t}</p><p class="text-xl font-extrabold text-white">${v}</p><p class="text-[10px] text-slate-500">${s}</p></div>`;
+      const chip = (st) => st === "ok" ? '<span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:#0b3324;color:#86efac">liberado</span>' : st === "bloqueado" ? '<span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:#3b0d12;color:#fca5a5">bloqueado</span>' : '<span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:#3a2a06;color:#fcd34d">novo</span>';
+      let h = `<div class="flex items-start justify-between gap-2"><div><h2 class="text-lg font-extrabold text-white">Acessos ao app</h2><p class="text-xs text-slate-400">Quem entrou, em quais aparelhos e quando</p></div><button type="button" data-ac-rec="1" aria-label="Atualizar" class="shrink-0 w-11 h-11 rounded-full" style="background:#102741;border:1px solid #2b4a70">🔄</button></div>`;
+      if (acErro === "regras") h += `<div class="card p-3 text-xs space-y-1" style="border-color:#b45309"><p class="font-bold text-amber-300">⚠️ Falta publicar as regras novas do Firestore</p><p class="text-slate-300">Sem o bloco "acessos" nas regras, o app não consegue registrar os aparelhos. Copie o arquivo firestore.rules desta versão no Firebase (Firestore → Regras → Publicar).</p></div>`;
+      else if (acErro) h += `<div class="card p-3 text-xs text-rose-300">⚠️ ${esc(acErro)}</div>`;
+      h += `<div class="grid grid-cols-2 gap-2">${kpi("Pessoas", Object.keys(pessoas).length, "com login usado")}${kpi("Aparelhos", acList.length, acList.filter((d) => d.status === "novo").length + " novo(s) para revisar")}${kpi("Acessos", s7, "nos últimos 7 dias")}${kpi("Usando agora", ativos.length, "nos últimos 15 minutos")}</div>`;
+      const AL = acAlertas();
+      if (AL.length) h += `<div class="space-y-2">${AL.map((a) => `<div class="card p-3 space-y-1" style="border-left:4px solid ${a.cor}"><p class="text-xs font-bold text-white">${esc(a.titulo)}</p><p class="text-[11px] text-slate-300">${esc(a.oque)}</p>${(a.itens || []).slice(0, 6).map((i) => `<p class="text-[11px] text-slate-400">• ${esc(i)}</p>`).join("")}<p class="text-[11px]" style="color:#7dd3fc">👉 ${esc(a.acao)}</p></div>`).join("")}</div>`;
+      else if (acList.length) h += `<div class="card p-3 text-xs text-emerald-300">✅ Nada fora do normal nos acessos.</div>`;
+      h += `<div class="card p-3 space-y-2"><div class="flex items-center justify-between gap-3"><div><p class="text-sm font-bold text-white">Exigir liberação de aparelho novo</p><p class="text-[11px] text-slate-400">${acCfg.aprovacao ? "Ligado: quem entrar num aparelho novo fica numa tela de espera até você liberar aqui." : "Desligado: aparelhos novos entram e aparecem aqui como \"novo\" para você revisar."} Síndico e subsíndico nunca ficam travados.</p></div><button type="button" data-ac-apr="${acCfg.aprovacao ? "0" : "1"}" class="shrink-0 rounded-full px-4 text-xs font-bold" style="min-height:44px;background:${acCfg.aprovacao ? "#1f7a52" : "#102741"};border:1px solid ${acCfg.aprovacao ? "#4ade80" : "#2b4a70"};color:#fff">${acCfg.aprovacao ? "Ligado" : "Desligado"}</button></div></div>`;
+      const ordem = Object.values(pessoas).sort((a, b) => Math.max(...b.map((d) => acT(d.lastAt))) - Math.max(...a.map((d) => acT(d.lastAt))));
+      h += `<p class="text-sm font-extrabold text-white pt-1">Pessoas e aparelhos</p>`;
+      h += ordem.map((ds) => { const p = ds[0]; ds.sort((a, b) => acT(b.lastAt) - acT(a.lastAt)); return `<div class="card p-3 space-y-2"><div><p class="text-sm font-bold text-white">${esc(p.nome || p.email)}</p><p class="text-[11px] text-slate-400">${esc(AC_ROTULO[p.role] || p.role || "")} • ${esc(p.email || "")} • ${ds.length} aparelho(s)</p></div>${ds.map((d) => { const parecido = ds.some((o) => o !== d && o.fp && o.fp === d.fp); return `<div class="rounded-xl p-2.5 space-y-1.5" style="background:#0d2038;border:1px solid ${d.status === "bloqueado" ? "#7f1d1d" : "#1c3657"}"><div class="flex items-start justify-between gap-2"><p class="text-xs font-semibold text-slate-100">📱 ${esc(d.label || "aparelho")}${d.id === acMeuId ? ' <span class="text-sky-300">(este aparelho)</span>' : ""}</p>${chip(d.status)}</div><p class="text-[10px] text-slate-400">Código ${acCod(d.dev)} • 1º acesso ${csQuando(d.firstAt)} • último ${csHa(d.lastAt)} (${csQuando(d.lastAt)}) • ${Number(d.n) || 0} acesso(s)${parecido ? " • mesmo modelo e tela de outro aparelho desta pessoa (podem ter apagado os dados do app)" : ""}</p>${d.id === acMeuId ? "" : `<div class="grid grid-cols-2 gap-2">${d.status !== "ok" ? `<button type="button" data-ac-st="ok" data-ac-id="${esc(d.id)}" class="rounded-lg text-xs font-bold" style="min-height:40px;background:#0b3324;border:1px solid #1f7a52;color:#86efac">Liberar</button>` : "<span></span>"}${d.status !== "bloqueado" ? `<button type="button" data-ac-st="bloqueado" data-ac-id="${esc(d.id)}" class="rounded-lg text-xs font-bold" style="min-height:40px;background:#2a1215;border:1px solid #5c1f26;color:#fca5a5">Bloquear</button>` : "<span></span>"}</div>`}</div>`; }).join("")}</div>`; }).join("") || '<div class="card p-3 text-xs text-slate-300">Ainda não há registros. Cada pessoa aparece aqui na próxima vez que abrir o app nesta versão.</div>';
+      const ult = []; acList.forEach((d) => (Array.isArray(d.hist) ? d.hist : []).forEach((x) => ult.push({ d, t: acT(x) })));
+      ult.sort((a, b) => b.t - a.t);
+      if (ult.length) h += `<p class="text-sm font-extrabold text-white pt-1">Últimos acessos</p><div class="card p-2 space-y-1">${ult.slice(0, 30).map((x) => { const hh = new Date(x.t).getHours(); return `<p class="text-[11px] px-1 py-1" style="color:${hh < 6 || hh >= 22 ? "#fdba74" : "#cbd5e1"}">${csQuando(new Date(x.t).toISOString())} • <b>${esc(x.d.nome || x.d.email)}</b> • ${esc(x.d.label || "")}</p>`; }).join("")}</div>`;
+      h += `<p class="text-[10px] text-slate-500">Como funciona: cada aparelho recebe um código guardado nele. O app registra quem entrou, quando e em qual aparelho; não vê localização nem senha. Se a pessoa apagar os dados do app ou trocar de navegador, aparece como aparelho novo. A trava funciona no app; para bloquear de vez alguém que tem a senha, troque a senha dessa conta no Firebase.</p>`;
+      root.innerHTML = h;
+    }
+    document.getElementById("acRoot").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return; const ds = b.dataset;
+      if (ds.acRec) { acCarregadoEm = 0; return acCarregar(); }
+      if (ds.acApr !== undefined) return acAprovacao(ds.acApr === "1");
+      if (ds.acSt) return acStatus(ds.acId, ds.acSt);
+    });
+
+    try { document.getElementById("lnVer").textContent = APP_VERSAO; } catch (_) {}
     // Histórico de navegação: o botão ‹ do topo volta para a tela anterior
     var tabHist = [];
     function goTab(t) { if (activeTabName && activeTabName !== t) tabHist.push(activeTabName); tabHist = tabHist.slice(-10); switchMainTab(t); }
@@ -6073,8 +6266,15 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const restrito = isAnyStaffRestricted();
       const itens = restrito ? [
         ["Melhorias internas", "Nada muda na sua rotina: as tarefas e os QR codes continuam iguais."],
+        ["🔐 Segurança", "Para proteger a sua conta, o app registra em qual aparelho e em que horário você entra. Não use o seu login em outro celular nem passe a senha para outra pessoa."],
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["🎉 Inventário do salão conferido", "Em Salão → Inventário, toque em \"Atualizar o inventário do salão\" para usar a lista conferida: churrasqueira (2), cozinha e louças (8), salão e sinuca (12) e 5 testes de funcionamento."],
+        ["🧹 Check-out pelo prestador", "Depois do check-in do morador, a reserva ganha o botão \"Enviar check-out para a limpeza\": manda pelo WhatsApp o link que já abre a reserva certa, sem senha. O WhatsApp do prestador fica salvo."],
+        ["Testes de funcionamento", "Iluminação, churrasqueira elétrica, aquecedor, geladeira e cooktop aparecem como \"funciona / não funciona\" no check-in e no check-out."],
+        ["🔐 Acessos (Mais → Condomínio)", "Veja quem entrou no app, em quais aparelhos e quando. O app avisa quando aparece aparelho novo, quando o mesmo login é usado em dois aparelhos ao mesmo tempo e quando alguém fora da lista tenta entrar."],
+        ["Liberar e bloquear aparelhos", "Bloqueie um aparelho e o app fecha nele na hora. Se ligar \"Exigir liberação de aparelho novo\", quem entrar num celular novo espera você liberar. Síndico e subsíndico nunca ficam travados."],
+        ["⚠️ Regras do Firestore", "Esta versão precisa das regras novas (bloco acessos). Publique o arquivo firestore.rules no Firebase."],
         ["🧮 Orçamento (Mais → Gestão)", "Tudo num lugar só: o que entra dos moradores (o repasse da garantidora, item por item), o que sai por categoria, quanto o condomínio custa por mês e por apartamento, e se a cota de hoje dá conta sem a chamada extra."],
         ["Previsão para o próximo ano", "O app parte da média dos gastos, aplica o reajuste, soma as melhorias do 5W2H e o fundo de reserva e mostra a cota necessária. Dá para ajustar cada linha e mandar a proposta pelo WhatsApp."],
         ["💧 Água mês a mês", "Em Consumo, a tabela mostra para cada mês a conta da SAMAE, o que foi cobrado dos moradores e a diferença. Conta fora do normal fica marcada e vira alerta no Painel."],
@@ -6101,11 +6301,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       { id: "triagem", i: "🏢", l: "Aptos / Triagem", s: "Aptos" }, { id: "planos", i: "📋", l: "Planos 5W2H", s: "5W2H" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
       { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
       { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
-      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da limpeza", s: "Painel" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "financas", i: "💰", l: "Finanças" }, { id: "consumo", i: "💧", l: "Consumo" }, { id: "orcamento", i: "🧮", l: "Orçamento", s: "Orçam." }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }
+      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da limpeza", s: "Painel" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "financas", i: "💰", l: "Finanças" }, { id: "consumo", i: "💧", l: "Consumo" }, { id: "orcamento", i: "🧮", l: "Orçamento", s: "Orçam." }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }, { id: "acessos", i: "🔐", l: "Acessos" }
     ];
     const NAV_DEFAULT = ["overview", "equipe", "salao", "moradores"], NAV_MAX = 5;
     try { if (!localStorage.getItem("cl_nav050")) { localStorage.removeItem("clNavTabs"); localStorage.setItem("cl_nav050", "1"); } } catch (_) {}
-    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", orcamento: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
+    const NAV_ICON = { overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", orcamento: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1", acessos: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 15v2", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
     const navSvg = (id) => NAV_ICON[id] ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAV_ICON[id]}"/></svg>` : null;
     function navGet() {
       if (isAnyStaffRestricted()) return (ROLE_TABS[activeUserRole] || []).slice();
@@ -6431,10 +6631,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         const st = done ? '<span class="text-emerald-300">✅ Check-in feito</span>' : d < 0 ? '<span class="text-amber-300">⚠️ sem check-in</span>' : '<span class="text-violet-300">🟣 Reservado</span>';
         return `<div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 space-y-2" data-card-id="${esc(r.id)}">
           <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-white">${brDate(r.date)} <span class="text-slate-400 font-normal">(${when})</span></p><p class="text-[11px] text-slate-300">Apto ${esc(r.apt)}${nome ? " • " + esc(nome) : ""}${r.hora ? " • " + esc(r.hora) : ""}</p></div><p class="text-[11px] font-semibold whitespace-nowrap">${st}</p></div>
-          ${done ? "" : `<div class="grid grid-cols-2 gap-2"><button type="button" data-rsv-wa="${esc(r.id)}" class="btn-primary py-2 rounded-lg text-[11px]">📲 Enviar checklist (WhatsApp)</button><button type="button" data-rsv-copy="${esc(r.id)}" class="btn-secondary py-2 rounded-lg text-[11px]">🔗 Copiar link</button></div>`}</div>`;
+          ${done ? salCoBotoesRsv(r) : `<div class="grid grid-cols-2 gap-2"><button type="button" data-rsv-wa="${esc(r.id)}" class="btn-primary py-2 rounded-lg text-[11px]">📲 Enviar checklist (WhatsApp)</button><button type="button" data-rsv-copy="${esc(r.id)}" class="btn-secondary py-2 rounded-lg text-[11px]">🔗 Copiar link</button></div>`}</div>`;
       }).join("");
       box.innerHTML = `<div class="card p-4 space-y-3 border-violet-500/30"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white">📅 Reservas do salão</h3><span class="text-xs px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-300 font-semibold">${list.length} reservada(s)</span></div>
-        <p class="text-[11px] text-slate-400">Cada reserva já tem o link do check-in com apartamento e data preenchidos. Envie ao morador pelo WhatsApp: quando ele concluir o check-in, a reserva muda para ✅ e aparece abaixo para o check-out.</p>
+        <p class="text-[11px] text-slate-400">Cada reserva já tem o link do check-in com apartamento e data preenchidos. Envie ao morador pelo WhatsApp: quando ele concluir o check-in, a reserva muda para ✅ e aparece o botão para mandar o check-out ao prestador da limpeza.</p>
+        <p class="text-[11px] text-slate-300">🧹 Limpeza do salão: ${(appState.staffNames || {}).salaoLimpezaFone ? esc(((appState.staffNames || {}).salaoLimpeza || "prestador") + " • " + (appState.staffNames || {}).salaoLimpezaFone) : "WhatsApp não cadastrado"} <button type="button" data-salco-edit="1" class="text-sky-300 underline ml-1">${(appState.staffNames || {}).salaoLimpezaFone ? "alterar" : "cadastrar"}</button></p>
         ${esperaHtml}${cards || '<p class="text-xs text-slate-400 text-center py-3">Nenhuma reserva futura confirmada.</p>'}</div>`;
     }
     document.getElementById("salaoReservasAgenda").addEventListener("click", async (e) => {
@@ -7084,6 +7285,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           unsubscribeFirestore = null;
         }
         if (unsubParts) { unsubParts(); unsubParts = null; }
+        try { acParar(); } catch (_) {}
         stateLoaded = false; mainLoaded = false; partsReady = false;
         appState = deepCopy(defaultState);
         activeZeladorAreaId = null;
@@ -7131,6 +7333,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       await stopLimpezaScanner();
       await stopScanner();
       currentUser = null;
+      try { acParar(); } catch (_) {}
       activeZeladorAreaId = null;
       activeZeladorAreaName = "";
       activeLimpezaAreaId = null;
@@ -7651,6 +7854,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const invBadge = document.getElementById("salaoInventoryCountBadge");
       if (invBadge) invBadge.textContent = `${inventory.length} itens`;
 
+      const novoBox = document.getElementById("salInvNovo");
+      if (novoBox) {
+        const atual = Array.isArray(appState.salaoInventory) ? appState.salaoInventory : [];
+        const difere = salInvAssin(atual) !== salInvAssin(defaultSalaoInventory);
+        const cats = {}; defaultSalaoInventory.forEach((x) => { cats[x.category] = (cats[x.category] || 0) + 1; });
+        novoBox.innerHTML = !isAnyStaffRestricted() && difere ? `<div class="card p-4 space-y-2" style="border-color:#3c6fa8"><p class="text-sm font-bold text-white">📋 Inventário conferido em 12/12/2026</p><p class="text-xs text-slate-300">${Object.entries(cats).map(([c, n]) => `${esc(c)}: ${n}`).join(" • ")}. O inventário de hoje tem ${atual.length} itens.</p><p class="text-[11px] text-slate-400">Troca a lista inteira pela conferida (nomes, categorias e quantidades). As vistorias já feitas não mudam; os próximos check-ins e check-outs usam a lista nova.</p><button type="button" data-salinv-ok="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Atualizar o inventário do salão</button></div>` : "";
+      }
       const invContainer = document.getElementById("salaoInventoryListContainer");
       if (invContainer) {
         const restricted = isAnyStaffRestricted();
@@ -7661,9 +7871,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
               <p class="text-xs font-bold text-white">${item.name}</p>
             </div>
             <div class="flex items-center gap-1.5">
-              ${restricted ? "" : `<button type="button" onclick="updateSalaoItemQty('${item.id}', -1)" class="w-6 h-6 rounded bg-slate-800 text-slate-200 text-xs font-bold">-</button>`}
-              <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300">${item.qty} un.</span>
-              ${restricted ? "" : `<button type="button" onclick="updateSalaoItemQty('${item.id}', 1)" class="w-6 h-6 rounded bg-slate-800 text-slate-200 text-xs font-bold">+</button>`}
+              ${restricted || salTeste(item) ? "" : `<button type="button" onclick="updateSalaoItemQty('${item.id}', -1)" class="w-6 h-6 rounded bg-slate-800 text-slate-200 text-xs font-bold">-</button>`}
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300">${salTeste(item) ? "teste" : item.qty + " un."}</span>
+              ${restricted || salTeste(item) ? "" : `<button type="button" onclick="updateSalaoItemQty('${item.id}', 1)" class="w-6 h-6 rounded bg-slate-800 text-slate-200 text-xs font-bold">+</button>`}
               ${restricted ? "" : `<button type="button" onclick="deleteSalaoItem('${item.id}')" class="ml-1 px-2 py-1 rounded bg-rose-500/15 text-rose-300 text-[11px]">✕</button>`}
             </div>
           </div>
@@ -7723,13 +7933,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                 <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <div class="flex-1 min-w-[150px]">
                     <span class="font-semibold text-white">${it.name}</span>
-                    <span class="text-slate-400"> (Entregue: ${it.expectedQty})</span>
+                    <span class="text-slate-400"> (${salTeste(it) ? "teste" : "Entregue: " + it.expectedQty})</span>
                     ${it.checkinNote ? `<span class="block text-amber-300">Nota morador: ${it.checkinNote}</span>` : ""}
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <label class="text-slate-400">Devolvido:</label>
+                    ${salTeste(it) ? `<select id="salao-co-qty-${b.id}-${it.id}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"><option value="${it.expectedQty}">✓ Funciona</option><option value="0">✕ Não funciona</option></select>` : `<label class="text-slate-400">Devolvido:</label>
                     <input id="salao-co-qty-${b.id}-${it.id}" type="number" min="0" max="500" value="${it.expectedQty}"
-                      class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-center font-bold" />
+                      class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-center font-bold" />`}
                     <input id="salao-co-note-${b.id}-${it.id}" type="text" placeholder="Obs. avaria/falta"
                       class="w-32 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white" />
                   </div>
@@ -7740,7 +7950,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
               return `
                 <div class="px-2.5 py-1.5 rounded-lg bg-slate-950/70 border ${diff ? "border-rose-500/40 text-rose-200" : "border-slate-800 text-slate-300"} flex items-center justify-between text-[11px]">
                   <span>${diff ? "⚠️" : "✅"} ${it.name}</span>
-                  <span>Entregue: <strong>${it.expectedQty}</strong> • Devolvido: <strong>${it.checkoutReturnedQty}</strong> ${it.checkoutNote ? `(${it.checkoutNote})` : ""}</span>
+                  <span>${salTeste(it) ? `Funcionou: <strong>${it.checkoutReturnedQty >= it.expectedQty ? "sim" : "não"}</strong>` : `Entregue: <strong>${it.expectedQty}</strong> • Devolvido: <strong>${it.checkoutReturnedQty}</strong>`} ${it.checkoutNote ? `(${it.checkoutNote})` : ""}</span>
                 </div>
               `;
             }
@@ -7758,6 +7968,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
               </div>
 
               <p class="text-[11px] text-slate-400">🔒 <strong>Check-in Morador (Travado):</strong> ${b.checkinAt} ${b.checkinObs ? `• Obs: ${b.checkinObs}` : ""}</p>
+              ${isPendingCheckout ? salCoBotoes(b) : ""}
               ${b.checkoutAt ? `<p class="text-[11px] text-emerald-300">📤 <strong>Check-out Funcionário:</strong> ${b.checkoutAt} por ${b.checkoutBy} ${b.checkoutObs ? `• Obs: ${b.checkoutObs}` : ""}</p>` : ""}
 
               ${incidentsHtml}
@@ -9450,7 +9661,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function renderAll() {
       painelTick();
-      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); else if (activeTabName === "consumo") renderConsumo(); else if (activeTabName === "orcamento") renderOrcamento(); } catch (_) {}
+      try { if (activeTabName === "equipe") renderEquipe(); else if (activeTabName === "gestlim") renderGestLim(); else if (activeTabName === "minhaav") renderMinhaAv(); else if (activeTabName === "planej") renderPlano(); else if (activeTabName === "financas") renderFinancas(); else if (activeTabName === "consumo") renderConsumo(); else if (activeTabName === "orcamento") renderOrcamento(); else if (activeTabName === "acessos") renderAcessos(); } catch (_) {}
       try { csZelCard(); } catch (_) {}
       document.getElementById("currentWeekLabel").textContent = appState.activeWeek || getWeekKey();
 
