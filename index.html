@@ -2052,7 +2052,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 109; const APP_VERSAO = "0.98.1"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 110; const APP_VERSAO = "0.98.2"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { empresaMsgs: "Canal com a empresa", alertasRes: "Alertas verificados", infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -4637,7 +4637,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     // ============ LEITOR DE DOCUMENTOS + PERGUNTAS AO GEMINI SOBRE UM DOCUMENTO ============
     function mdLite(t) {
-      return esc(t || "").replace(/^#{1,4}\s*(.+)$/gm, "<b class='block mt-2 text-white'>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^\s*[-*]\s+/gm, "• ").replace(/^---+$/gm, "");
+      return esc(t || "").replace(/^#{1,4}\s*(.+)$/gm, "<b class='block mt-2 text-white'>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^\s*[-*]\s+/gm, "• ").replace(/(^|[^*\w])\*(?=\S)([^*\n]+?)\*(?!\w)/g, "$1<i>$2</i>").replace(/^---+$/gm, "");
     }
     function docPick(q) {
       if (!docTexts) return [];
@@ -6809,7 +6809,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
     function eqContexto() {
       const F = eqFatosHoje(), L = [];
-      L.push(`Hoje: ${brDate(F.t0)}. Função: ${eqFuncao()} (${eqNome()}).`);
+      L.push(`Hoje: ${brDate(F.t0)}. Rotina de: ${eqFuncao()}.`);
       L.push(`Tarefas de hoje (${F.feitas.length} de ${F.hoje.length} feitas): ` + F.hoje.map((t) => `${t.title} [${t.done ? "feita" : "pendente"}]`).join("; "));
       if (F.manPend.length) L.push("Manutenções vencidas ou para hoje: " + F.manPend.slice(0, 10).map((m) => `${m.title} (vence ${brDate(m.nextDue)})`).join("; "));
       L.push(`Encomendas aguardando retirada: ${F.encAguard.length}.`);
@@ -6821,7 +6821,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       return L.join("\n");
     }
     function iaPromptEquipe() {
-      return `Você é o assistente do ${eqFuncao()} do condomínio Horizon Residence (Caxias do Sul/RS). Responda em português do Brasil, curto e prático, como um colega experiente. Use só os dados abaixo e os trechos de atas e convenção, sem inventar. Em serviço elétrico, gás, altura, piscina com produto químico ou risco de acidente, oriente parar, chamar um técnico e avisar o síndico. Não fale de finanças, valores, orçamento, inadimplência nem de dados pessoais de moradores.\n\nDADOS DE HOJE:\n${eqContexto()}\n\n${iaExtra || ""}PERGUNTA DO ${eqFuncao().toUpperCase()}: ${iaQuestion}`;
+      if (isGestaoLimpezaRestricted()) return iaPromptEmpresa();
+      const quem = eqNome(), fn = eqFuncao();
+      return `Você é o assistente virtual do app CondoLeve, do condomínio Horizon Residence (Caxias do Sul/RS). Quem está perguntando é ${quem}, ${fn} do condomínio.\nIMPORTANTE: você NÃO é ${quem} nem o síndico. Não se apresente e não use "aqui é"; fale diretamente com ${quem}, usando "você", e vá direto ao ponto, sem saudação.\nResponda em português do Brasil, curto, prático e cordial. Use só os dados abaixo e os trechos de atas e convenção, sem inventar. Em serviço elétrico, gás, altura, piscina com produto químico ou risco de acidente, oriente parar, chamar um técnico e avisar o síndico. Não fale de finanças, valores, orçamento, inadimplência nem de dados pessoais de moradores.\n\nDADOS DE HOJE:\n${eqContexto()}\n\n${iaExtra || ""}PERGUNTA DE ${quem.toUpperCase()} (${fn}): ${iaQuestion}`;
     }
     function eqFaltaHojeHtml() {
       const F = eqFatosHoje(), l = [];
@@ -7317,12 +7319,14 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const restrito = isAnyStaffRestricted();
       const itens = restrito ? [
         ...(activeUserRole === "zeladoria" || activeUserRole === "limpeza" ? [["🔔 Bom dia no celular", "Em ⋮ → 🔔 Notificações, toque em Ativar neste celular. Nos dias de trabalho, às 7h30, chega um aviso com as tarefas do dia e o que ficou pendente de ontem."]] : []),
+        ["🤖 Assistente", activeUserRole === "gestaolimpeza" ? "O assistente (barra \"Pergunte ao CondoLeve\") agora usa os dados da empresa: como está a equipe, o que falta hoje, o salão e os check-outs e as mensagens do síndico. Peça ajuda para montar a resposta e o plano de ação." : "O assistente agora fala com você, sem se apresentar como se fosse você."],
         ...(activeUserRole === "gestaolimpeza" ? [["🏢 Painel da empresa", "Veja como estão o zelador e a limpeza no Horizon Residence: rotina da semana, tarefas pendentes, notas e comentários do síndico."], ["💬 Mensagens do síndico", "Questionamentos, feedbacks e sugestões do síndico chegam aqui. Responda e, quando for o caso, apresente o plano de ação (o que será feito, quem faz e até quando)."], ["🎉 Salão", "A agenda das reservas dos próximos 30 dias e os check-outs pendentes, para programar a limpeza pós-evento. Você também pode fazer o check-out."], ["🔔 Avisos no celular", "Em ⋮ → 🔔 Notificações, ative para receber as mensagens novas do síndico e os check-ins do salão."]] : []),
         ...(activeUserRole !== "gestaolimpeza" ? [["📅 Dias de folga", "No sábado, no domingo e nos feriados marcados pelo síndico, as tarefas da rotina não aparecem para você."]] : []),
         ["🔐 Segurança", "Para proteger a sua conta, o app registra em qual aparelho e em que horário você entra. Não use o seu login em outro celular nem passe a senha para outra pessoa."],
         ...(isZeladorRestricted() ? [["📋 Meu dia", "Na tela Hoje: veja o que já fez e o que ficou pendente. Toque em 🎙️ Relatar problema para avisar o síndico falando, e em 📋 Fechar o dia no fim do expediente."]] : []),
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["🤖 Assistente corrigido", "A IA não fala mais como se fosse a pessoa logada (ex.: \"Aqui é o Flavio\"): ela fala com quem perguntou. Para a empresa terceirizada, o assistente agora usa só os dados dela (equipe, salão, check-outs e mensagens do síndico), sem manutenção, encomendas ou hidrômetro, e só consulta os documentos marcados \"pode compartilhar\". O Código.gs não muda nesta versão."],
         ["🎉 Dia inteiro no salão", "Se o mesmo apartamento reserva o diurno e o noturno no mesmo dia, o app junta numa reserva só (dia inteiro): um link de check-in para o morador e um check-out para a limpeza. Cancelando um dos períodos, volta a ser reserva de um período."],
         ["🏢 Empresa terceirizada (Mais → Empresa terceirizada)", "Canal com a empresa que contrata o zelador e a limpeza: mande questionamento, feedback ou sugestão com prazo de resposta. A empresa responde e apresenta o plano de ação, que você pode acompanhar no 5W2H com um toque. Respostas e atrasos aparecem nos avisos do topo."],
         ["👤 Acesso da empresa", "Cadastre o e-mail do gestor da empresa em Configurações → Usuários com o perfil \"Empresa terceirizada\". Ele vê só: o painel do zelador e da limpeza (rotina da semana, notas e comentários do síndico), a agenda do salão, os check-outs (pode fazer) e as mensagens. Nome e assinatura do morador ficam escondidos para ele."],
@@ -7520,6 +7524,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const mv = (appState.moves || []).filter((m) => (m.status === "Agendada" || m.status === "Em andamento") && m.date >= t0).sort((a, b) => a.date.localeCompare(b.date));
       const li = (arr) => "<ul class='list-disc list-inside space-y-0.5'>" + arr.map((x) => "<li>" + x + "</li>").join("") + "</ul>";
       const equipe = isAnyStaffRestricted();
+      if (isGestaoLimpezaRestricted()) return emAssistBlocks(has);
       if (equipe && has("resumo", "hoje", "agenda", "pendenc", "falta", "o que preciso", "atencao")) out.push(eqFaltaHojeHtml());
       if (!equipe && has("resumo", "hoje", "agenda", "pendenc", "atencao", "o que preciso", "como estamos")) {
         const l = [];
@@ -7546,6 +7551,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       let picks = [];
       if (!blocks.length || /ata|decid|decisao|convencao|regra|regimento|pode|proibid|aprovad|negad|assembleia|permit|document|manual|previsao|prestacao/.test(n)) {
         await docsEnsureTexts(); hits = docSearch(q); decs = decSearch(q); picks = docPick(q);
+        if (isGestaoLimpezaRestricted()) { const pub = (d) => d && d.vis === "moradores"; hits = hits.filter((h) => pub(h.d)); picks = picks.filter(pub); decs = []; }
         if (picks.length) blocks.push("<b>📄 Documento(s) usado(s)</b>" + picks.map((d) => `<div class="mt-1"><button type="button" class="ai-chip" data-doc-open="${esc(d.id)}">📖 ${esc(d.titulo)}</button></div>`).join("") + "<span class='text-[10px] text-slate-400'>Toque em ⚡ Responder aqui para o Gemini ler o documento inteiro.</span>");
         if (decs.length) blocks.push("<b>📌 Decisões registradas</b><ul class='list-disc list-inside space-y-0.5'>" + decs.map((d) => "<li><b>" + esc(d.assunto) + "</b> — " + esc(d.decisao) + " (" + esc(d.vigencia) + (d.ate ? " até " + brDate(d.ate) : "") + ")" + (d.obs ? " • " + esc(d.obs) : "") + "</li>").join("") + "</ul>");
         if (hits.length) blocks.push("<b>📖 Nas atas e documentos</b>" + hits.slice(0, 3).map((h) => "<div class='mt-1 p-2 rounded-lg bg-black/20'><span class='text-sky-300 text-[10px]'>" + esc(h.d.cat) + (h.d.data ? " • " + brDate(h.d.data) : "") + " • " + esc(h.d.titulo) + "</span><br>" + esc(h.c.slice(0, 380)) + "…</div>").join(""));
@@ -7558,9 +7564,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       let pn = document.getElementById("aiPanel");
       if (!pn) {
         pn = document.createElement("div"); pn.id = "aiPanel";
-        const chips = isAnyStaffRestricted() ? [["🎙️ Relatar problema", "__relatar"], ["📋 Fechar o dia", "__fechar"], ["✅ O que falta hoje", "o que falta hoje"], ["📦 Encomendas", "encomendas aguardando"], ["🚚 Mudanças", "mudanças agendadas"], ["📖 Regras de mudança", "regras de mudança"]] : [["📋 Resumo de hoje", "resumo de hoje"], ["📦 Encomendas", "encomendas aguardando"], ["🔧 Manutenção atrasada", "manutenção atrasada"], ["💡 Solicitações urgentes", "solicitações urgentes"], ["🎉 Reservas do salão", "reservas do salão"], ["🚚 Mudanças", "mudanças agendadas"]];
+        const empAi = isGestaoLimpezaRestricted();
+        const chips = empAi ? [["✅ O que falta hoje", "o que falta hoje"], ["👥 Como está a equipe", "como está a equipe"], ["💬 Mensagens do síndico", "mensagens do síndico"], ["🎉 Salão e check-outs", "reservas e check-outs do salão"], ["🧹 Programar a limpeza", "programar a limpeza da semana"]] : isAnyStaffRestricted() ? [["🎙️ Relatar problema", "__relatar"], ["📋 Fechar o dia", "__fechar"], ["✅ O que falta hoje", "o que falta hoje"], ["📦 Encomendas", "encomendas aguardando"], ["🚚 Mudanças", "mudanças agendadas"], ["📖 Regras de mudança", "regras de mudança"]] : [["📋 Resumo de hoje", "resumo de hoje"], ["📦 Encomendas", "encomendas aguardando"], ["🔧 Manutenção atrasada", "manutenção atrasada"], ["💡 Solicitações urgentes", "solicitações urgentes"], ["🎉 Reservas do salão", "reservas do salão"], ["🚚 Mudanças", "mudanças agendadas"]];
         pn.innerHTML = `<div class="ai-sheet"><div class="flex items-center justify-between px-4 pt-3"><div class="flex items-center gap-2"><img src="logo-emblema.png" alt="" style="height:26px;width:auto;background:#f4f9f2;border-radius:8px;padding:2px" /><div><p class="text-sm font-bold text-white leading-tight">Assistente CondoLeve</p><p class="text-[10px] text-slate-400 leading-tight">Responde com os dados do app, as atas e as decisões</p></div></div><button type="button" id="aiClose" class="text-slate-300 text-xl px-2">✕</button></div>
-          <div id="aiLog"><div class="ai-a">${isAnyStaffRestricted() ? "Olá! Pergunte o que falta hoje, sobre encomendas, mudanças ou regras do condomínio. Para avisar o síndico de um problema, toque em 🎙️ Relatar problema; no fim do expediente, em 📋 Fechar o dia." : 'Olá! Pergunte sobre encomendas, manutenção, solicitações, reservas, mudanças ou "isso já foi decidido em ata?". Também posso levar a pergunta ao Gemini com o contexto do condomínio.'}</div></div>
+          <div id="aiLog"><div class="ai-a">${empAi ? "Olá! Pergunte como está a equipe, o que falta hoje ou quais são as reservas e os check-outs do salão. Para responder ao síndico, toque em 💬 Mensagens do síndico e depois em ⚡ Responder aqui: a IA ajuda a montar a resposta e o plano de ação." : isAnyStaffRestricted() ? "Olá! Pergunte o que falta hoje, sobre encomendas, mudanças ou regras do condomínio. Para avisar o síndico de um problema, toque em 🎙️ Relatar problema; no fim do expediente, em 📋 Fechar o dia." : 'Olá! Pergunte sobre encomendas, manutenção, solicitações, reservas, mudanças ou "isso já foi decidido em ata?". Também posso levar a pergunta ao Gemini com o contexto do condomínio.'}</div></div>
           <div class="flex gap-2 overflow-x-auto px-3 pb-2" data-noswipe>${chips.map((c) => `<button type="button" class="ai-chip" data-ai-chip="${esc(c[1])}">${c[0]}</button>`).join("")}</div>
           <div class="flex items-center gap-2 px-3" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))"><input id="aiInput" class="flex-1 rounded-full bg-[#12294a] border border-[#21426b] px-4 py-2.5 text-sm text-white" placeholder="Pergunte ao CondoLeve..." autocomplete="off" /><button type="button" id="aiMic" class="rounded-full px-3 py-2.5 bg-[#12294a] border border-[#21426b] text-base">🎤</button><button type="button" id="aiSend" class="rounded-full px-4 py-2.5 text-sm font-bold text-white" style="background:#0a805c">➤</button></div></div>`;
         document.body.appendChild(pn);
@@ -11550,6 +11557,80 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (b.dataset.glGo) return goTab(b.dataset.glGo);
       if (b.dataset.glCo) { const id = b.dataset.glCo; goTab("salao"); setTimeout(() => { const c = [...document.querySelectorAll("[data-card-id]")].find((x) => x.dataset.cardId === id && x.offsetParent !== null); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); c.classList.remove("cl-flash"); void c.offsetWidth; c.classList.add("cl-flash"); } }, 350); }
     });
+    // ============ 0.98.2: ASSISTENTE DA EMPRESA TERCEIRIZADA ============
+    // Contexto só com o que a empresa já vê no app: os dois funcionários, o salão (sem nomes), os check-outs e as mensagens do síndico.
+    const emDiaSem = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long" }); } catch (_) { return ""; } };
+    const emPerTxt = (b) => (b.eventPeriod === "i" ? "dia inteiro" : b.eventPeriod === "d" ? "diurno" : b.eventPeriod === "n" ? "noturno" : "período não informado");
+    function emIaDados() {
+      const t0 = todayIso(), tr = trabLer();
+      const pessoas = EQ.map((p) => {
+        const lista = appState[p.quem] || [], [fd, ft] = eqDia(p.quem);
+        const folgas = tr.folgas.filter((f) => f.data >= t0 && f.data <= addDays(t0, 14) && (f.quem === "todos" || f.quem === p.quem)).sort((a, b) => a.data.localeCompare(b.data));
+        return { p, nome: p.nome(), funcao: p.funcao, sem: getPct(lista), fd, ft, folga: trabFolga(p.quem), av: avUltima(p.quem), pend: lista.filter((t) => !t.done), dias: trabTxt(p.quem), folgas };
+      });
+      const hist = (appState.weeklyHistory || []).slice(0, 4).map((h) => ({ w: avSemanaLbl(h.week) || String(h.week || ""), z: Number(h.zeladoriaPct) || 0, l: Number(h.limpezaPct) || 0 }));
+      const rsv = rsvEventos(rsvList().filter((r) => r.status === "Confirmada" && r.date >= t0 && r.date <= addDays(t0, 30)).sort((a, b) => (a.date + (a.hora || "")).localeCompare(b.date + (b.hora || ""))));
+      const co = (appState.salaoBookings || []).filter((b) => b.status === "Aguardando Check-out").sort((a, b) => String(a.eventDate).localeCompare(String(b.eventDate)));
+      const mv = (appState.moves || []).filter((m) => m.date >= t0 && m.date <= addDays(t0, 7) && m.status !== "Cancelada" && m.status !== "Concluída").sort((a, b) => a.date.localeCompare(b.date));
+      const abertas = emList().filter((t) => t.status === "aberto").sort((a, b) => String(a.prazo || "").localeCompare(String(b.prazo || "")));
+      const respondidas = emList().filter((t) => t.status === "respondido");
+      const ultSind = (t) => (t.msgs || []).filter((m) => m.de !== "empresa").pop();
+      return { t0, pessoas, hist, rsv, co, mv, abertas, respondidas, ultSind };
+    }
+    function emIaContexto() {
+      const D = emIaDados(), L = [];
+      L.push(`Hoje: ${brDate(D.t0)} (${emDiaSem(D.t0)}).`);
+      D.pessoas.forEach((x) => {
+        L.push(`${x.funcao.toUpperCase()}: ${x.nome}. Dias de trabalho: ${x.dias}.` + (x.folgas.length ? " Folgas marcadas nos próximos 14 dias: " + x.folgas.map((f) => brDate(f.data) + (f.motivo ? " (" + f.motivo + ")" : "")).join(", ") + "." : ""));
+        L.push(`- Rotina da semana: ${x.sem}% feita. Hoje: ${x.folga ? "não trabalha (" + x.folga + ")" : x.fd + " de " + x.ft + " tarefas feitas"}.`);
+        if (x.pend.length) L.push(`- Ainda não feitas nesta semana (${x.pend.length}): ` + x.pend.slice(0, 12).map((t) => t.title + (t.areaName ? " [" + t.areaName + "]" : "")).join("; ") + (x.pend.length > 12 ? "; e mais " + (x.pend.length - 12) : "") + ".");
+        L.push(x.av ? `- Última nota do síndico: ${x.av.nota}/5 (${avSemanaLbl(x.av.semana)})` + (x.av.comentario ? `. Comentário: ${x.av.comentario}` : "") : "- Ainda sem nota do síndico.");
+      });
+      if (D.hist.length) L.push("Semanas anteriores (% da rotina feita): " + D.hist.map((h) => `${h.w}: zelador ${h.z}%, limpeza ${h.l}%`).join("; ") + ".");
+      L.push("Reservas do salão nos próximos 30 dias: " + (D.rsv.length ? D.rsv.map((r) => `${brDate(r.date)} (${emDiaSem(r.date)}) ${RSV_PER_CURTO[rsvPer(r.hora)] || r.hora || "período a confirmar"}, ${rsvHasCheckin(r) ? "check-in feito" : "aguardando check-in"}`).join("; ") : "nenhuma") + ".");
+      L.push("Check-outs do salão pendentes (limpeza e conferência pós-evento): " + (D.co.length ? D.co.map((b) => `evento de ${brDate(String(b.eventDate || "").slice(0, 10))} (${emPerTxt(b)})`).join("; ") : "nenhum") + ".");
+      if (D.mv.length) L.push("Mudanças nos próximos 7 dias (podem pedir limpeza extra de elevador e corredores): " + D.mv.map((m) => `${brDate(m.date)} ${m.start || ""}${m.end ? "-" + m.end : ""}`).join("; ") + ".");
+      L.push("Mensagens do síndico aguardando resposta da empresa: " + (D.abertas.length ? D.abertas.map((t) => { const u = D.ultSind(t), tp = (EM_TIPOS[t.tipo] || EM_TIPOS.pergunta)[1]; return `"${t.titulo}" (${tp} sobre ${EM_ASSUNTOS[t.assunto] || "outro assunto"}; responder até ${t.prazo ? brDate(t.prazo) : "sem prazo"}${t.prazo && t.prazo < D.t0 ? ", PRAZO VENCIDO" : ""}${t.evento ? "; evento do salão " + t.evento.split(" • ")[0] : ""}). O síndico escreveu: ${u ? String(u.texto || "").slice(0, 600).replace(/[.\s]+$/, "") : "(sem texto)"}`; }).join(" | ") : "nenhuma") + ".");
+      if (D.respondidas.length) L.push("Já respondidas, aguardando o síndico: " + D.respondidas.map((t) => { const pl = emPlanoAtual(t); return `"${t.titulo}"` + (pl ? ` (plano: ${pl.acao}; quem faz: ${pl.resp || "não informado"}; até ${pl.prazo ? brDate(pl.prazo) : "sem data"})` : ""); }).join("; ") + ".");
+      return L.join("\n");
+    }
+    function iaPromptEmpresa() {
+      const quem = eqNome(), emp = emNomeEmpresa();
+      return `Você é o assistente virtual do app CondoLeve, do condomínio Horizon Residence (Caxias do Sul/RS). Quem está perguntando é ${quem}, da gestão da ${emp}: a empresa terceirizada que contrata o zelador e a servente de limpeza que trabalham no condomínio.\nIMPORTANTE: você NÃO é ${quem}, nem a empresa, nem o síndico. Não se apresente e não use "aqui é"; fale diretamente com ${quem}, usando "você", e vá direto ao ponto, sem saudação. Só escreva em nome da empresa quando ${quem} pedir um texto para mandar ao síndico: nesse caso, entregue o texto pronto depois da linha "Rascunho para o síndico:".\nVocê ajuda a: acompanhar a rotina e os índices dos dois funcionários (tarefas feitas, pendências, notas e comentários do síndico); programar a limpeza conforme as reservas, os check-outs do salão, as mudanças e as folgas; e responder às mensagens do síndico com um plano de ação (o que será feito, quem faz e até quando).\nResponda em português do Brasil, curto, prático e cordial. Use só os dados abaixo e os trechos de documentos, sem inventar números, nomes ou datas; quando faltar informação, diga o que falta. Não fale das finanças do condomínio nem de dados pessoais de moradores. Em situação de risco (elétrica, gás, altura, produto químico), oriente parar o serviço, chamar um técnico e avisar o síndico.\n\nDADOS DE HOJE:\n${emIaContexto()}\n\n${iaExtra || ""}PERGUNTA DE ${quem.toUpperCase()} (empresa terceirizada): ${iaQuestion}`;
+    }
+    // Respostas na hora (sem IA) para a empresa
+    function emAssistBlocks(has) {
+      const D = emIaDados(), out = [];
+      const li = (arr, cor) => "<ul class='space-y-0.5'>" + arr.map((x) => `<li${cor ? ` style="color:${cor}"` : ""}>• ${x}</li>`).join("") + "</ul>";
+      const msgLinha = (t) => `${esc(t.titulo)} <span class="text-slate-400">(responder até ${t.prazo ? brDate(t.prazo) : "—"})</span>${t.prazo && t.prazo < D.t0 ? ' <b style="color:#f87171">atrasada</b>' : ""}`;
+      const pessoaHoje = (x) => `${esc(x.nome)} (${esc(x.funcao.toLowerCase())}): ${x.folga ? "folga hoje (" + esc(x.folga) + ")" : "hoje " + x.fd + " de " + x.ft + " tarefas"} • semana ${x.sem}%`;
+      if (has("resumo", "hoje", "agenda", "pendenc", "falta", "o que preciso", "atencao")) {
+        const l = D.pessoas.map(pessoaHoje);
+        if (D.abertas.length) l.push(`💬 ${D.abertas.length} mensagem(ns) do síndico para responder` + (D.abertas.some((t) => t.prazo && t.prazo < D.t0) ? ' <b style="color:#f87171">(com prazo vencido)</b>' : ""));
+        if (D.co.length) l.push(`🧹 ${D.co.length} check-out(s) do salão pendente(s)`);
+        const r1 = D.rsv.filter((r) => r.date <= addDays(D.t0, 1)); if (r1.length) l.push(`🎉 Salão hoje/amanhã: ` + r1.map((r) => brDate(r.date) + " " + esc(RSV_PER_CURTO[rsvPer(r.hora)] || r.hora || "")).join("; "));
+        out.push("<b>O que falta hoje</b>" + li(l));
+      }
+      if (has("equipe", "funcionari", "zelador", "servente", "indice", "desempenho", "nota", "avalia", "rotina", "como esta", "program", "escala")) {
+        D.pessoas.forEach((x) => {
+          const l = [pessoaHoje(x), "Trabalha: " + esc(x.dias)];
+          if (x.av) l.push(`Nota do síndico: <b>${x.av.nota}/5</b> (${esc(avSemanaLbl(x.av.semana))})` + (x.av.comentario ? ` • "${esc(x.av.comentario)}"` : ""));
+          if (x.pend.length) l.push(`Ainda não feitas nesta semana (${x.pend.length}): ` + x.pend.slice(0, 6).map((t) => esc(t.title)).join("; ") + (x.pend.length > 6 ? "…" : ""));
+          if (x.folgas.length) l.push("Folgas marcadas: " + x.folgas.map((f) => brDate(f.data)).join(", "));
+          out.push(`<b>${esc(x.nome)}</b>` + li(l));
+        });
+        if (D.hist.length) out.push("<b>Semanas anteriores</b>" + li(D.hist.map((h) => `${esc(h.w)}: zelador ${h.z}% • limpeza ${h.l}%`)));
+      }
+      if (has("mensag", "sindico", "respond", "resposta", "plano", "feedback", "questionamento", "cobran")) {
+        out.push("<b>Mensagens do síndico</b>" + (D.abertas.length ? li(D.abertas.map(msgLinha)) : "<br>Nenhuma aguardando a sua resposta. ✅") + (D.respondidas.length ? `<span class="text-[11px] text-slate-400">Já respondidas, aguardando o síndico: ${D.respondidas.map((t) => esc(t.titulo)).join("; ")}</span>` : "") + (D.abertas.length ? `<span class="block text-[11px] text-slate-400 mt-1">Toque em ⚡ Responder aqui para a IA sugerir a resposta e o plano de ação.</span>` : ""));
+      }
+      if (has("reserva", "salao", "festa", "check", "evento", "program", "escala", "agenda")) {
+        out.push("<b>Salão (próximos 30 dias)</b>" + (D.rsv.length ? li(D.rsv.slice(0, 10).map((r) => `${brDate(r.date)} ${esc(emDiaSem(r.date).split("-")[0])} • ${esc(RSV_PER_CURTO[rsvPer(r.hora)] || r.hora || "período a confirmar")} • ${rsvHasCheckin(r) ? "check-in feito" : "aguardando check-in"}`)) : "<br>Nenhuma reserva na agenda."));
+        out.push("<b>Check-outs pendentes</b>" + (D.co.length ? li(D.co.map((b) => `Evento de ${brDate(String(b.eventDate || "").slice(0, 10))} (${emPerTxt(b)})`)) : "<br>Nenhum. ✅"));
+      }
+      if (has("mudanc", "program", "escala")) out.push("<b>Mudanças nos próximos 7 dias</b>" + (D.mv.length ? li(D.mv.map((m) => `${brDate(m.date)} ${esc(m.start || "")}${m.end ? "–" + esc(m.end) : ""}`)) : "<br>Nenhuma agendada."));
+      return out;
+    }
   </script>
 <script>
   // Registra o service worker (app instalável/offline). Só funciona em HTTPS ou localhost.
