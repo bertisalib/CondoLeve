@@ -2052,7 +2052,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 110; const APP_VERSAO = "0.98.2"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 111; const APP_VERSAO = "0.98.3"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { empresaMsgs: "Canal com a empresa", alertasRes: "Alertas verificados", infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -3478,7 +3478,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     // =========================================================================
     // MANUTENÇÃO (preventiva/corretiva) + FORNECEDORES + CRONOGRAMA E INDICADORES
     // =========================================================================
-    const MT_CATS = ["Elevadores", "Extintores / Incêndio", "Caixa d'água", "Dedetização", "Bombas", "Portões / Garagem", "Elétrica", "Hidráulica", "Cobertura / Impermeabilização", "Esquadrias / Revestimentos", "Segurança / CFTV / Interfone", "Jardim / Piscina", "Limpeza", "Outros"];
+    const MT_CATS = ["Elevadores", "Extintores / Incêndio", "Caixa d'água", "Dedetização", "Bombas", "Portões / Garagem", "Elétrica", "Hidráulica", "Cobertura / Impermeabilização", "Esquadrias / Revestimentos", "Segurança / CFTV / Interfone", "Jardim / Piscina", "Lavanderia", "Limpeza", "Outros"];
     const MT_REC = [[0, "Única (corretiva)"], [7, "Semanal"], [15, "Quinzenal"], [30, "Mensal"], [60, "Bimestral"], [90, "Trimestral"], [120, "A cada 4 meses"], [180, "Semestral"], [365, "Anual"]];
     const MT_OWNERS = [["zelador", "🔧 Zelador"], ["terceiro", "👷 Terceiro / fornecedor"], ["sindico", "👑 Síndico / gestão"]];
     const M_ = "Manual do Síndico, p. 73-75.", L_ = "Obrigação legal / boa prática: confirme a periodicidade com a empresa contratada e o Corpo de Bombeiros.";
@@ -3529,7 +3529,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const border = done ? "#173250" : d < 0 ? "rgba(244,63,94,.6)" : d === 0 ? "rgba(245,158,11,.6)" : "#173250";
       const msg = `Olá${sp && sp.name ? ", " + sp.name : ""}! Aqui é o síndico do Horizon Residence. Sobre: ${m.title}${m.area ? " (" + m.area + ")" : ""}. Podemos agendar? Data prevista: ${brDate(m.nextDue)}.`;
       const wa = !zel && sp && normPhone(sp.phone).length >= 12 ? `https://wa.me/${normPhone(sp.phone)}?text=${encodeURIComponent(msg)}` : "";
-      const hist = (m.history || []).slice(0, 3).map((h) => `<p>✔ ${brDate(h.date)} • ${esc(h.by || "")}${h.note ? " — " + esc(h.note) : ""}${!zel && h.cost ? " • " + brl2(h.cost) : ""}</p>`).join("");
+      const hist = (m.history || []).slice(0, 3).map((h) => `<p>${h.ok === false ? "⚠️" : "✔"} ${brDate(h.date)} • ${esc(h.by || "")}${h.note ? " — " + esc(h.note) : ""}${h.ok === false && h.pendencia ? ' — <span class="text-amber-300">pendência: ' + esc(h.pendencia) + "</span>" : ""}${h.origem === "email" ? " • 📧" : ""}${!zel && h.cost ? " • " + brl2(h.cost) : ""}</p>`).join("");
       const k = esc(m.id);
       return `<div data-card-id="${k}" class="card p-3 space-y-1.5" style="border-color:${border}">
         <div class="flex justify-between items-start gap-2">
@@ -3611,20 +3611,22 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <div class="space-y-2">${(appState.suppliers || []).map(spCard).join("") || '<p class="text-xs text-slate-500 text-center py-4">Nenhum fornecedor cadastrado.</p>'}</div>`;
       } else if (mtView === "cronograma") {
         body = mtSchedule(open);
+      } else if (mtView === "feitas") {
+        body = mtFeitas(items);
       } else if (mtView === "ajuste" && !zel) {
         body = mtAdjust(open);
       } else {
         const list = open.filter((m) => mtFilter === "abertas" || (mtFilter === "prev" && m.type !== "Corretiva") || (mtFilter === "corr" && m.type === "Corretiva"));
         const doneL = items.filter((m) => m.status === "Concluída"), sorted = [...list].sort((a, b) => String(a.nextDue).localeCompare(String(b.nextDue)));
         const chip = (v, t) => `<button type="button" data-mt-filter="${v}" class="px-2.5 py-1 rounded-full text-[11px] ${mtFilter === v ? "btn-primary" : "btn-secondary"}">${t}</button>`;
-        body = `${mtKpis(open)}
+        body = `${mtKpis(open)}${mtFeitasResumoHtml(items)}
           <div class="flex flex-wrap gap-2 items-center justify-between"><div class="flex gap-1.5">${chip("abertas", "Todas")}${chip("prev", "Preventivas")}${chip("corr", "Corretivas")}${chip("feitas", "Concluídas")}</div>
           ${zel ? "" : '<div class="flex gap-1.5"><button type="button" id="mtPreset" class="btn-secondary text-xs px-3 py-2 rounded-xl">📋 Modelo</button><button type="button" id="mtNew" class="btn-primary text-xs px-3 py-2 rounded-xl">+ Nova</button></div>'}</div>
           ${mtEditing && !zel ? mtForm(mtEditing) : ""}
           ${mtFilter === "feitas" ? grp("Concluídas", doneL) || '<p class="text-xs text-slate-500 text-center py-4">Nenhuma concluída.</p>' : (grp("⚠ Atrasadas", sorted.filter((m) => daysTo(m.nextDue) < 0)) + grp("📌 Hoje", sorted.filter((m) => daysTo(m.nextDue) === 0)) + grp("🗓 Próximos 7 dias", sorted.filter((m) => daysTo(m.nextDue) > 0 && daysTo(m.nextDue) <= 7)) + grp("Mais adiante", sorted.filter((m) => daysTo(m.nextDue) > 7)) || `<p class="text-xs text-slate-500 text-center py-4">${zel ? "Nada pendente para você." : 'Nada pendente. Toque em "📋 Modelo" para carregar a lista do manual ou em "+ Nova".'}</p>`)}`;
       }
       root.innerHTML = `<div class="card p-4 space-y-3"><div><h2 class="text-base font-bold text-white">🔧 Manutenção</h2><p class="text-[11px] text-slate-400">${zel ? "Os serviços que cabem ao zelador." : "Preventivas, corretivas, cronograma e custos. Os vencimentos aparecem nos alertas do topo."}</p></div>
-        <div class="flex flex-wrap gap-2">${seg("agenda", "📅 Agenda")}${seg("cronograma", "🗓 Cronograma")}${zel ? "" : seg("ajuste", "✏️ Ajustar datas") + seg("fornecedores", "👷 Fornecedores")}</div></div>${body}`;
+        <div class="flex flex-wrap gap-2">${seg("agenda", "📅 Agenda")}${seg("feitas", "📜 Feitas")}${seg("cronograma", "🗓 Cronograma")}${zel ? "" : seg("ajuste", "✏️ Ajustar datas") + seg("fornecedores", "👷 Fornecedores")}</div></div>${body}`;
     }
     async function mtClick(e) {
       const t = e.target.closest("button"); if (!t) return;
@@ -3688,14 +3690,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         if (d.spEdit) { const s = sups().find((x) => x.id === d.spEdit); if (s) { spEditing = deepCopy(s); renderManutencao(); } return; }
         if (d.mtDel) { if (!confirm("Apagar esta manutenção?")) return; appState.maintItems = items().filter((m) => m.id !== d.mtDel); renderManutencao(); renderAlerts(); return await saveState(); }
         if (d.spDel) { if (!confirm("Apagar este fornecedor?")) return; appState.suppliers = sups().filter((s) => s.id !== d.spDel); renderManutencao(); return await saveState(); }
-        if (d.mtDone) {
-          const m = items().find((x) => x.id === d.mtDone); if (!m) return;
-          const note = prompt("Observação do serviço (opcional):", ""); if (note === null) return;
-          let cost = 0; if (!zel) { const c = prompt("Valor gasto nesta execução (R$, opcional):", m.cost ? String(m.cost).replace(".", ",") : ""); if (c === null) return; cost = numBr(c); }
-          m.history = [{ date: todayIso(), by, note: note.trim(), cost }, ...(m.history || [])]; m.lastDone = todayIso();
-          if (m.recurrenceDays > 0) m.nextDue = addDays(todayIso(), m.recurrenceDays); else m.status = "Concluída";
-          renderManutencao(); renderAlerts(); return await saveState();
-        }
+        if (d.mtDone) { const m = items().find((x) => x.id === d.mtDone); if (m) mtDoneSheet(m); return; }
+        if (d.mtFper) { mtFeitasPer = d.mtFper; return renderManutencao(); }
+        if (d.mtFtipo) { mtFeitasTipo = d.mtFtipo; return renderManutencao(); }
       } catch (err) { alert("Não foi possível concluir: " + err.message); }
     }
     document.getElementById("mtRoot").addEventListener("click", mtClick);
@@ -4395,7 +4392,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     // ============ E-MAILS E RESERVAS DO SALÃO (fila preenchida pelo leitor do Gmail) ============
     let mailItems = [];
-    const MAIL_TIPOS = { reserva: "📅 Reserva", cancelamento: "❌ Cancelamento", solicitacao: "💡 Solicitação", outro: "📄 Outro" };
+    const MAIL_TIPOS = { reserva: "📅 Reserva", cancelamento: "❌ Cancelamento", solicitacao: "💡 Solicitação", manutencao: "🔧 Manutenção", outro: "📄 Outro" };
     const rsvList = () => (appState.salaoReservas = Array.isArray(appState.salaoReservas) ? appState.salaoReservas : []);
     const rsvPer = (h) => { const t = String(h || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); if (/dia inteiro|dia todo|integral/.test(t)) return "i"; if (/notur|noite|jant/.test(t)) return "n"; if (/diurn|manha|almoc|tarde/.test(t)) return "d"; const m = t.match(/(\d{1,2})\s*(h|:)/); if (m) return Number(m[1]) >= 17 ? "n" : "d"; return ""; };
     const RSV_PER_CURTO = { d: "Diurno", n: "Noturno", i: "Dia inteiro" };
@@ -4431,7 +4428,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function mailAlerts() {
       if (isAnyStaffRestricted()) return [];
       const out = [], n = mailPend().length;
-      if (n) out.push({ tab: "emails", id: "", text: `📥 [E-mails] ${n} e-mail(s) do condomínio para revisar (reservas, cancelamentos e solicitações).` });
+      if (n) out.push({ tab: "emails", id: "", text: `📥 [E-mails] ${n} e-mail(s) do condomínio para revisar (reservas, cancelamentos, solicitações e manutenções).` });
       rsvEventosConfirmados().forEach((r) => {
         const d = daysTo(r.date), done = rsvHasCheckin(r);
         if ((d === 0 || d === 1) && !done) out.push({ tab: "emails", id: r.id, text: `🎉 [Salão] Reserva do apto ${r.apt} ${d === 0 ? "hoje" : "amanhã"}${r.hora ? " (" + r.hora + ")" : ""} — check-in ainda não feito.` });
@@ -4441,9 +4438,10 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
     function mailCard(m) {
       const res = mailResident(m), apt = m.apt || (res ? res.apartment : "");
-      const tOpts = Object.keys(MAIL_TIPOS).map((k) => `<option value="${k}" ${m.tipo === k ? "selected" : ""}>${MAIL_TIPOS[k]}</option>`).join("");
-      const btn = m.tipo === "reserva" ? `<button type="button" data-mi-act="confirm" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">✅ Confirmar reserva</button>`
-        : m.tipo === "cancelamento" ? `<button type="button" data-mi-act="cancel" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">❌ Confirmar cancelamento</button>`
+      const tipo = mailTipoEf(m), manut = tipo === "manutencao";
+      const tOpts = Object.keys(MAIL_TIPOS).map((k) => `<option value="${k}" ${tipo === k ? "selected" : ""}>${MAIL_TIPOS[k]}</option>`).join("");
+      const btn = manut ? "" : tipo === "reserva" ? `<button type="button" data-mi-act="confirm" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">✅ Confirmar reserva</button>`
+        : tipo === "cancelamento" ? `<button type="button" data-mi-act="cancel" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">❌ Confirmar cancelamento</button>`
         : `<button type="button" data-mi-act="analyze" data-mi-id="${esc(m.id)}" class="btn-primary flex-1 py-2 rounded-lg text-[11px]">🔎 Analisar por temas</button><button type="button" data-mi-act="sug" data-mi-id="${esc(m.id)}" class="btn-secondary px-2 py-2 rounded-lg text-[11px]">💡 1 solicitação</button>`;
       return `<div class="card p-3 space-y-2" data-card-id="${esc(m.id)}">
         <div class="flex justify-between gap-2"><p class="text-xs font-bold text-white">${esc(m.assunto || "(sem assunto)")}</p><span class="text-[10px] text-slate-400 whitespace-nowrap">${brDate((m.recebidoEm || "").slice(0, 10))}</span></div>
@@ -4451,11 +4449,11 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ${m.texto && String(m.texto).length > String(m.trecho || "").length + 20 ? `<details><summary class="text-[11px] text-slate-300 cursor-pointer whitespace-pre-line">${esc(m.trecho || "")} <span class="text-sky-300">… ver e-mail completo</span></summary><p class="text-[11px] text-slate-300 whitespace-pre-line mt-1">${esc(m.texto)}</p></details>` : `<p class="text-[11px] text-slate-300 whitespace-pre-line">${esc(m.trecho || "")}</p>`}
         <div class="grid grid-cols-2 gap-2">
           <label class="text-[10px] text-slate-400">Tipo<select data-mi-f="tipo" data-mi-id="${esc(m.id)}" class="${inpCls}">${tOpts}</select></label>
-          <label class="text-[10px] text-slate-400">Apto<input data-mi-f="apt" data-mi-id="${esc(m.id)}" value="${esc(apt)}" class="${inpCls}" /></label>
+          ${manut ? `<p class="text-[11px] text-sky-300 self-end pb-2">🔧 Manutenção informada por fornecedor</p>` : `<label class="text-[10px] text-slate-400">Apto<input data-mi-f="apt" data-mi-id="${esc(m.id)}" value="${esc(apt)}" class="${inpCls}" /></label>
           <label class="text-[10px] text-slate-400">Data<input type="date" data-mi-f="data" data-mi-id="${esc(m.id)}" value="${esc(m.data || "")}" class="${inpCls}" /></label>
-          <label class="text-[10px] text-slate-400">Horário<input data-mi-f="hora" data-mi-id="${esc(m.id)}" value="${esc(m.hora || "")}" placeholder="Diurno ou Noturno" class="${inpCls}" /></label>
-        </div>
-        <div class="flex gap-2">${btn}<button type="button" data-mi-act="ign" data-mi-id="${esc(m.id)}" class="btn-secondary px-3 py-2 rounded-lg text-[11px]">Ignorar</button></div>${mailAnPanel(m)}</div>`;
+          <label class="text-[10px] text-slate-400">Horário<input data-mi-f="hora" data-mi-id="${esc(m.id)}" value="${esc(m.hora || "")}" placeholder="Diurno ou Noturno" class="${inpCls}" /></label>`}
+        </div>${manut ? mmPanel(m) : ""}
+        <div class="flex gap-2">${btn}<button type="button" data-mi-act="ign" data-mi-id="${esc(m.id)}" class="btn-secondary ${manut ? "flex-1 py-2" : "px-3 py-2"} rounded-lg text-[11px]">${manut ? "Ignorar este e-mail" : "Ignorar"}</button></div>${manut ? "" : mailAnPanel(m)}</div>`;
     }
     function rsvCard(r) {
       const d = daysTo(r.date), done = rsvHasCheckin(r), st = r.status === "Cancelada" ? ["Cancelada", "text-rose-400"] : done ? ["✅ check-in feito", "text-emerald-300"] : d < 0 ? ["⚠️ sem check-in", "text-amber-300"] : ["⏳ aguardando check-in", "text-sky-300"];
@@ -4508,6 +4506,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     async function mailMark(id, patch) { try { await updateDoc(doc(db, "emailInbox", id), patch); } catch (e) { alert("Não foi possível salvar: " + e.message); } }
     document.getElementById("emailsRoot").addEventListener("change", (e) => {
       const t = e.target; if (!t.dataset.miF) return;
+      if (t.dataset.miF === "tipo") { const mm = mailItems.find((x) => x.id === t.dataset.miId); if (mm) { mm.tipo = t.value; mm.tipoOk = true; renderEmails(); } return mailMark(t.dataset.miId, { tipo: t.value, tipoOk: true }); }
       mailMark(t.dataset.miId, { [t.dataset.miF]: t.value });
     });
     document.getElementById("emailsRoot").addEventListener("click", async (e) => {
@@ -4533,6 +4532,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const m = mailItems.find((x) => x.id === d.miId); if (!m || !d.miAct) return;
       const res = mailResident(m), apt = m.apt || (res ? res.apartment : "");
       if (d.miAct === "ign") return mailMark(m.id, { status: "ignorado", tratadoEm: new Date().toISOString() });
+      if (d.miAct === "mm-ok") { t.disabled = true; try { await mmSalvar(m); } finally { t.disabled = false; } return; }
       if (String(d.miAct).startsWith("an-") || String(d.miAct).startsWith("re-") || d.miAct === "analyze") return mailAnAct(m, d, apt, res);
       if (d.miAct === "confirm") {
         if (!apt || !m.data) return alert("Preencha o apartamento e a data antes de confirmar.");
@@ -7323,9 +7323,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ...(activeUserRole === "gestaolimpeza" ? [["🏢 Painel da empresa", "Veja como estão o zelador e a limpeza no Horizon Residence: rotina da semana, tarefas pendentes, notas e comentários do síndico."], ["💬 Mensagens do síndico", "Questionamentos, feedbacks e sugestões do síndico chegam aqui. Responda e, quando for o caso, apresente o plano de ação (o que será feito, quem faz e até quando)."], ["🎉 Salão", "A agenda das reservas dos próximos 30 dias e os check-outs pendentes, para programar a limpeza pós-evento. Você também pode fazer o check-out."], ["🔔 Avisos no celular", "Em ⋮ → 🔔 Notificações, ative para receber as mensagens novas do síndico e os check-ins do salão."]] : []),
         ...(activeUserRole !== "gestaolimpeza" ? [["📅 Dias de folga", "No sábado, no domingo e nos feriados marcados pelo síndico, as tarefas da rotina não aparecem para você."]] : []),
         ["🔐 Segurança", "Para proteger a sua conta, o app registra em qual aparelho e em que horário você entra. Não use o seu login em outro celular nem passe a senha para outra pessoa."],
+        ...(isZeladorRestricted() ? [["🔧 Manutenção feita", "Ao tocar em ✅ numa manutenção, diga a data e se ficou OK ou com pendência. A pendência vai para o síndico como manutenção corretiva."]] : []),
         ...(isZeladorRestricted() ? [["📋 Meu dia", "Na tela Hoje: veja o que já fez e o que ficou pendente. Toque em 🎙️ Relatar problema para avisar o síndico falando, e em 📋 Fechar o dia no fim do expediente."]] : []),
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["🔧 E-mail de manutenção", "E-mail de fornecedor sobre manutenção (ex.: a preventiva da lavanderia OMO) aparece na fila como \"🔧 Manutenção\". Escolha se é preventiva ou corretiva, a data e se ficou OK, com pendência ou se ainda vai acontecer (agendada). O app sugere o serviço, o fornecedor e a manutenção já cadastrada; se for nova, cria. Pendência vira uma manutenção corretiva."],
+        ["📜 Manutenções feitas", "Na Manutenção, a aba \"📜 Feitas\" mostra o que foi executado no mês, em 90 dias ou em 12 meses: preventivas e corretivas, com pendência ou OK, por categoria e por fornecedor. O Painel e o relatório mensal também contam as feitas."],
+        ["✅ Concluir com OK ou pendência", "Ao tocar em ✅ numa manutenção, informe a data, se ficou OK ou com pendência, a observação e o valor."],
         ["🤖 Assistente corrigido", "A IA não fala mais como se fosse a pessoa logada (ex.: \"Aqui é o Flavio\"): ela fala com quem perguntou. Para a empresa terceirizada, o assistente agora usa só os dados dela (equipe, salão, check-outs e mensagens do síndico), sem manutenção, encomendas ou hidrômetro, e só consulta os documentos marcados \"pode compartilhar\". O Código.gs não muda nesta versão."],
         ["🎉 Dia inteiro no salão", "Se o mesmo apartamento reserva o diurno e o noturno no mesmo dia, o app junta numa reserva só (dia inteiro): um link de check-in para o morador e um check-out para a limpeza. Cancelando um dos períodos, volta a ser reserva de um período."],
         ["🏢 Empresa terceirizada (Mais → Empresa terceirizada)", "Canal com a empresa que contrata o zelador e a limpeza: mande questionamento, feedback ou sugestão com prazo de resposta. A empresa responde e apresenta o plano de ação, que você pode acompanhar no 5W2H com um toque. Respostas e atrasos aparecem nos avisos do topo."],
@@ -7657,7 +7661,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       return `<div class="flex items-baseline justify-between px-1"><p class="text-sm font-bold text-white">${sau}! Visão do dia</p><p class="text-[10px] text-slate-500">deslize os painéis →</p></div>
         <div class="ov-strip">
           ${w("", "🔔 Avisos", `<span class="n ${nA ? "text-amber-300" : "text-emerald-300"}">${nA}</span>`, nA ? "toque para ver" : "tudo em dia", 'data-ov-alerts="1"')}
-          ${w("manutencao", "🔧 Manutenção", `<div class="flex items-center gap-2">${ovRing(pct, od ? "#f59e0b" : "#10b981", pct + "%")}<div class="s">${od} atrasada(s)<br>${td} hoje</div></div>`, "em dia")}
+          ${w("manutencao", "🔧 Manutenção", `<div class="flex items-center gap-2">${ovRing(pct, od ? "#f59e0b" : "#10b981", pct + "%")}<div class="s">${od} atrasada(s)<br>${td} hoje<br>${mtFeitasResumo(appState.maintItems || []).n} feita(s) no mês</div></div>`, "em dia")}
           ${w("encomendas", "📦 Encomendas", `<span class="n ${pend ? "text-amber-300" : "text-emerald-300"}">${pend}</span>${ovBars(week, "#38bdf8")}`, "aguardando • últimos 7 dias")}
           ${w("voz", "💡 Solicitações", `<span class="n ${ur ? "text-rose-400" : "text-sky-300"}">${vi.length}</span>`, ur + " urgente(s)")}
           ${w("emails", "🎉 Salão", `<span class="n text-violet-300">${rs.length}</span>`, rs[0] ? "próxima: " + brDate(rs[0].date).slice(0, 5) : "sem reservas")}
@@ -11171,7 +11175,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const w5Abertas = plans.filter((p) => p.status !== "Concluído");
       const w5Andam = w5Abertas.filter((p) => p.status === "Em andamento");
       const w5Atras = w5Abertas.filter((p) => p.dueDate && p.dueDate.slice(0, 10) < ref).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-      const exec = []; mt.forEach((m) => (m.history || []).forEach((h) => { if (inM(h.date)) exec.push({ title: m.title, date: h.date, cost: Number(h.cost) || 0, note: h.note || "" }); }));
+      const exec = []; mt.forEach((m) => (m.history || []).forEach((h) => { if (inM(h.date)) exec.push({ title: m.title, date: h.date, cost: Number(h.cost) || 0, note: h.note || "", tipo: m.type === "Corretiva" ? "Corretiva" : "Preventiva", ok: h.ok !== false, pend: h.pendencia || "" }); }));
       exec.sort((a, b) => a.date.localeCompare(b.date));
       const mtAbertas = mt.filter((m) => m.status !== "Concluída" && m.nextDue);
       const mtAtras = mtAbertas.filter((m) => m.nextDue < t0).sort((a, b) => a.nextDue.localeCompare(b.nextDue));
@@ -11223,7 +11227,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           ${kpi("Ações 5W2H concluídas no mês", d.w5Conc.length, d.w5Novas.length + " nova(s) no mês")}
           ${kpi("Ações em aberto", d.w5Abertas.length, d.w5Atras.length + " com prazo vencido")}
           ${kpi("Alertas tratados no mês", alTrat, alRes + " resolvido(s) • " + d.alTipo.rotina + " rotina(s)")}
-          ${kpi("Manutenções executadas", d.exec.length, d.gasto ? "gasto registrado " + brl2(d.gasto) : "sem gasto registrado")}
+          ${kpi("Manutenções executadas", d.exec.length, d.exec.filter((x) => x.tipo === "Preventiva").length + " preventiva(s) • " + d.exec.filter((x) => x.tipo === "Corretiva").length + " corretiva(s)" + (d.exec.some((x) => !x.ok) ? " • " + d.exec.filter((x) => !x.ok).length + " com pendência" : "") + (d.gasto ? " • " + brl2(d.gasto) : ""))}
           ${kpi("Reservas do salão", d.rsv.length, d.bks.length + " check-in(s)" + (d.bkOcorr.length ? " • " + d.bkOcorr.length + " com ocorrência" : ""))}
           ${kpi("Solicitações de moradores", d.sugMes.length, d.sugResolv.length + " resolvida(s) • " + d.sugAbertas.length + " em aberto")}
           ${kpi("Infrações registradas", d.infMes.length, d.infMes.filter((x) => x.medida !== "multa").length + " advertência(s) • " + d.infMes.filter((x) => x.medida === "multa").length + " multa(s)")}
@@ -11239,7 +11243,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <p class="rl-p">Desde o início: ${d.ST.taxa === null ? "—" : "<b>" + d.ST.taxa + "%</b>"} dos alertas que pediam solução já foram resolvidos${d.ST.medDias === null ? "" : " • tempo médio das ações: <b>" + nf(d.ST.medDias, d.ST.medDias < 10 ? 1 : 0) + " dia(s)</b>"}${d.ST.nConcl ? " • ações no prazo: <b>" + Math.round(d.ST.noPrazo / d.ST.nConcl * 100) + "%</b>" : ""}</p>
         ${tab(["Data", "Alerta", "Como foi tratado", "Motivo"], d.alMes.slice(0, 20).map((r) => [brDate(String(r.em).slice(0, 10)), esc(r.titulo), PN_TIPO[pnTipo(r)][1], esc(r.motivo)]), "Nenhum alerta tratado no mês.")}
         ${h2("Manutenção")}
-        <h3>Executadas no mês</h3>${tab(["Data", "Serviço", "Obs.", "Valor"], d.exec.map((x) => [brDate(x.date), esc(x.title), esc(x.note || "—"), x.cost ? brl2(x.cost) : "—"]), "Nenhuma execução registrada no mês.")}
+        <h3>Executadas no mês</h3>${tab(["Data", "Serviço", "Tipo", "Situação e obs.", "Valor"], d.exec.map((x) => [brDate(x.date), esc(x.title), x.tipo, (x.ok ? "OK" : "Pendência" + (x.pend ? ": " + esc(x.pend) : "")) + (x.note ? " • " + esc(x.note) : ""), x.cost ? brl2(x.cost) : "—"]), "Nenhuma execução registrada no mês.")}
         <h3>Atrasadas (situação de hoje)</h3>${tab(["Serviço", "Previsto", "Atraso"], d.mtAtras.slice(0, 15).map((m) => [esc(m.title), brDate(m.nextDue), -daysTo(m.nextDue) + " dia(s)"]), "Nenhuma manutenção atrasada. ✅")}
         <h3>Próximos 30 dias</h3>${tab(["Serviço", "Data"], d.mtProx.slice(0, 15).map((m) => [esc(m.title), brDate(m.nextDue)]), "Nada previsto.")}
         ${h2("Salão de festas")}
@@ -11271,7 +11275,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       L.push("📑 *Relatório de Gestão — Horizon Residence — " + mesNome + "*", "");
       L.push("*Plano de ação (5W2H)*", "✅ Concluídas no mês: " + d.w5Conc.length + (d.w5Conc.length ? " — " + d.w5Conc.slice(0, 6).map((p) => p.what).join("; ") : ""), "🔄 Em aberto: " + d.w5Abertas.length + " (" + d.w5Andam.length + " em andamento, " + d.w5Atras.length + " com prazo vencido)", "");
       L.push("*Gestão dos alertas*", "📈 Tratados no mês: " + d.alMes.length + " • resolvidos: " + (d.alTipo.resolvido + d.alAcConc.length) + " • rotinas: " + d.alTipo.rotina, "");
-      L.push("*Manutenção*", "🔧 Executadas no mês: " + d.exec.length + (d.gasto ? " (" + brl2(d.gasto) + ")" : ""), "⚠️ Atrasadas hoje: " + d.mtAtras.length + " • próximos 30 dias: " + d.mtProx.length, "");
+      L.push("*Manutenção*", "🔧 Executadas no mês: " + d.exec.length + " (" + d.exec.filter((x) => x.tipo === "Preventiva").length + " preventivas, " + d.exec.filter((x) => x.tipo === "Corretiva").length + " corretivas" + (d.gasto ? ", " + brl2(d.gasto) : "") + ")" + (d.exec.some((x) => !x.ok) ? " • ⚠️ " + d.exec.filter((x) => !x.ok).length + " com pendência" : ""), "⚠️ Atrasadas hoje: " + d.mtAtras.length + " • próximos 30 dias: " + d.mtProx.length, "");
       L.push("*Salão de festas*", "🎉 Reservas: " + d.rsv.length + " • check-ins: " + d.bks.length + (d.bkOcorr.length ? " • ocorrências: " + d.bkOcorr.length : ""), "");
       L.push("*Moradores*", "💬 Solicitações recebidas: " + d.sugMes.length + " • resolvidas: " + d.sugResolv.length + " • em aberto: " + d.sugAbertas.length, "🚚 Mudanças/obras: " + d.mv.length + " • 📦 Encomendas: " + d.enc.length, "⚖️ Infrações: " + d.infMes.length + " (" + d.infMes.filter((x) => x.medida === "multa").length + " multa(s))", "");
       if (d.fin) L.push("*Financeiro*", "💰 Receitas " + brl2(d.fin.tc) + " • despesas " + brl2(d.fin.td) + (d.fin.saldo !== null && d.fin.saldo !== undefined ? " • saldo " + brl2(d.fin.saldo) : ""), "");
@@ -11630,6 +11634,214 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }
       if (has("mudanc", "program", "escala")) out.push("<b>Mudanças nos próximos 7 dias</b>" + (D.mv.length ? li(D.mv.map((m) => `${brDate(m.date)} ${esc(m.start || "")}${m.end ? "–" + esc(m.end) : ""}`)) : "<br>Nenhuma agendada."));
       return out;
+    }
+    // ============ 0.98.3: E-MAIL DE MANUTENÇÃO (preventiva ou corretiva) → registro na Manutenção ============
+    const MM_FREE = /@(gmail|hotmail|outlook|live|yahoo|bol|uol|terra|icloud|me|msn)\./i;
+    const mmTexto = (m) => vozNorm((m.assunto || "") + " " + (m.texto || m.trecho || ""));
+    const mmSemPrefixo = (s) => { s = String(s || "").trim(); for (let i = 0; i < 4; i++) s = s.replace(/^\s*(re|res|fw|fwd|enc|tr)\s*:\s*/i, ""); return s; };
+    // E-mail de fornecedor sobre manutenção (não vale para e-mail de morador cadastrado)
+    function mmEhManut(m) {
+      if (mailResident(m)) return false;
+      const t = mmTexto(m);
+      if (/manutenc\w* (preventiv|corretiv)|\bpreventiva\b|ordem de servico|visita tecnica|assistencia tecnica|chamado tecnico/.test(t)) return true;
+      return /manutenc|conserto|reparo/.test(t) && !MM_FREE.test(String(m.email || ""));
+    }
+    const mailTipoEf = (m) => (m.tipoOk || m.tipo === "reserva" || m.tipo === "cancelamento" || m.tipo === "manutencao" ? m.tipo : mmEhManut(m) ? "manutencao" : m.tipo);
+    function mmTipoGuess(m) { const t = mmTexto(m); if (/preventiv/.test(t)) return "Preventiva"; if (/corretiv|conserto|reparo|defeito|quebr|vazament|\bpane\b|nao funciona|parad[oa]\b/.test(t)) return "Corretiva"; return "Preventiva"; }
+    function mmDataGuess(m) {
+      if (m.data) return m.data;
+      const base = String(m.recebidoEm || "").slice(0, 10) || todayIso(), tx = (m.assunto || "") + " " + (m.texto || m.trecho || "");
+      const r = tx.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/); if (!r) return base;
+      const d = +r[1], mo = +r[2]; if (d < 1 || d > 31 || mo < 1 || mo > 12) return base;
+      let y = r[3] ? +r[3] : +base.slice(0, 4); if (y < 100) y += 2000;
+      let iso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      if (!r[3] && iso < addDays(base, -60)) iso = `${y + 1}` + iso.slice(4);
+      return iso;
+    }
+    function mmTituloGuess(m) {
+      let s = mmSemPrefixo(m.assunto).split(/\s+-\s+/).filter((x) => !/horizon|residence|condom/i.test(x)).join(" - ");
+      s = s.replace(/\s+[A-ZÀ-Ú0-9 .&]+\b(LTDA|EIRELI|S\/A|ME)\b\.?/g, "").trim();
+      return (s || "Manutenção informada por e-mail").slice(0, 90);
+    }
+    const MM_CATS = [[/elevador/, "Elevadores"], [/extintor|incendio|hidrante|corta.?fogo|avcb/, "Extintores / Incêndio"], [/caixa d.?agua|reservatorio|potabilidade/, "Caixa d'água"], [/dedetiz|desratiz|cupim/, "Dedetização"], [/lavanderia|lavadora|secadora/, "Lavanderia"], [/\bbombas?\b/, "Bombas"], [/portao|portoes|garagem|cancela/, "Portões / Garagem"], [/cftv|camera|interfone|portaria|alarme|cerca eletrica|controle de acesso/, "Segurança / CFTV / Interfone"], [/eletric|gerador|ilumina|disjuntor|spda|para.?raio/, "Elétrica"], [/hidraul|vazament|encanament|esgoto|caixa de gordura/, "Hidráulica"], [/telhad|cobertura|impermeabiliz|calha|infiltra/, "Cobertura / Impermeabilização"], [/esquadria|janela|vidro|revestiment|fachada/, "Esquadrias / Revestimentos"], [/jardim|piscina|paisag/, "Jardim / Piscina"], [/limpeza/, "Limpeza"]];
+    function mmCatGuess(m) { const t = mmTexto(m), f = MM_CATS.find((c) => c[0].test(t)); return f ? f[1] : "Outros"; }
+    function mmFornGuess(m) {
+      const sp = appState.suppliers || [], em = String(m.email || "").toLowerCase().trim(), dom = em.split("@")[1] || "";
+      let s = em ? sp.find((x) => String(x.email || "").toLowerCase().trim() === em) : null;
+      if (!s && dom && !MM_FREE.test(em)) s = sp.find((x) => String(x.email || "").toLowerCase().split("@")[1] === dom);
+      if (!s) { const t = mmTexto(m); s = sp.find((x) => { const tk = docTokens(x.name); return tk.length >= 2 && tk.filter((w) => t.includes(w)).length >= 2; }); }
+      return s ? s.id : "__novo";
+    }
+    function mmFornNomeGuess(m) {
+      const seg = mmSemPrefixo(m.assunto).split(/\s+-\s+/)[0] || "";
+      if (seg && !/manuten|preventiv|corretiv|horizon|residence|chamado|protocolo|ordem|agendad|\d{3,}/i.test(seg) && seg.length <= 60) return seg;
+      const nome = String(m.nome || "").trim();
+      if (nome && !/[,@]/.test(nome)) return nome;
+      const dom = (String(m.email || "").split("@")[1] || "").split(".")[0];
+      if (dom && !MM_FREE.test(m.email || "")) return dom.charAt(0).toUpperCase() + dom.slice(1);
+      return nome || m.email || "";
+    }
+    // Manutenção já cadastrada que parece ser a mesma (mesmas palavras no nome ou mesmo fornecedor)
+    function mmItemGuess(m, tipo, supId) {
+      const gen = /^(manutenc|preventiv|corretiv|servic|tecnic|visita|programad|realiz)/;
+      const raiz = (w) => (w.length > 5 ? w.replace(/(es|s)$/, "") : w), tk = docTokens(mmTituloGuess(m)).filter((w) => !gen.test(w)).map(raiz);
+      let best = null, bs = 0;
+      (appState.maintItems || []).forEach((x) => {
+        let s = [...new Set(docTokens(x.title + " " + (x.area || "")).filter((w) => !gen.test(w)).map(raiz))].filter((w) => tk.includes(w)).reduce((a, w) => a + (w.length >= 8 ? 1.5 : 1), 0);
+        if (supId && supId !== "__novo" && x.supplierId === supId) s += 2;
+        if ((x.type || "Preventiva") === tipo) s += 0.5;
+        if (s > bs) { bs = s; best = x; }
+      });
+      return bs >= 2 ? best.id : "__novo";
+    }
+    const mmDraft = {};
+    function mmD(m) {
+      if (!mmDraft[m.id]) {
+        const tipo = mmTipoGuess(m), sup = mmFornGuess(m), data = mmDataGuess(m);
+        mmDraft[m.id] = { tipo, titulo: mmTituloGuess(m), cat: mmCatGuess(m), sup, supNome: mmFornNomeGuess(m), data, sit: data > todayIso() ? "agendada" : "ok", pend: "", obs: "", custo: "", rec: "0", link: mmItemGuess(m, tipo, sup) };
+      }
+      return mmDraft[m.id];
+    }
+    function mmPanel(m) {
+      const D = mmD(m), k = esc(m.id), its = (appState.maintItems || []).slice().sort((a, b) => String(a.title).localeCompare(String(b.title), "pt-BR"));
+      const lk = its.find((x) => x.id === D.link), novo = !lk;
+      const sel = (f, opts, v) => `<select data-mm="${f}" data-mm-id="${k}" class="w-full ${inpCls} py-2">${opts.map(([a, b]) => `<option value="${esc(a)}" ${String(a) === String(v) ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>`;
+      const inp = (f, v, ph, type) => `<input data-mm="${f}" data-mm-id="${k}" ${type ? `type="${type}"` : ""} value="${esc(v || "")}" placeholder="${esc(ph || "")}" class="w-full ${inpCls} py-2" />`;
+      const lab = (t, h, cls) => `<label class="block text-[10px] text-slate-400 ${cls || ""}">${t}${h}</label>`;
+      const supOpts = [["", "— sem fornecedor —"], ...(appState.suppliers || []).map((s) => [s.id, s.name]), ["__novo", "➕ Cadastrar novo fornecedor"]];
+      const lkSp = lk && (appState.suppliers || []).find((s) => s.id === lk.supplierId);
+      return `<div class="rounded-xl p-3 space-y-2" style="background:#0d2038;border:1px solid #2b4a70">
+        <p class="text-[11px] font-extrabold tracking-wider" style="color:#7dd3fc">🔧 REGISTRAR NA MANUTENÇÃO</p>
+        ${lab("Lançar em", sel("link", [["__novo", "➕ Nova manutenção"], ...its.map((x) => [x.id, (x.type === "Corretiva" ? "🛠 " : "🔁 ") + x.title + (x.status === "Concluída" ? " (concluída)" : "")])], novo ? "__novo" : D.link))}
+        ${novo ? `<div class="grid grid-cols-2 gap-2">${lab("Tipo", sel("tipo", [["Preventiva", "🔁 Preventiva"], ["Corretiva", "🛠 Corretiva"]], D.tipo))}${lab("Categoria", sel("cat", MT_CATS.map((c) => [c, c]), D.cat))}</div>
+          ${lab("Serviço", inp("titulo", D.titulo, "O que foi feito"))}
+          <div class="grid grid-cols-2 gap-2">${lab("Fornecedor", sel("sup", supOpts, D.sup))}${lab("Repetição", sel("rec", MT_REC.map(([v, t]) => [v, v ? t : (D.tipo === "Corretiva" ? "Única (corretiva)" : "Sem repetição definida")]), D.rec))}</div>
+          ${D.sup === "__novo" ? lab("Nome do fornecedor", inp("supNome", D.supNome, "Empresa")) : ""}`
+        : `<p class="text-[11px] text-slate-300">${lk.type === "Corretiva" ? "🛠 Corretiva" : "🔁 Preventiva"} • ${esc(lk.category || "")}${lk.recurrenceDays ? " • a cada " + lk.recurrenceDays + " dias" : ""}${lk.lastDone ? " • última vez " + brDate(lk.lastDone) : ""}${lkSp ? " • 👷 " + esc(lkSp.name) : ""}</p>`}
+        <div class="grid grid-cols-2 gap-2">${lab("Situação", sel("sit", [["ok", "✅ Feita e OK"], ["pend", "⚠️ Feita com pendência"], ["agendada", "📅 Agendada"]], D.sit))}${lab(D.sit === "agendada" ? "Data marcada" : "Data em que foi feita", inp("data", D.data, "", "date"))}</div>
+        ${D.sit === "pend" ? lab("Qual pendência ficou? (vira uma manutenção corretiva)", `<textarea data-mm="pend" data-mm-id="${k}" rows="2" class="w-full ${inpCls} py-2" placeholder="Ex.: a máquina 2 continua com vazamento">${esc(D.pend)}</textarea>`) : ""}
+        <div class="grid grid-cols-3 gap-2">${lab("Observação (opcional)", inp("obs", D.obs, "Ex.: máquinas liberadas às 11h"), "col-span-2")}${D.sit === "agendada" ? "" : lab("Valor (R$)", inp("custo", D.custo, "0,00"))}</div>
+        <button type="button" data-mi-act="mm-ok" data-mi-id="${k}" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">💾 ${D.sit === "agendada" ? "Agendar na Manutenção" : "Registrar na Manutenção"}</button>
+        <p class="text-[10px] text-slate-500">${D.sit === "agendada" ? "Fica na agenda da Manutenção. Quando acontecer, toque em ✅ lá e diga se ficou OK." : "Entra no histórico da manutenção e nas estatísticas (feitas no mês, preventivas e corretivas, relatório mensal)."}</p></div>`;
+    }
+    // Registra uma execução: histórico, última vez, próxima data e, se ficou pendência, cria a corretiva
+    function mtRegistrarExec(m, o) {
+      const h = { date: o.date, by: o.by || "", note: o.note || "", cost: Number(o.cost) || 0, ok: o.ok !== false };
+      if (!h.ok) h.pendencia = o.pend || "";
+      if (o.origem) h.origem = o.origem;
+      if (o.mailId) h.mailId = o.mailId;
+      if (!m.lastDone || o.date >= m.lastDone) {
+        m.lastDone = o.date;
+        if (m.recurrenceDays > 0) m.nextDue = addDays(o.date, m.recurrenceDays); else m.status = "Concluída";
+      } else if (!(m.recurrenceDays > 0)) m.status = "Concluída";
+      let corr = null;
+      if (!h.ok && h.pendencia) {
+        corr = { id: "mt_" + Date.now() + "_p" + Math.random().toString(36).slice(2, 6), title: ("Pendência: " + h.pendencia).slice(0, 100), type: "Corretiva", category: m.category || "Outros", area: m.area || "", supplierId: m.supplierId || "", owner: m.owner || "terceiro", cost: 0, recurrenceDays: 0, nextDue: addDays(todayIso(), 7), lastDone: "", priority: "Normal", status: "Aberta", notes: `Pendência da execução de ${brDate(o.date)} de "${m.title}": ${h.pendencia}`, history: [], origemId: m.id };
+        if (!Array.isArray(appState.maintItems)) appState.maintItems = [];
+        appState.maintItems.push(corr); h.corretivaId = corr.id;
+      }
+      m.history = [h, ...(m.history || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      return corr;
+    }
+    async function mmSalvar(m) {
+      const D = mmD(m), by = (currentUser.email || "").split("@")[0];
+      if (!Array.isArray(appState.maintItems)) appState.maintItems = [];
+      const items = appState.maintItems;
+      if (!D.data) return alert("Informe a data.");
+      if (D.sit === "pend" && !D.pend.trim()) return alert("Escreva qual pendência ficou.");
+      let it = items.find((x) => x.id === D.link);
+      if (!it) {
+        if (!D.titulo.trim()) return alert("Informe o serviço.");
+        let supId = D.sup;
+        if (supId === "__novo") {
+          const nome = D.supNome.trim();
+          if (!Array.isArray(appState.suppliers)) appState.suppliers = [];
+          const sps = appState.suppliers, ex = nome && sps.find((s) => String(s.name).toLowerCase() === nome.toLowerCase());
+          if (!nome) supId = "";
+          else if (ex) supId = ex.id;
+          else { supId = "sp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6); sps.push({ id: supId, name: nome, service: D.cat !== "Outros" ? D.cat : "Manutenção", phone: "", email: m.email || "", notes: "Cadastrado pelo e-mail de " + brDate(String(m.recebidoEm || "").slice(0, 10)) + "." }); sps.sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR")); }
+        }
+        it = { id: "mt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title: D.titulo.trim(), type: D.tipo, category: D.cat, area: "", supplierId: supId, owner: "terceiro", cost: 0, recurrenceDays: parseInt(D.rec, 10) || 0, nextDue: D.data, lastDone: "", priority: "Normal", status: "Aberta", notes: "Registrada pelo e-mail: " + mmSemPrefixo(m.assunto).slice(0, 120), history: [], origem: "email", mailId: m.id };
+        items.push(it);
+      }
+      const tp = it.type === "Corretiva" ? "corretiva" : "preventiva", obs = D.obs.trim();
+      let resultado, corr = null;
+      if (D.sit === "agendada") {
+        it.nextDue = D.data; if (it.status === "Concluída") it.status = "Aberta";
+        if (obs) it.notes = (it.notes ? it.notes + "\n" : "") + brDate(D.data) + ": " + obs;
+        resultado = `Manutenção ${tp} agendada para ${brDate(D.data)}`;
+      } else {
+        corr = mtRegistrarExec(it, { date: D.data, ok: D.sit === "ok", pend: D.pend.trim(), note: obs || "Informada por e-mail", cost: numBr(D.custo), by, origem: "email", mailId: m.id });
+        resultado = `Manutenção ${tp} feita em ${brDate(D.data)}: ${D.sit === "ok" ? "OK" : "com pendência"}${corr ? " (corretiva criada)" : ""}`;
+      }
+      await saveState();
+      await mailMark(m.id, { status: "tratado", tipo: "manutencao", tipoOk: true, resultado: resultado + " • " + it.title.slice(0, 60), tratadoEm: new Date().toISOString(), mtId: it.id });
+      const loc = mailItems.find((x) => x.id === m.id); if (loc) Object.assign(loc, { status: "tratado", tipo: "manutencao", tipoOk: true, resultado: resultado + " • " + it.title.slice(0, 60) });
+      delete mmDraft[m.id]; renderAlerts(); renderEmails();
+      clToast("🔧 " + resultado + ".", { label: "Ver", fn: () => { mtView = "feitas"; goTab("manutencao"); } });
+    }
+    (function () {
+      const root = document.getElementById("emailsRoot");
+      const upd = (t, rerender) => { const D = mmDraft[t.dataset.mmId]; if (!D) return; D[t.dataset.mm] = t.value; if (t.dataset.mm === "link" && t.value !== "__novo") { const x = (appState.maintItems || []).find((i) => i.id === t.value); if (x) D.tipo = x.type || "Preventiva"; } if (rerender) renderEmails(); };
+      root.addEventListener("input", (e) => { const t = e.target; if (t.dataset && t.dataset.mm && t.tagName !== "SELECT") upd(t, false); });
+      root.addEventListener("change", (e) => { const t = e.target; if (t.dataset && t.dataset.mm) upd(t, t.tagName === "SELECT"); });
+    })();
+
+    // Ao tocar em ✅ na Manutenção: data, se ficou OK ou com pendência, observação e valor
+    function mtDoneSheet(m) {
+      const zel = mtIsZel(), { ov, body } = csSheet("mtDoneOv", "REGISTRAR EXECUÇÃO", m.title);
+      body.innerHTML = `<p class="text-[11px] text-slate-400">${m.type === "Corretiva" ? "🛠 Corretiva" : "🔁 Preventiva"} • ${esc(m.category || "")}</p>
+        <div class="grid grid-cols-2 gap-2"><label class="block text-[10px] text-slate-400">Data em que foi feita<input id="mdData" type="date" value="${todayIso()}" class="w-full ${inpCls} py-2" /></label><label class="block text-[10px] text-slate-400">Como ficou?<select id="mdSit" class="w-full ${inpCls} py-2"><option value="ok">✅ OK</option><option value="pend">⚠️ Ficou pendência</option></select></label></div>
+        <label id="mdPendBox" class="hidden block text-[10px] text-slate-400">Qual pendência? (vira uma manutenção corretiva)<textarea id="mdPend" rows="2" class="w-full ${inpCls} py-2"></textarea></label>
+        <label class="block text-[10px] text-slate-400">Observação (opcional)<input id="mdObs" class="w-full ${inpCls} py-2" /></label>
+        ${zel ? "" : `<label class="block text-[10px] text-slate-400">Valor gasto nesta vez (R$, opcional)<input id="mdCusto" value="${m.cost ? String(m.cost).replace(".", ",") : ""}" placeholder="0,00" class="w-full ${inpCls} py-2" /></label>`}
+        <button type="button" id="mdOk" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Salvar</button>`;
+      body.querySelector("#mdSit").addEventListener("change", (e) => body.querySelector("#mdPendBox").classList.toggle("hidden", e.target.value !== "pend"));
+      body.querySelector("#mdOk").addEventListener("click", async (e) => {
+        const g = (id) => ((body.querySelector("#" + id) || {}).value || "").trim(), sit = g("mdSit");
+        if (!g("mdData")) return alert("Informe a data.");
+        if (sit === "pend" && !g("mdPend")) return alert("Escreva qual pendência ficou.");
+        e.currentTarget.disabled = true;
+        const corr = mtRegistrarExec(m, { date: g("mdData"), ok: sit === "ok", pend: g("mdPend"), note: g("mdObs"), cost: zel ? 0 : numBr(g("mdCusto")), by: (currentUser.email || "").split("@")[0] });
+        ov.remove(); renderManutencao(); renderAlerts(); await saveState();
+        clToast(corr ? "⚠️ Registrado com pendência. A corretiva \"" + corr.title + "\" entrou na agenda." : "✅ Execução registrada.");
+      });
+    }
+
+    // Manutenções feitas (histórico de execuções) e estatísticas
+    let mtFeitasPer = "mes", mtFeitasTipo = "todas";
+    function mtExecs(items, ini, fim) {
+      const out = [];
+      items.forEach((m) => (m.history || []).forEach((h) => { const d = String(h.date || "").slice(0, 10); if (d && d >= ini && d <= fim) out.push({ m, h, d, tipo: m.type === "Corretiva" ? "Corretiva" : "Preventiva", ok: h.ok !== false }); }));
+      return out.sort((a, b) => b.d.localeCompare(a.d));
+    }
+    const mtMesIni = () => todayIso().slice(0, 8) + "01";
+    function mtFeitasResumo(items) {
+      const L = mtExecs(items, mtMesIni(), todayIso());
+      return { n: L.length, prev: L.filter((x) => x.tipo === "Preventiva").length, corr: L.filter((x) => x.tipo === "Corretiva").length, pend: L.filter((x) => !x.ok).length };
+    }
+    function mtFeitasResumoHtml(items) {
+      const r = mtFeitasResumo(items), mes = new Date().toLocaleDateString("pt-BR", { month: "long" });
+      return `<button type="button" data-mt-view="feitas" class="card p-3 w-full text-left flex items-center justify-between gap-2"><span class="text-xs text-slate-200">📜 Feitas em ${esc(mes)}: <b class="text-white">${r.n}</b> • 🔁 ${r.prev} preventiva(s) • 🛠 ${r.corr} corretiva(s)${r.pend ? ` • <span class="text-amber-300">⚠️ ${r.pend} com pendência</span>` : ""}</span><span class="text-emerald-300">›</span></button>`;
+    }
+    function mtFeitas(items) {
+      const zel = mtIsZel(), t0 = todayIso(), ini = mtFeitasPer === "mes" ? mtMesIni() : addDays(t0, mtFeitasPer === "tri" ? -90 : -365);
+      const all = mtExecs(items, ini, t0), L = all.filter((x) => mtFeitasTipo === "todas" || (mtFeitasTipo === "prev" ? x.tipo === "Preventiva" : x.tipo === "Corretiva"));
+      const sps = appState.suppliers || [], k = (t, v, c) => `<div class="card p-2.5 text-center"><p class="text-[10px] text-slate-400">${t}</p><p class="text-xl font-extrabold ${c}">${v}</p></div>`;
+      const prev = all.filter((x) => x.tipo === "Preventiva"), pend = all.filter((x) => !x.ok), gasto = all.reduce((a, x) => a + (Number(x.h.cost) || 0), 0);
+      const chip = (grp, v, t, cur) => `<button type="button" data-mt-${grp}="${v}" class="px-2.5 py-1 rounded-full text-[11px] ${cur === v ? "btn-primary" : "btn-secondary"}">${t}</button>`;
+      const porCat = {}; prev.forEach((x) => { const c = x.m.category || "Outros"; porCat[c] = (porCat[c] || 0) + 1; });
+      const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]), mx = cats.length ? cats[0][1] : 1;
+      const nomesMes = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"], grupos = {};
+      L.forEach((x) => { (grupos[x.d.slice(0, 7)] = grupos[x.d.slice(0, 7)] || []).push(x); });
+      const linha = (x) => { const sp = sps.find((s) => s.id === x.m.supplierId); return `<div class="rounded-lg p-2 space-y-0.5" style="background:#0d2038;border:1px solid ${x.ok ? "#1c3657" : "#7c5a10"}"><p class="text-xs text-white"><span class="text-slate-400">${brDate(x.d).slice(0, 5)}</span> • ${esc(x.m.title)}</p>
+        <p class="text-[10px] text-slate-400">${x.tipo === "Corretiva" ? "🛠 Corretiva" : "🔁 Preventiva"} • ${x.ok ? '<span class="text-emerald-300">✅ OK</span>' : '<span class="text-amber-300">⚠️ pendência' + (x.h.pendencia ? ": " + esc(x.h.pendencia) : "") + "</span>"}${sp ? " • 👷 " + esc(sp.name) : ""}${x.h.origem === "email" ? " • 📧 e-mail" : ""}${!zel && x.h.cost ? " • " + brl2(x.h.cost) : ""}</p>${x.h.note && x.h.note !== "Informada por e-mail" ? `<p class="text-[10px] text-slate-300">📝 ${esc(x.h.note)}</p>` : ""}</div>`; };
+      return `<div class="flex flex-wrap gap-1.5">${chip("fper", "mes", "Este mês", mtFeitasPer)}${chip("fper", "tri", "90 dias", mtFeitasPer)}${chip("fper", "ano", "12 meses", mtFeitasPer)}</div>
+        <div class="grid grid-cols-4 gap-2">${k("Feitas", all.length, "text-white")}${k("Preventivas", prev.length, "text-emerald-300")}${k("Corretivas", all.length - prev.length, "text-sky-300")}${k("Pendência", pend.length, pend.length ? "text-amber-300" : "text-emerald-300")}</div>
+        ${!zel && gasto ? `<p class="text-[11px] text-slate-400 px-1">💰 Gasto registrado no período: <b class="text-white">${brl2(gasto)}</b></p>` : ""}
+        ${cats.length ? `<div class="card p-3 space-y-1.5"><p class="text-xs font-bold text-white">Preventivas por categoria</p>${cats.map(([c, n]) => `<div class="flex items-center gap-2"><span class="text-[11px] text-slate-300 w-32 shrink-0 truncate">${esc(c)}</span><div class="flex-1" style="height:8px;background:#1e3350;border-radius:4px"><div style="height:8px;border-radius:4px;width:${Math.round((n / mx) * 100)}%;background:#10b981"></div></div><span class="text-[11px] text-white w-6 text-right">${n}</span></div>`).join("")}</div>` : ""}
+        <div class="flex flex-wrap gap-1.5">${chip("ftipo", "todas", "Todas", mtFeitasTipo)}${chip("ftipo", "prev", "Preventivas", mtFeitasTipo)}${chip("ftipo", "corr", "Corretivas", mtFeitasTipo)}</div>
+        ${Object.keys(grupos).sort().reverse().map((ym) => `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 pt-1">${nomesMes[+ym.slice(5, 7) - 1]} de ${ym.slice(0, 4)} (${grupos[ym].length})</p><div class="space-y-1.5">${grupos[ym].map(linha).join("")}</div>`).join("") || '<p class="text-xs text-slate-500 text-center py-4">Nenhuma execução registrada neste período. Ao tocar em ✅ numa manutenção, ou ao registrar um e-mail de fornecedor, ela aparece aqui.</p>'}`;
     }
   </script>
 <script>
