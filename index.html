@@ -2050,7 +2050,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 106; const APP_VERSAO = "0.97"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 108; const APP_VERSAO = "0.98"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { alertasRes: "Alertas verificados", infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -2251,6 +2251,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       }
       noAccessEl.classList.add("hidden");
       setTimeout(() => { try { abrirDoLink(); } catch (_) {} }, 0);
+      setTimeout(() => { try { finArqAuto(); } catch (_) {} }, 1500);
       const restrictedZelador = isZeladorRestricted();
       const restrictedLimpeza = isLimpezaRestricted();
       const restrictedConferente = isConferenteRestricted();
@@ -5923,7 +5924,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const imp = `<label class="btn-primary w-full py-3 rounded-xl text-xs font-bold text-center block cursor-pointer">📥 Importar PDF da administradora ou arquivo .json<input id="finFile" type="file" accept="application/pdf,.pdf,application/json,.json,text/plain,application/octet-stream" multiple class="hidden" /></label>`;
       if (!F) {
         root.innerHTML = `<div><h2 class="text-lg font-extrabold text-white">Finanças</h2><p class="text-xs text-slate-400">Onde o condomínio gasta, mês a mês</p></div>
-          <div class="card p-4 space-y-2 text-xs text-slate-300"><p class="font-bold text-white">Como começar</p><p>Importe a <b>Prestação de contas (Balancete Comparativo)</b> da SO Condomínios em PDF. Pode ser de 12 meses ou de um mês só. Se tiver, importe também a <b>Previsão Orçamentária</b>.</p><p>O app lê o PDF, confere as somas com os totais do próprio balancete e monta os gráficos.</p></div>${imp}`;
+          <div class="card p-4 space-y-2 text-xs text-slate-300"><p class="font-bold text-white">Como começar</p><p>Importe a <b>Prestação de contas (Balancete Comparativo)</b> da SO Condomínios em PDF. Pode ser de 12 meses ou de um mês só. Se tiver, importe também a <b>Previsão Orçamentária</b>.</p><p>O app lê o PDF, confere as somas com os totais do próprio balancete e monta os gráficos.</p><p>Quando a administradora mandar o PDF para o e-mail do condomínio, o app importa sozinho (veja abaixo).</p></div>${imp}${finArqCard()}`;
         return;
       }
       if (!F.meses.includes(finMesSel)) finMesSel = F.ultimo;
@@ -5970,41 +5971,49 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <p class="text-[10px] text-slate-400"><span style="color:#4ade80">■</span> receitas <span style="color:#60a5fa">■</span> despesas <span style="color:#f87171">■</span> despesas maiores que receitas</p></div>
         ${fundos.length ? `<p class="text-sm font-extrabold text-white pt-1">Fundos (saldo)</p><div class="grid grid-cols-2 gap-2">${fundos.map(([g, f]) => kpi(esc(g.replace(/^FUNDO (PARA |DE )?/, "").toLowerCase()), brl2(f.saldo), "em " + ymAbr(f.ym), f.saldo < 0 ? "#fca5a5" : "#fff")).join("")}</div><p class="text-[10px] text-slate-500">Parte do fundo de pintura é transferida para uma conta de aplicação, que não aparece no balancete: o saldo real dele pode ser maior.</p>` : ""}
         ${orcHtml}
+        ${finArqCard()}
         ${imp}
-        <p class="text-[10px] text-slate-500">Para manter em dia: peça todo mês à administradora o Balancete Comparativo do mês (ou do período) em PDF e importe aqui. Meses repetidos são substituídos pela versão mais nova.</p>`;
+        <p class="text-[10px] text-slate-500">Para manter em dia: peça à administradora que mande todo mês o Balancete Comparativo do mês (ou do período) em PDF para o e-mail do condomínio. O app importa sozinho; meses repetidos são substituídos pela versão mais nova.</p>`;
     }
-    async function finImportar(files) {
-      const { body } = iaSheet("finImpOv", "Importar da administradora");
-      body.innerHTML = iaCarregando("⏳ Lendo o arquivo...");
+    // 0.98: o núcleo da importação também é usado pelos arquivos que chegam por e-mail (finArquivos)
+    async function finImportarCore(files) {
       let pdfjs;
-      if (files.some((f) => !/\.json$/i.test(f.name) && f.type !== "application/json")) try { pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"; }
-      catch (e) { body.innerHTML = `<p class="text-xs text-rose-300">⚠️ Não consegui carregar o leitor de PDF (${esc(e.message)}). Confira a internet e tente de novo.</p>`; return; }
-      const msgs = []; let tabela = "";
+      if (files.some((f) => !/\.(json|xlsx?|csv)$/i.test(f.name) && f.type !== "application/json" && !/sheet|excel/i.test(f.type))) try { pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"; }
+      catch (e) { return { ok: false, msgs: [], tabela: "", erro: `⚠️ Não consegui carregar o leitor de PDF (${e.message}). Confira a internet e tente de novo.` }; }
+      const msgs = []; let tabela = "", algum = false;
       for (const f of files) {
         if (/\.json$/i.test(f.name) || f.type === "application/json") {
           try {
             const j = JSON.parse(await f.text());
             if (!j || j.tipo !== "condoleve-fin" || !Array.isArray(j.recs)) throw new Error("não é um arquivo de finanças do CondoLeve.");
             const ok = j.recs.filter((x) => x && /^\d{4}-\d{2}$/.test(x.ym) && x.g && typeof x.tc === "number" && typeof x.td === "number" && x.c && x.d);
-            finMesclar(ok, true); tabela += finTabelaCN(ok); finMesSel = ""; finCatSel = "";
+            finMesclar(ok, true); tabela += finTabelaCN(ok); finMesSel = ""; finCatSel = ""; algum = true;
             msgs.push(`✅ ${f.name}: ${ok.length} registros de ${[...new Set(ok.map((x) => x.ym))].length} meses${j.origem ? " (" + j.origem + ")" : ""}.${ok.some((x) => x.fonte === "extrato") ? " Extrato é prévia: quando chegar a prestação de contas oficial desses meses, importe o PDF e ela substitui estes dados." : ""}`);
           } catch (e) { msgs.push(`⚠️ ${f.name}: ${e.message}`); }
           continue;
         }
+        if (/\.(xlsx?|csv)$/i.test(f.name) || /sheet|excel/i.test(f.type)) { msgs.push(`⚠️ ${f.name}: o app ainda não lê planilhas (Excel). Peça à administradora a Prestação de contas (Balancete Comparativo) em PDF.`); continue; }
         try {
           const r = finParse(await finPdfLinhas(pdfjs, new Uint8Array(await f.arrayBuffer())));
           if (r.tipo === "orcamento") {
-            appState.finOrc = (Array.isArray(appState.finOrc) ? appState.finOrc : []).filter((x) => x.periodo !== r.periodo).concat([{ periodo: r.periodo, grupos: r.grupos, total: r.total, receita: r.receita, em: new Date().toISOString() }]).slice(-3);
+            appState.finOrc = (Array.isArray(appState.finOrc) ? appState.finOrc : []).filter((x) => x.periodo !== r.periodo).concat([{ periodo: r.periodo, grupos: r.grupos, total: r.total, receita: r.receita, em: new Date().toISOString() }]).slice(-3); algum = true;
             msgs.push(`✅ ${f.name}: previsão orçamentária (${r.periodo}) com ${r.grupos.reduce((s, g) => s + g.itens.length, 0)} contas • total previsto ${brl2(r.total)}/mês.`);
           } else {
             const chaves = new Set(r.recs.map((x) => x.ym + "|" + x.g));
-            appState.finMeses = finList().filter((x) => !chaves.has(x.ym + "|" + x.g)).concat(r.recs).sort((a, b) => (a.ym + a.g).localeCompare(b.ym + b.g));
+            appState.finMeses = finList().filter((x) => !chaves.has(x.ym + "|" + x.g)).concat(r.recs).sort((a, b) => (a.ym + a.g).localeCompare(b.ym + b.g)); algum = true; finMesSel = ""; finCatSel = "";
             msgs.push(`✅ ${f.name}: ${r.meses.length} meses (${r.periodo}), ${new Set(r.recs.map((x) => x.g)).size} contas/fundos. ${r.conf.length ? "⚠️ Somas que não bateram: " + r.conf.slice(0, 3).join("; ") : "Somas conferidas com os totais do balancete ✓"}`);
           }
         } catch (e) { msgs.push(`⚠️ ${f.name}: ${e.message}`); }
       }
+      return { ok: algum, msgs, tabela };
+    }
+    async function finImportar(files) {
+      const { body } = iaSheet("finImpOv", "Importar da administradora");
+      body.innerHTML = iaCarregando("⏳ Lendo o arquivo...");
+      const r = await finImportarCore(files);
+      if (r.erro) { body.innerHTML = `<p class="text-xs text-rose-300">${esc(r.erro)}</p>`; return; }
       await saveState(); renderAll(); renderFinancas();
-      body.innerHTML = msgs.map((m) => `<p class="text-xs text-slate-200">${esc(m)}</p>`).join("") + tabela + '<button type="button" data-ias-x="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Ver as finanças</button>';
+      body.innerHTML = r.msgs.map((m) => `<p class="text-xs text-slate-200">${esc(m)}</p>`).join("") + r.tabela + '<button type="button" data-ias-x="1" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Ver as finanças</button>';
     }
     function finResumoIA() {
       const F = finDados(); if (!F) return "";
@@ -6032,6 +6041,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
     document.getElementById("finRoot").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return; const ds = b.dataset;
+      if (ds.faImp || ds.faBaixar || ds.faDel || ds.faSalvar || ds.faBuscar) return finArqClique(b);
       if (ds.finCat) { finCatSel = finCatSel === ds.finCat ? "" : ds.finCat; return renderFinancas(); }
       if (ds.finIa) return finIA();
       if (ds.finOrc) return goTab("orcamento");
@@ -7319,6 +7329,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ...(isZeladorRestricted() ? [["📋 Meu dia", "Na tela Hoje: veja o que já fez e o que ficou pendente. Toque em 🎙️ Relatar problema para avisar o síndico falando, e em 📋 Fechar o dia no fim do expediente."]] : []),
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["📧 Finanças automáticas", "Quando a administradora mandar a prestação de contas (Balancete Comparativo) ou a previsão orçamentária em PDF para o e-mail do condomínio, o leitor do Gmail guarda o arquivo, avisa no celular e o app importa sozinho na próxima vez que você abrir. O arquivo bruto é apagado depois: fica só o resultado em Finanças."],
+        ["📮 E-mail da administradora", "Em Finanças, no cartão \"Da administradora\", informe o e-mail dela para pegar qualquer PDF que vier dele. Sem isso, o app reconhece pelo nome do anexo. Chegou por outro caminho? Encaminhe para o e-mail do condomínio ou ponha a etiqueta CondoLeve-financas no e-mail."],
+        ["⚠️ Apps Script e regras", "Esta versão precisa do Código.gs 0.98 e das regras novas do Firestore (bloco finArquivos)."],
         ["🔔 Notificações no celular", "Em ⋮ → 🔔 Notificações: resumo às 7h30 (prazos do 5W2H, lembretes, advertências vencidas, salão, manutenção, e-mails), e avisos na hora de e-mail novo, check-in do salão, solicitação de morador e problema relatado pela equipe. Tocar no aviso abre a tela certa."],
         ["📑 Relatório mensal", "Em ⋮ → 📑 Relatório mensal (ou na tela Gestão): relatório do mês para o Conselho com 5W2H, alertas tratados, manutenção, salão, moradores, infrações sem nomes, equipe, finanças e água. Salve em PDF ou mande o resumo no WhatsApp."],
         ["📅 Rotina só nos dias de trabalho", "Ao criar ou editar uma tarefa do zelador ou da limpeza, só aparecem os dias de trabalho (segunda a sexta). \"Todos os dias\" agora quer dizer todos os dias de trabalho."],
@@ -8156,7 +8169,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       };
     }
     // Envia um comando para o leitor do Gmail (Apps Script) e mostra a resposta
-    async function scriptCmd(tipo, extra, el) {
+    async function scriptCmd(tipo, extra, el, fim) {
       const id = "cmd_" + Date.now(), msg = (t) => { if (el) el.textContent = t; };
       msg("⏳ Pedido enviado. O leitor atende em até 1 minuto...");
       try {
@@ -8165,9 +8178,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         const un = onSnapshot(doc(db, "iaPedidos", id), (sn) => {
           const d = sn.data(); if (!d) return;
           if (d.status === "processando") msg("⚙️ Processando...");
-          if (d.status === "pronto" || d.status === "erro") { msg((d.status === "pronto" ? "✅ " : "⚠️ ") + (d.resposta || d.status)); un(); clearTimeout(to); }
+          if (d.status === "pronto" || d.status === "erro") { msg((d.status === "pronto" ? "✅ " : "⚠️ ") + (d.resposta || d.status)); un(); clearTimeout(to); if (fim) fim(d); }
         });
-        to = setTimeout(() => { un(); msg("⚠️ O leitor não respondeu em 2 minutos. Confira se o Código.gs novo foi colado e se os gatilhos estão instalados."); }, 120000);
+        to = setTimeout(() => { un(); msg("⚠️ O leitor não respondeu em 2 minutos. Confira se o Código.gs novo foi colado e se os gatilhos estão instalados."); if (fim) fim({ status: "erro", resposta: "O leitor não respondeu em 2 minutos." }); }, 120000);
       } catch (e) { msg("⚠️ Não foi possível enviar: " + e.message); }
     }
 
@@ -11276,6 +11289,112 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     document.getElementById("relBtn").addEventListener("click", () => { document.getElementById("topMenu").classList.add("hidden"); openRel(); });
     document.addEventListener("click", (e) => { if (e.target.closest("[data-rel-abrir]")) openRel(); });
 
+
+    // ============ 0.98: FINANÇAS AUTOMÁTICAS PELO E-MAIL DA ADMINISTRADORA ============
+    // O leitor do Gmail (Apps Script) guarda na coleção "finArquivos" o PDF que a administradora manda.
+    // Quando o síndico abre o app, ele importa sozinho com o mesmo leitor do botão de importar,
+    // e apaga o arquivo bruto: fica só o registro (nome, data e o que foi importado).
+    let finArqLista = [], finArqCarregado = false, finArqIniciado = false, finArqOcupado = false, finArqMsg = "";
+    const finArqPodeVer = () => activeUserRole === "sindico" || activeUserRole === "subsindico";
+    const finArqPronto = () => stateLoaded && mainLoaded && partsReady && !partsDenied && partsServer;
+    function finArqArquivo(d) {
+      const bin = atob(d.b64 || ""), u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return new File([u], d.nome || "arquivo.pdf", { type: d.mime || "application/pdf" });
+    }
+    async function finArqLer() {
+      const sn = await getDocs(collection(db, "finArquivos")), L = [];
+      sn.forEach((d) => L.push(Object.assign({ id: d.id }, d.data())));
+      finArqLista = L.sort((a, b) => String(b.recebidoEm || "").localeCompare(String(a.recebidoEm || "")));
+      finArqCarregado = true;
+      return finArqLista;
+    }
+    // importa os arquivos novos (um por um, para registrar o resultado de cada)
+    async function finArqImportar(lista, avisar) {
+      if (finArqOcupado || !lista.length) return 0;
+      if (!finArqPronto()) { if (avisar) clToast("Aguarde os dados da nuvem carregarem e tente de novo."); return 0; }
+      finArqOcupado = true; let ok = 0;
+      try {
+        const res = [];
+        for (const d of lista) { const r = await finImportarCore([finArqArquivo(d)]); res.push([d, r]); if (r.ok) ok++; }
+        if (ok) { await saveState(); renderAll(); }
+        const quem = (currentUser && currentUser.email) || "", em = new Date().toISOString();
+        for (const [d, r] of res) {
+          const txt = r.erro || r.msgs.join(" ");
+          try { await updateDoc(doc(db, "finArquivos", d.id), r.ok ? { status: "importado", b64: "", resultado: txt.slice(0, 600), importadoEm: em, por: quem } : { status: "erro", resultado: txt.slice(0, 600), importadoEm: em, por: quem }); } catch (e) { console.warn("finArquivos update:", e); }
+        }
+        await finArqLer();
+      } catch (e) { console.warn("finArquivos:", e); }
+      finally { finArqOcupado = false; }
+      try { renderFinancas(); } catch (_) {}
+      return ok;
+    }
+    // ao abrir o app: o síndico importa o que chegou (espera os dados da nuvem carregarem antes de mexer em Finanças)
+    async function finArqAuto() {
+      if (finArqIniciado || !finArqPodeVer()) return;
+      finArqIniciado = true;
+      for (let i = 0; i < 80 && !finArqPronto(); i++) await new Promise((ok) => setTimeout(ok, 1500));
+      if (!finArqPronto()) { finArqIniciado = false; return; }
+      try { await finArqLer(); } catch (e) { console.warn("finArquivos:", e); finArqIniciado = false; return; }
+      if (activeUserRole === "sindico") {
+        const novos = finArqLista.filter((d) => d.status === "novo" && d.b64);
+        if (novos.length) {
+          const n = await finArqImportar(novos);
+          const err = novos.length - n;
+          clToast(n ? `📊 ${n} arquivo(s) da administradora importado(s) em Finanças${err ? ` • ${err} não deu para ler` : ""}.` : `⚠️ Chegou arquivo da administradora que o app não conseguiu ler.`, { label: "Ver", fn: () => goTab("financas") });
+        }
+        // limpeza: registros já importados há mais de 4 meses
+        const lim = new Date(); lim.setMonth(lim.getMonth() - 4);
+        const velhos = finArqLista.filter((d) => d.status === "importado" && d.importadoEm && d.importadoEm < lim.toISOString());
+        velhos.forEach((d) => { deleteDoc(doc(db, "finArquivos", d.id)).catch(() => {}); });
+        finArqLista = finArqLista.filter((d) => !velhos.includes(d));
+      }
+      try { renderFinancas(); } catch (_) {}
+    }
+    function finArqCard() {
+      if (!finArqPodeVer()) return "";
+      const cfg = pcfg(), email = String(cfg.finEmail || ""), L = finArqLista.slice(0, 5);
+      const ic = { novo: "🆕", importado: "✅", erro: "⚠️", grande: "📦" };
+      const st = (d) => d.status === "novo" ? "chegou, ainda não importado" : d.status === "importado" ? "importado " + (d.importadoEm ? brDate(String(d.importadoEm).slice(0, 10)) : "") : d.status === "grande" ? "arquivo grande demais para vir sozinho: baixe no Gmail e importe pelo botão abaixo" : "o app não conseguiu ler";
+      return `<div class="card p-3 space-y-2">
+        <div class="flex items-start justify-between gap-2"><div><p class="text-sm font-extrabold text-white">📧 Da administradora (automático)</p><p class="text-[11px] text-slate-400">O PDF que chega no e-mail do condomínio é importado sozinho quando você abre o app.</p></div></div>
+        ${L.length ? L.map((d) => `<div class="rounded-xl p-2 space-y-1" style="background:#0d2038;border:1px solid #1c3657">
+            <p class="text-xs text-slate-100">${ic[d.status] || "•"} <b>${esc(d.nome || "arquivo")}</b></p>
+            <p class="text-[10px] text-slate-400">recebido ${d.recebidoEm ? brDate(String(d.recebidoEm).slice(0, 10)) : "?"}${d.de ? " • de " + esc(d.de) : ""} • ${esc(st(d))}</p>
+            ${d.resultado && d.status !== "novo" ? `<p class="text-[10px]" style="color:${d.status === "erro" ? "#fca5a5" : "#86efac"}">${esc(String(d.resultado).slice(0, 260))}</p>` : ""}
+            <div class="flex flex-wrap gap-1">${d.status === "novo" && d.b64 ? `<button type="button" data-fa-imp="${esc(d.id)}" class="btn-primary px-3 py-1.5 rounded-lg text-[11px] font-bold">Importar agora</button>` : ""}${d.b64 ? `<button type="button" data-fa-baixar="${esc(d.id)}" class="btn-secondary px-3 py-1.5 rounded-lg text-[11px] font-bold">Baixar</button>` : ""}${d.status !== "novo" ? `<button type="button" data-fa-del="${esc(d.id)}" class="btn-secondary px-3 py-1.5 rounded-lg text-[11px] font-bold">Dispensar</button>` : ""}</div></div>`).join("")
+          : `<p class="text-[11px] text-slate-400">${finArqCarregado ? "Nenhum arquivo recebido por e-mail ainda." : "Procurando arquivos recebidos..."}</p>`}
+        <div class="space-y-1"><label class="text-[11px] text-slate-300" for="faEmail">E-mail da administradora (pega qualquer PDF que vier dele)</label>
+          <div class="flex gap-1"><input id="faEmail" type="email" value="${esc(email)}" placeholder="ex.: contas@administradora.com.br" class="flex-1 ${inpCls} py-2" /><button type="button" data-fa-salvar="1" class="btn-secondary px-3 rounded-lg text-[11px] font-bold">Salvar</button></div>
+          <p class="text-[10px] text-slate-500">Sem o e-mail, o app reconhece pelo nome do anexo (Prestação de contas, Balancete, Previsão orçamentária). Também dá para pôr a etiqueta <b>CondoLeve-financas</b> em qualquer e-mail do Gmail do condomínio.</p></div>
+        <button type="button" data-fa-buscar="1" class="btn-secondary w-full py-2.5 rounded-xl text-xs font-bold">🔄 Procurar no e-mail agora</button>
+        <p id="faMsg" class="text-[11px] text-slate-300">${esc(finArqMsg)}</p>
+      </div>`;
+    }
+    async function finArqClique(b) {
+      const ds = b.dataset;
+      if (ds.faImp) { const d = finArqLista.find((x) => x.id === ds.faImp); if (!d) return; b.disabled = true; b.textContent = "Importando..."; const n = await finArqImportar([d], true); clToast(n ? "📊 Importado em Finanças." : "⚠️ O app não conseguiu ler este arquivo."); return; }
+      if (ds.faBaixar) {
+        const d = finArqLista.find((x) => x.id === ds.faBaixar); if (!d) return;
+        const u = URL.createObjectURL(finArqArquivo(d)), a = document.createElement("a"); a.href = u; a.download = d.nome || "arquivo.pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return;
+      }
+      if (ds.faDel) { if (!confirm("Tirar este arquivo da lista? Os dados já importados em Finanças continuam.")) return; try { await deleteDoc(doc(db, "finArquivos", ds.faDel)); } catch (e) { return clToast("⚠️ " + e.message); } finArqLista = finArqLista.filter((x) => x.id !== ds.faDel); return renderFinancas(); }
+      if (ds.faSalvar) {
+        const v = String(document.getElementById("faEmail").value || "").trim().toLowerCase();
+        if (v && !v.split(/[ ,;]+/).filter(Boolean).every((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x))) return clToast("Confira o e-mail (pode pôr mais de um, separados por vírgula).");
+        pcfg().finEmail = v; await saveState(); finArqMsg = v ? "✅ Salvo. O leitor do e-mail passa a pegar os PDFs de " + v + "." : "E-mail removido: o app reconhece só pelo nome do anexo."; return renderFinancas();
+      }
+      if (ds.faBuscar) {
+        b.disabled = true; finArqMsg = "";
+        scriptCmd("financas", { dias: 60, prompt: "Responda somente com esta frase: O Código.gs do Apps Script está desatualizado. Cole o Código.gs 0.98 para buscar os arquivos da administradora." }, document.getElementById("faMsg"), async (d) => {
+          finArqMsg = (d.status === "pronto" ? "✅ " : "⚠️ ") + (d.resposta || d.status);
+          try { await finArqLer(); } catch (_) {}
+          const novos = finArqLista.filter((x) => x.status === "novo" && x.b64);
+          if (novos.length && activeUserRole === "sindico") { const n = await finArqImportar(novos, true); if (n) finArqMsg += ` 📊 ${n} importado(s) em Finanças.`; }
+          renderFinancas();
+        });
+      }
+    }
   </script>
 <script>
   // Registra o service worker (app instalável/offline). Só funciona em HTTPS ou localhost.
