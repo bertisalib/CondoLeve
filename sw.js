@@ -1,5 +1,5 @@
 // Service worker • CondoLeve (aumente a versão para forçar atualização)
-const VERSION = "v105";
+const VERSION = "v106";
 const SHELL = `gestao-shell-${VERSION}`;
 const RUNTIME = `gestao-runtime-${VERSION}`;
 const SHELL_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-emblema.png", "./logo-nome.png"];
@@ -49,4 +49,33 @@ self.addEventListener("fetch", (e) => {
       return hit || net;
     })
   );
+});
+
+// Notificações (enviadas pelo leitor do Gmail via Firebase Cloud Messaging)
+self.addEventListener("push", (e) => {
+  let j = {};
+  try { j = e.data ? e.data.json() : {}; } catch (_) { j = { data: { body: e.data ? e.data.text() : "" } }; }
+  const d = Object.assign({}, j.notification || {}, j.data || {});
+  const title = d.title || "CondoLeve";
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || "",
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    data: { url: d.url || "./" }
+  }));
+});
+
+// Tocar na notificação: abre o app na aba certa (ou traz o app aberto para a frente e troca de aba)
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const alvo = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope);
+  const aba = alvo.searchParams.get("abrir") || "";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) {
+      if (c.url.startsWith(self.registration.scope) && "focus" in c) { if (aba) c.postMessage({ tipo: "abrir", aba }); return c.focus(); }
+    }
+    return self.clients.openWindow(alvo.href);
+  }));
 });
