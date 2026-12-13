@@ -1497,6 +1497,14 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                   <option value="Concluído">🟢 Concluído</option>
                 </select>
               </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Urgência</label>
+                <select id="w2hPrioridade" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="Alta">🔴 Alta</option>
+                  <option value="Média" selected>🟠 Média</option>
+                  <option value="Baixa">⚪ Baixa</option>
+                </select>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1827,6 +1835,34 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       await saveState(); renderAll(); if (activeTabName === "equipe") renderEquipe();
     }
     document.addEventListener("click", (e) => { const b = e.target.closest("[data-trab-dia],[data-trab-del],[data-trab-add],[data-trab-fer]"); if (b) trabClick(b); });
+    // 0.96.4: opções de dia só com os dias de trabalho; lixeira das tarefas apagadas; recuperar do backup
+    function trabDiasOpcoes(role, atual) {
+      const dias = trabLer()[role] || TRAB_PAD, ord = ["1", "2", "3", "4", "5", "6", "0"];
+      const op = [["Todos", "Todos os dias de trabalho (" + trabTxt(role) + ")"]].concat(ord.filter((d) => dias.includes(d)).map((d) => [d, DAY_NAMES_PT[d]]));
+      if (atual && atual !== "Todos" && !dias.includes(String(atual))) op.push([String(atual), (DAY_NAMES_PT[String(atual)] || atual) + " (dia de folga: não aparece)"]);
+      return op;
+    }
+    const lixLer = () => { const p0 = Array.isArray(appState.planoCfg) && appState.planoCfg[0]; return (p0 && Array.isArray(p0.lixeira)) ? p0.lixeira : []; };
+    function tarefaLixeira(lista, item) { const p = pcfg(); p.lixeira = Array.isArray(p.lixeira) ? p.lixeira : []; p.lixeira.unshift({ lista, item: JSON.parse(JSON.stringify(item)), em: new Date().toISOString(), por: csQuem() }); p.lixeira = p.lixeira.slice(0, 80); }
+    async function tarefaRestaurar(idx) {
+      const p = pcfg(), L = Array.isArray(p.lixeira) ? p.lixeira : [], x = L[idx]; if (!x) return;
+      if (!Array.isArray(appState[x.lista])) appState[x.lista] = [];
+      if (!appState[x.lista].some((t) => t.id === x.item.id)) appState[x.lista] = appState[x.lista].concat([x.item]);
+      L.splice(idx, 1); renderAll(); await saveState(); clToast("♻️ Tarefa restaurada: " + (x.item.title || ""));
+    }
+    function lixHtml(role) {
+      const L = lixLer().map((x, i) => ({ x, i })).filter((o) => o.x.lista === role && o.x.item && !(appState[role] || []).some((t) => t.id === o.x.item.id)); if (!L.length) return "";
+      return `<details class="rounded-xl p-3" style="background:#0d2038;border:1px solid #1c3657"><summary class="text-[11px] font-bold text-slate-300 cursor-pointer">🗑️ Apagadas recentemente (${L.length}) • toque para restaurar</summary><div class="space-y-1.5 pt-2">${L.slice(0, 30).map((o) => `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="text-slate-300">${esc(o.x.item.title || "")} <span class="text-slate-500">• apagada ${csQuando(o.x.em)}</span></span><button type="button" data-lix-rest="${o.i}" class="ai-chip shrink-0">Restaurar</button></div>`).join("")}</div></details>`;
+    }
+    function bkRecuperarHtml(role) {
+      return `<div class="rounded-xl p-3 space-y-2" style="background:#2a2208;border:1px solid #5c4a10"><p class="text-xs font-bold" style="color:#fde68a">Nenhuma tarefa cadastrada</p><p class="text-[11px]" style="color:#fef3c7">Se elas foram apagadas, dá para recuperar do backup automático do Google Drive (pasta <b>CondoLeve Backups</b>, feito todo dia às 3h). Toque abaixo, escolha no Drive o arquivo de antes de apagar e deixe marcada só esta lista.</p><button type="button" data-bk-rest="${role}" class="w-full py-2.5 rounded-xl text-xs font-bold" style="background:#5c4a10;color:#fff">♻️ Recuperar do backup</button></div>`;
+    }
+    document.addEventListener("click", (e) => {
+      const r = e.target.closest("[data-lix-rest]"); if (r) return tarefaRestaurar(Number(r.dataset.lixRest));
+      const b = e.target.closest("[data-bk-rest]"); if (!b) return;
+      let f = document.getElementById("bkRotFile"); if (!f) { f = document.createElement("input"); f.type = "file"; f.id = "bkRotFile"; f.accept = ".json,application/json"; f.className = "hidden"; document.body.appendChild(f); }
+      const role = b.dataset.bkRest; f.value = ""; f.onchange = (ev) => { const x = ev.target.files && ev.target.files[0]; if (x) bkRestaurar(x, [role]); }; f.click();
+    });
 
 
     const defaultAreas = [
@@ -1979,7 +2015,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 104; const APP_VERSAO = "0.96.3"; let mainAppMin = 0, appBlocked = false;
+    const APP_VER = 105; const APP_VERSAO = "0.96.4"; let mainAppMin = 0, appBlocked = false;
     const PART_NAMES = { alertasRes: "Alertas verificados", infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
@@ -2039,7 +2075,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (PART_KEYS.some((k) => !(k in partsData))) { partsMigrated = true; saveState(); }
     }
     let appState = deepCopy(defaultState);
-    let current5w2hFilter = "Todos";
+    let current5w2hFilter = "Todos", w5Prazo = "";
     let currentTriageFilter = "Todos";
     let currentTriageAptFilter = "Todos";
     let roleChart = null;
@@ -3754,7 +3790,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (CFG_LISTS[list].kind === "task") {
         const areas = (appState.areasQr || []).map((a) => [a.id, a.name]);
         return `<div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-3 space-y-2">${morField("cfT", "Tarefa *", it.title || "")}
-          <div class="grid grid-cols-2 gap-2">${mtSelect("cfA", "Área", areas.length ? areas : [["", "—"]], it.areaId)}${mtSelect("cfD", "Dia", CFG_DAYS, it.dayOfWeek || "Todos")}</div>${save}</div>`;
+          <div class="grid grid-cols-2 gap-2">${mtSelect("cfA", "Área", areas.length ? areas : [["", "—"]], it.areaId)}${mtSelect("cfD", "Dia", trabDiasOpcoes(list, it.dayOfWeek || "Todos"), it.dayOfWeek || "Todos")}</div>${save}</div>`;
       }
       return `<div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-3 space-y-2">${morField("cfN", "Item *", it.name || "")}
         <div class="grid grid-cols-2 gap-2">${morField("cfC", "Categoria", it.category || "")}${morField("cfQ", "Quantidade", it.qty ?? 1, "number")}</div>${save}</div>`;
@@ -3804,6 +3840,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         if (d.cfgDel) {
           const [l, id] = d.cfgDel.split("|"), it = (appState[l] || []).find((x) => x.id === id); if (!it) return;
           if (!confirm("Remover \"" + (it.title || it.name) + "\" da lista? O que já foi registrado não é apagado.")) return;
+          if (l === "zeladoria" || l === "limpeza") tarefaLixeira(l, it);
           appState[l] = appState[l].filter((x) => x.id !== id); redraw(); renderAll(); await saveState(); return;
         }
         if (d.cfgSave) {
@@ -4853,11 +4890,20 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const nota = Math.round(comp.reduce((a, c) => a + c[1] * c[2], 0));
       return { t0, mt, mtAtr, plans, w5Venc, sug, sugAtr, mail, mailVelho, enc, encVelha, rsvProx, rsvSemCk, coPend, res, semTel, zd, zt, ld, lt, zP, lP, sEq, comp, nota, zFolga, lFolga };
     }
-    // ============ 0.96.3: GESTÃO DE ALERTAS (tratar como rotina, ação no 5W2H ou resolvido; repetições; painel de resolvidos) ============
+    // ============ 0.96.3/0.96.4: GESTÃO DE ALERTAS (tratar como rotina, ação no 5W2H ou resolvido; repetições; painel de resolvidos) ============
     const pnResList = () => (appState.alertasRes = Array.isArray(appState.alertasRes) ? appState.alertasRes : []);
     // A chave muda quando a situação muda (título e quantidade); a rotina da equipe vale só para a semana
     const pnChave = (g) => [g.id, g.titulo, g.n || 1].concat(g.id === "eq" ? [getWeekKey()] : []).join("|");
-    const PN_TIPO = { rotina: ["🔁", "Rotina conhecida", "#60a5fa"], acao: ["🛠️", "Em ação (5W2H)", "#fb923c"], resolvido: ["✅", "Resolvido", "#4ade80"] };
+    const PN_TIPO = { acao: ["🛠️", "Tratativa (5W2H)", "#fb923c"], lembrar: ["⏰", "Lembrar depois", "#c084fc"], rotina: ["🔁", "Rotina conhecida", "#60a5fa"], resolvido: ["✅", "Resolvido", "#4ade80"] };
+    const PN_BOTAO = { acao: "Plano 5W2H", lembrar: "Lembrar depois", rotina: "É rotina / normal", resolvido: "Já resolvi" };
+    function clToast(msg, acao) {
+      const old = document.getElementById("clToast"); if (old) old.remove();
+      const t = document.createElement("div"); t.id = "clToast"; t.setAttribute("role", "status");
+      t.style.cssText = "position:fixed;left:16px;right:16px;bottom:96px;z-index:9995;background:#0b3324;border:1px solid #1f7a52;color:#dcfce7;border-radius:14px;padding:12px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;align-items:center;gap:10px";
+      const sp = document.createElement("span"); sp.style.flex = "1"; sp.textContent = msg; t.appendChild(sp);
+      if (acao) { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = acao.label; bt.style.cssText = "flex:none;min-height:40px;padding:0 14px;border-radius:10px;background:#1f7a52;color:#fff;font-weight:800"; bt.onclick = () => { t.remove(); acao.fn(); }; t.appendChild(bt); }
+      document.body.appendChild(t); setTimeout(() => { try { t.remove(); } catch (_) {} }, acao ? 9000 : 4500);
+    }
     const pnTipo = (r) => (r && PN_TIPO[r.tipo] ? r.tipo : "resolvido");
     const PN_ONDE = { manutencao: "Manutenção", planos: "Plano de ação", voz: "Moradores", salao: "Salão de festas", equipe: "Equipe", emails: "Atendimento", encomendas: "Portaria", moradores: "Cadastro de moradores", financas: "Financeiro", consumo: "Consumo (água, luz e gás)", acessos: "Segurança", infracoes: "Moradores", orcamento: "Financeiro" };
     const pnPlano = (r) => (r && r.planoId ? (appState.plans5w2h || []).find((p) => p.id === r.planoId) || null : null);
@@ -4866,51 +4912,86 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function pnVale(r, g, agora) {
       if (r.reaberto) return false;
       if (pnTipo(r) === "acao") return r.alerta === g.id && pnPlanoAberto(r);
+      if (pnTipo(r) === "lembrar") return r.alerta === g.id && !!r.ate && r.ate > agora;
       return r.chave === pnChave(g) && (!r.ate || r.ate > agora);
     }
     let pnOcultos = [];
     function pnFiltrar(G) {
       const agora = new Date().toISOString(), L = pnResList();
       pnOcultos = [];
-      return G.filter((g) => { const r = L.find((x) => pnVale(x, g, agora)); if (r) { pnOcultos.push({ g, r }); return false; } return true; });
+      const ini10 = new Date(Date.now() - 10 * 864e5).toISOString();
+      return G.filter((g) => {
+        const r = L.find((x) => pnVale(x, g, agora)); if (r) { pnOcultos.push({ g, r }); return false; }
+        const lb = L.find((x) => !x.reaberto && pnTipo(x) === "lembrar" && x.alerta === g.id && x.ate && x.ate <= agora && x.ate > ini10); if (lb) g.lembrete = lb;
+        return true;
+      });
     }
     const pnFamilia = (id) => pnResList().filter((r) => r.alerta === id && !r.reaberto);
     const pnPrimeiraFrase = (t) => String(t || "").split(/(?<=[.!?])\s/)[0].slice(0, 150);
     function pnHistAlertaHtml(g) {
       const F = pnFamilia(g.id); if (!F.length) return "";
-      const u = F[0], T = PN_TIPO[pnTipo(u)], podeRepetir = pnTipo(u) !== "acao";
+      const u = F[0], T = PN_TIPO[pnTipo(u)], podeRepetir = pnTipo(u) === "rotina" || pnTipo(u) === "resolvido";
       return `<div class="rounded-xl p-3 space-y-1.5" style="background:#0d2038;border:1px solid #2b4a70"><p class="text-xs font-bold text-white">🔁 Já aconteceu ${F.length} vez(es)</p>
         <p class="text-[11px] text-slate-300">Última (${brDate(String(u.em).slice(0, 10))}, ${T[0]} ${T[1].toLowerCase()}): “${esc(u.motivo)}”</p>
         ${F.length >= 3 && F.every((r) => pnTipo(r) === "rotina") ? '<p class="text-[11px]" style="color:#93c5fd">Já é rotina conhecida. Se for sempre assim, vale ajustar o processo para o alerta não disparar.</p>' : ""}
         ${F.length >= 2 && F.some((r) => pnTipo(r) !== "rotina") ? '<p class="text-[11px]" style="color:#fdba74">Voltou depois de tratado: vale procurar a causa (crie uma ação).</p>' : ""}
         ${podeRepetir ? '<button type="button" data-pn-mesma="1" class="btn-secondary w-full py-2.5 rounded-xl text-xs font-bold">Mesma situação de antes: registrar</button>' : ""}</div>`;
     }
+    // Tratativas abertas: ações do 5W2H que vieram de alertas e lembretes marcados
+    function pnTratativas() {
+      const agora = new Date().toISOString(), L = pnResList().filter((r) => !r.reaberto);
+      const a = L.filter((r) => pnTipo(r) === "acao").map((r) => ({ r, p: pnPlano(r) })).filter((x) => x.p && x.p.status !== "Concluído");
+      const l = L.filter((r) => pnTipo(r) === "lembrar" && r.ate && r.ate > agora).map((r) => ({ r, p: null }));
+      const due = (x) => (x.p ? String(x.p.dueDate || "9999") : String(x.r.ate));
+      return a.concat(l).sort((x, y) => due(x).localeCompare(due(y)));
+    }
+    function pnTratHtml() {
+      const T = pnTratativas(), S = gesStats(pnResList(), new Date().toISOString()); if (!T.length && !S.total) return "";
+      const hoje = todayIso();
+      return `<div class="flex items-baseline justify-between pt-1"><p class="text-sm font-extrabold text-white">🛠️ Em tratativa${T.length ? " (" + T.length + ")" : ""}</p><button type="button" data-pn-res="1" class="text-[11px] text-sky-300 py-1">Gestão ›</button></div>` +
+        T.slice(0, 5).map((x) => {
+          const due = x.p ? String(x.p.dueDate || "").slice(0, 10) : x.r.ate.slice(0, 10), venc = !!x.p && !!due && due < hoje, perto = !!x.p && !!due && !venc && due <= addDays(hoje, 2);
+          const cor = venc ? "#f87171" : perto ? "#fbbf24" : x.p ? "#fb923c" : "#c084fc";
+          return `<button type="button" ${x.p ? `data-w5-abrir="${esc(x.p.id)}"` : 'data-pn-res="1"'} class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:58px;background:#0d2038;border:1px solid #1c3657;border-left:4px solid ${cor}"><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white truncate">${x.p ? "🛠️ " + esc(x.p.what || "") : "⏰ " + esc(x.r.titulo)}</span><span class="block text-[11px] text-slate-400 truncate">${x.p ? esc(String(x.p.who || "").replace(/ \(.*\)$/, "")) + " • " + (due ? (venc ? "venceu " : "prazo ") + brDate(due) : "sem prazo") + (x.p.prioridade ? " • urgência " + esc(x.p.prioridade.toLowerCase()) : "") : "lembrar em " + brDate(due) + " • " + esc(x.r.motivo)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${cor};border:1px solid ${cor}">${venc ? "Vencido" : perto ? "Vence logo" : x.p ? "5W2H" : "Lembrete"}</span></button>`;
+        }).join("") + (T.length > 5 ? `<button type="button" data-pn-res="1" class="w-full text-xs text-sky-300 py-2">Ver as ${T.length} tratativas</button>` : "") +
+        (S.total ? `<button type="button" data-pn-res="1" class="w-full text-left text-[11px] text-slate-400 py-1">📊 Soluções: <b style="color:#86efac">${S.resolvidos} resolvido(s)</b> • ${S.emTrat} em tratativa • ${S.rotinas} rotina(s)${S.taxa !== null ? " • " + S.taxa + "% resolvidos" : ""}</button>` : "");
+    }
+    // Abrir a ação certa no 5W2H (de qualquer tela)
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-w5-abrir]"); if (!b) return;
+      const id = b.dataset.w5Abrir, sh = document.getElementById("pnSheet"); if (sh) sh.remove();
+      current5w2hFilter = "Todos"; w5Resp = "Todos"; w5Prazo = ""; goTab("planos");
+      setTimeout(() => { const c = document.querySelector(`[data-card-id="${id}"]`); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("cl-flash"); setTimeout(() => c.classList.remove("cl-flash"), 2500); } }, 400);
+    });
     const pnResBotao = () => '<button type="button" data-pn-resolver="1" class="w-full py-3 rounded-xl text-xs font-bold" style="background:#0b3324;border:1px solid #1f7a52;color:#86efac">✅ Tratar este alerta</button>';
     async function pnRegistrar(g, tipo, motivo, ateDias, plano) {
       const agora = new Date(), rec = { id: "res_" + agora.getTime().toString(36), alerta: g.id, chave: pnChave(g), titulo: g.titulo, sub: g.sub || "", sev: g.sev, tab: g.tab || "", tipo, motivo, ate: ateDias ? new Date(agora.getTime() + ateDias * 864e5).toISOString() : "", por: csQuem(), em: agora.toISOString() };
+      if (tipo === "lembrar") { const d0 = new Date(agora.getTime() + (ateDias || 7) * 864e5); d0.setHours(7, 0, 0, 0); rec.ate = d0.toISOString(); }
       if (tipo === "acao" && plano) {
         const by = (currentUser && currentUser.email || "").split("@")[0], due = new Date(agora.getTime() + plano.dias * 864e5);
         const pid = "w_al_" + agora.getTime();
         if (!Array.isArray(appState.plans5w2h)) appState.plans5w2h = [];
-        appState.plans5w2h.unshift({ id: pid, apartment: "Área Comum (Sem Apto)", where: PN_ONDE[g.tab] || "Áreas comuns", what: plano.acao.slice(0, 160), why: "Alerta do Painel: " + g.titulo + ". " + motivo, who: iaQuem(plano.quem), daysToResolve: plano.dias, createdAt: agora.toISOString(), dueDate: due.toISOString(), how: "", cost: "A definir", status: "Pendente Síndico", photoData: "", origemAlerta: rec.id, log: [{ at: agora.toISOString(), by, text: "Criada a partir do alerta do Painel: " + g.titulo }] });
+        appState.plans5w2h.unshift({ id: pid, apartment: "Área Comum (Sem Apto)", where: PN_ONDE[g.tab] || "Áreas comuns", what: plano.acao.slice(0, 160), why: "Alerta do Painel: " + g.titulo + ". " + motivo, who: iaQuem(plano.quem), daysToResolve: plano.dias, createdAt: agora.toISOString(), dueDate: due.toISOString(), how: "", cost: "A definir", status: "Pendente Síndico", prioridade: plano.prioridade || "Média", photoData: "", origemAlerta: rec.id, origemTitulo: g.titulo, log: [{ at: agora.toISOString(), by, text: "Criada a partir do alerta do Painel: " + g.titulo }] });
         rec.planoId = pid;
       }
       pnResList().unshift(rec); appState.alertasRes = pnResList().slice(0, 400);
       await saveState(); renderAll(); renderPanorama(); if (activeTabName === "gestao") renderGestao();
+      const pl = pnPlano(rec), ateBr = rec.ate ? brDate(rec.ate.slice(0, 10)) : "";
+      clToast(tipo === "acao" ? `🛠️ Foi para o 5W2H${pl && pl.dueDate ? " (prazo " + brDate(String(pl.dueDate).slice(0, 10)) + ")" : ""}. Saiu dos alertas e ficou em tratativa.` : tipo === "lembrar" ? `⏰ Vou lembrar em ${ateBr}. Até lá ele sai dos alertas.` : tipo === "rotina" ? "🔁 Registrado como rotina conhecida. Saiu dos alertas." : "✅ Resolvido. Saiu dos alertas e entrou na estatística.");
       return rec;
     }
     function pnResForm(g, box, fechar) {
       let tipo = "";
       const desenhar = () => {
-        const rot = { rotina: "Por que é normal (o que explica)", acao: "O que você verificou", resolvido: "O que foi feito" }[tipo] || "O que você verificou";
+        const rot = { rotina: "Por que é normal (o que explica)", acao: "Por quê (justificativa)", lembrar: "O que falta / por que deixar para depois", resolvido: "O que foi feito" }[tipo] || "O que você verificou";
         const ph = g.id === "cs_pico_agua" ? "Ex.: a SAMAE leu 35 dias nesta fatura; a média ficou em 25 mil litros por dia, normal." : tipo === "acao" ? "Ex.: confirmei com a administradora que o problema continua." : "Ex.: conferi com a administradora, está certo.";
         const motivoAtual = (document.getElementById("pnResMot") || {}).value || "";
         box.innerHTML = `<div class="rounded-xl p-3 space-y-2" style="background:#0d2038;border:1px solid #1f7a52"><p class="text-xs font-bold" style="color:#86efac">O que é este alerta?</p>
-          <div class="grid grid-cols-3 gap-1.5">${Object.entries(PN_TIPO).map(([k, t]) => `<button type="button" data-pn-tipo="${k}" class="rounded-xl p-2 text-[11px] font-bold leading-tight" style="min-height:58px;background:${tipo === k ? "#123056" : "#0b1b30"};border:1px solid ${tipo === k ? t[2] : "#1c3657"};color:${tipo === k ? "#fff" : "#94a3b8"}"><span class="block text-base">${t[0]}</span>${k === "rotina" ? "É rotina / normal" : k === "acao" ? "Precisa de ação" : "Já resolvi"}</button>`).join("")}</div>
+          <div class="grid grid-cols-2 gap-1.5">${Object.entries(PN_TIPO).map(([k, t]) => `<button type="button" data-pn-tipo="${k}" class="rounded-xl p-2 text-[11px] font-bold leading-tight" style="min-height:56px;background:${tipo === k ? "#123056" : "#0b1b30"};border:1px solid ${tipo === k ? t[2] : "#1c3657"};color:${tipo === k ? "#fff" : "#94a3b8"}"><span class="block text-base">${t[0]}</span>${PN_BOTAO[k]}</button>`).join("")}</div>
           ${tipo ? `<label class="block text-[11px] text-slate-400">${rot}<textarea id="pnResMot" rows="3" class="${inpCls} w-full mt-1 py-2" placeholder="${esc(ph)}">${esc(motivoAtual)}</textarea></label>
           ${tipo === "acao" ? `<label class="block text-[11px] text-slate-400">Ação (vai para o 5W2H)<input id="pnAcao" value="${esc(pnPrimeiraFrase(g.acao))}" class="${inpCls} w-full mt-1 py-2" /></label>
-            <div class="grid grid-cols-2 gap-2"><label class="text-[11px] text-slate-400">Quem<select id="pnQuem" class="${inpCls} w-full mt-1 py-2"><option>Síndico</option><option>Subsíndico</option><option>Zelador</option><option>Limpeza</option><option>Administradora</option></select></label><label class="text-[11px] text-slate-400">Prazo<select id="pnPrazo" class="${inpCls} w-full mt-1 py-2"><option value="7">7 dias</option><option value="15" selected>15 dias</option><option value="30">30 dias</option><option value="60">60 dias</option></select></label></div>
-            <p class="text-[10px] text-slate-500">O alerta sai do Painel enquanto a ação estiver aberta. Concluída a ação, se o problema continuar, ele volta.</p>` : `<label class="block text-[11px] text-slate-400">Voltar a avisar<select id="pnResAte" class="${inpCls} w-full mt-1 py-2"><option value="">Só se a situação mudar</option><option value="7">Daqui a 7 dias, se continuar</option><option value="30">Daqui a 30 dias, se continuar</option></select></label>`}
+            <div class="grid grid-cols-3 gap-2"><label class="text-[11px] text-slate-400">Quem<select id="pnQuem" class="${inpCls} w-full mt-1 py-2"><option>Síndico</option><option>Subsíndico</option><option>Zelador</option><option>Limpeza</option><option>Administradora</option></select></label><label class="text-[11px] text-slate-400">Prazo<select id="pnPrazo" class="${inpCls} w-full mt-1 py-2"><option value="3">3 dias</option><option value="7">7 dias</option><option value="15" selected>15 dias</option><option value="30">30 dias</option><option value="60">60 dias</option></select></label><label class="text-[11px] text-slate-400">Urgência<select id="pnUrg" class="${inpCls} w-full mt-1 py-2">${["Alta", "Média", "Baixa"].map((u) => `<option ${u === ({ Alta: "Alta", "Média": "Média", Leve: "Baixa" }[g.sev] || "Média") ? "selected" : ""}>${u}</option>`).join("")}</select></label></div>
+            <p class="text-[10px] text-slate-500">Sai dos alertas e fica em "Em tratativa" com o prazo. Perto do prazo o Painel avisa. Concluída a ação, se o problema continuar, o alerta volta.</p>` : tipo === "lembrar" ? `<label class="block text-[11px] text-slate-400">Lembrar em<select id="pnLembrar" class="${inpCls} w-full mt-1 py-2"><option value="1">Amanhã</option><option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></label><p class="text-[10px] text-slate-500">Até lá o alerta fica em "Em tratativa". No dia, ele volta para a lista com ⏰ e o que você escreveu.</p>` : `<label class="block text-[11px] text-slate-400">Voltar a avisar<select id="pnResAte" class="${inpCls} w-full mt-1 py-2"><option value="">Só se a situação mudar</option><option value="7">Daqui a 7 dias, se continuar</option><option value="30">Daqui a 30 dias, se continuar</option></select></label>`}
           <div class="grid grid-cols-2 gap-2"><button type="button" data-pn-res-ok="1" class="btn-primary py-3 rounded-xl text-xs font-bold">Registrar</button><button type="button" data-pn-res-no="1" class="btn-secondary py-3 rounded-xl text-xs font-bold">Cancelar</button></div>` : '<button type="button" data-pn-res-no="1" class="w-full text-[11px] text-slate-400 py-1">Cancelar</button>'}</div>`;
       };
       desenhar();
@@ -4921,8 +5002,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         const motivo = document.getElementById("pnResMot").value.trim();
         if (motivo.length < 3) { document.getElementById("pnResMot").focus(); return alert("Escreva em poucas palavras o que você verificou."); }
         let plano = null;
-        if (tipo === "acao") { const acao = document.getElementById("pnAcao").value.trim(); if (acao.length < 3) return alert("Escreva a ação que vai para o 5W2H."); plano = { acao, quem: document.getElementById("pnQuem").value, dias: Number(document.getElementById("pnPrazo").value) || 15 }; }
-        await pnRegistrar(g, tipo, motivo, tipo === "acao" ? 0 : Number((document.getElementById("pnResAte") || {}).value) || 0, plano);
+        if (tipo === "acao") { const acao = document.getElementById("pnAcao").value.trim(); if (acao.length < 3) return alert("Escreva a ação que vai para o 5W2H."); plano = { acao, quem: document.getElementById("pnQuem").value, dias: Number(document.getElementById("pnPrazo").value) || 15, prioridade: document.getElementById("pnUrg").value }; }
+        await pnRegistrar(g, tipo, motivo, tipo === "acao" ? 0 : tipo === "lembrar" ? Number(document.getElementById("pnLembrar").value) || 7 : Number((document.getElementById("pnResAte") || {}).value) || 0, plano);
         fechar();
       };
     }
@@ -4954,21 +5035,48 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const repetem = Object.entries(fam).filter(([, a]) => a.length >= 2).map(([id, a]) => ({ id, a, rotina: a.every((r) => pnTipo(r) === "rotina") })).sort((x, y) => y.a.length - x.a.length);
       const rot = {}; L.filter((r) => pnTipo(r) === "rotina" && !r.reaberto).forEach((r) => { if (!rot[r.alerta]) rot[r.alerta] = { r, n: 0 }; rot[r.alerta].n++; });
       let abertosPainel = []; try { abertosPainel = painelGargalos(painelDados()); } catch (_) {}
-      const meses = Array.from({ length: 6 }, (_, i) => ymAdd(hoje.slice(0, 7), i - 5)).map((m) => { const o = { m, rotina: 0, acao: 0, resolvido: 0 }; L.filter((r) => String(r.em).slice(0, 7) === m).forEach((r) => { o[pnTipo(r)]++; }); return o; });
-      return { L, agora, hoje, acoes, abertas, vencidas, repetem, rotinas: Object.values(rot), abertosPainel, meses, n30: L.filter((r) => String(r.em).slice(0, 10) >= ini30).length };
+      const meses = Array.from({ length: 6 }, (_, i) => ymAdd(hoje.slice(0, 7), i - 5)).map((m) => { const o = { m, rotina: 0, acao: 0, lembrar: 0, resolvido: 0 }; L.filter((r) => String(r.em).slice(0, 7) === m).forEach((r) => { o[pnTipo(r)]++; }); return o; });
+      const lembretes = L.filter((r) => pnTipo(r) === "lembrar" && !r.reaberto && r.ate && r.ate > agora);
+      const ST = gesStats(L, agora);
+      return { L, agora, hoje, acoes, abertas, vencidas, lembretes, repetem, rotinas: Object.values(rot), abertosPainel, meses, ST, n30: L.filter((r) => String(r.em).slice(0, 10) >= ini30).length };
+    }
+    // Quando a ação do 5W2H foi concluída (campo novo; nos antigos, procura no andamento)
+    function w5ConcluidoEm(p) {
+      if (!p || p.status !== "Concluído") return "";
+      if (p.concluidoEm) return p.concluidoEm;
+      const lg = (Array.isArray(p.log) ? p.log : []).filter((x) => /conclu/i.test(x.text || "")).pop();
+      return lg ? lg.at : "";
+    }
+    // Estatística das soluções dos alertas
+    function gesStats(L, agora) {
+      const V = L.filter((r) => !r.reaberto), mes = todayIso().slice(0, 7);
+      const acoes = V.filter((r) => pnTipo(r) === "acao").map((r) => ({ r, p: pnPlano(r) })).filter((x) => x.p);
+      const concl = acoes.filter((x) => x.p.status === "Concluído");
+      const resolvidos = V.filter((r) => pnTipo(r) === "resolvido").length + concl.length;
+      const emTrat = acoes.filter((x) => x.p.status !== "Concluído").length + V.filter((r) => pnTipo(r) === "lembrar" && r.ate && r.ate > agora).length;
+      const rotinas = V.filter((r) => pnTipo(r) === "rotina").length;
+      const dias = concl.map((x) => { const f = w5ConcluidoEm(x.p); return f ? (new Date(f) - new Date(x.r.em)) / 864e5 : null; }).filter((d) => d !== null && d >= 0);
+      const noPrazo = concl.filter((x) => { const f = w5ConcluidoEm(x.p); return f && x.p.dueDate && f.slice(0, 10) <= String(x.p.dueDate).slice(0, 10); }).length;
+      const base = resolvidos + emTrat;
+      return { total: V.length, resolvidos, emTrat, rotinas, taxa: base ? Math.round(resolvidos / base * 100) : null, medDias: dias.length ? dias.reduce((a, b) => a + b, 0) / dias.length : null, noPrazo, nConcl: concl.length, mes: V.filter((r) => String(r.em).slice(0, 7) === mes).length, mesRes: V.filter((r) => pnTipo(r) === "resolvido" && String(r.em).slice(0, 7) === mes).length + concl.filter((x) => String(w5ConcluidoEm(x.p)).slice(0, 7) === mes).length };
     }
     function renderGestao() {
       const root = document.getElementById("gesRoot"); if (!root) return;
       if (isAnyStaffRestricted()) { root.innerHTML = '<div class="card p-3 text-xs text-slate-300">Só o síndico e o subsíndico veem a gestão.</div>'; return; }
       const D = gesDados(), kpi = (t, v, s, cor, go) => `<button type="button" ${go ? `data-ges-go="${go}"` : ""} class="card p-3 text-left"><p class="text-[10px] text-slate-400">${t}</p><p class="text-xl font-extrabold" style="color:${cor || "#fff"}">${v}</p><p class="text-[10px] text-slate-500">${s}</p></button>`;
       const chip = (r) => { const T = PN_TIPO[pnTipo(r)]; return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="color:${T[2]};border:1px solid ${T[2]}">${T[0]} ${T[1]}</span>`; };
-      const mx = Math.max(1, ...D.meses.map((o) => o.rotina + o.acao + o.resolvido));
+      const mx = Math.max(1, ...D.meses.map((o) => o.rotina + o.acao + o.lembrar + o.resolvido));
       const ocultosIds = new Set(pnOcultos.map((o) => o.r.id));
       let h = `<div><h2 class="text-lg font-extrabold text-white">Gestão</h2><p class="text-xs text-slate-400">Alertas tratados, ações em andamento e o que se repete</p></div>
-        <div class="grid grid-cols-2 gap-2">${kpi("Alertas abertos no Painel", D.abertosPainel.length, "esperando você", D.abertosPainel.length ? "#fdba74" : "#86efac", "overview")}${kpi("Tratados em 30 dias", D.n30, D.L.length + " no total", "#fff")}${kpi("Em ação (5W2H)", D.abertas.length, D.vencidas.length ? D.vencidas.length + " com prazo vencido" : "no prazo", D.vencidas.length ? "#fca5a5" : "#fdba74")}${kpi("Rotinas conhecidas", D.rotinas.length, "situações já explicadas", "#93c5fd")}</div>`;
-      if (D.L.length) h += `<p class="text-sm font-extrabold text-white pt-1">Tratados por mês</p><div class="card p-3"><div class="flex items-end gap-2" style="height:96px">${D.meses.map((o) => `<div class="flex-1 flex flex-col items-center justify-end gap-1" style="height:96px"><div class="w-full flex flex-col justify-end" style="height:72px">${["resolvido", "acao", "rotina"].map((k) => o[k] ? `<div title="${PN_TIPO[k][1]}: ${o[k]}" style="height:${Math.round(o[k] / mx * 72)}px;background:${PN_TIPO[k][2]}"></div>` : "").join("")}</div><span class="text-[9px] text-slate-400">${ymAbr(o.m)}</span></div>`).join("")}</div><p class="text-[10px] text-slate-400 pt-1">${Object.values(PN_TIPO).map((t) => `<span style="color:${t[2]}">■</span> ${t[1].toLowerCase()}`).join("  ")}</p></div>`;
+        <div class="grid grid-cols-2 gap-2">${kpi("Alertas abertos no Painel", D.abertosPainel.length, "esperando você", D.abertosPainel.length ? "#fdba74" : "#86efac", "overview")}${kpi("Tratados em 30 dias", D.n30, D.L.length + " no total", "#fff")}${kpi("Em tratativa", D.abertas.length + D.lembretes.length, D.vencidas.length ? D.vencidas.length + " com prazo vencido" : D.abertas.length + " no 5W2H • " + D.lembretes.length + " lembrete(s)", D.vencidas.length ? "#fca5a5" : "#fdba74")}${kpi("Rotinas conhecidas", D.rotinas.length, "situações já explicadas", "#93c5fd")}</div>`;
+      const S = D.ST;
+      if (S.total) h += `<p class="text-sm font-extrabold text-white pt-1">📊 Soluções</p><div class="card p-3 space-y-2">
+        <div class="flex items-center gap-3"><div class="text-3xl font-extrabold" style="color:#86efac">${S.taxa === null ? "—" : S.taxa + "%"}</div><p class="text-[11px] text-slate-300 leading-snug">dos alertas que pediam solução já foram resolvidos<br><span class="text-slate-500">${S.resolvidos} resolvido(s) • ${S.emTrat} em tratativa • ${S.rotinas} rotina(s)</span></p></div>
+        <div style="height:8px;background:#1e3350;border-radius:4px;overflow:hidden;display:flex"><div style="width:${S.total ? S.resolvidos / S.total * 100 : 0}%;background:#4ade80"></div><div style="width:${S.total ? S.emTrat / S.total * 100 : 0}%;background:#fb923c"></div><div style="width:${S.total ? S.rotinas / S.total * 100 : 0}%;background:#60a5fa"></div></div>
+        <div class="grid grid-cols-3 gap-2 text-center"><div><p class="text-base font-extrabold text-white">${S.mes}</p><p class="text-[10px] text-slate-400">tratados este mês</p></div><div><p class="text-base font-extrabold text-white">${S.medDias === null ? "—" : nf(S.medDias, S.medDias < 10 ? 1 : 0) + "d"}</p><p class="text-[10px] text-slate-400">tempo médio das ações</p></div><div><p class="text-base font-extrabold text-white">${S.nConcl ? Math.round(S.noPrazo / S.nConcl * 100) + "%" : "—"}</p><p class="text-[10px] text-slate-400">ações no prazo</p></div></div></div>`;
+      if (D.L.length) h += `<p class="text-sm font-extrabold text-white pt-1">Tratados por mês</p><div class="card p-3"><div class="flex items-end gap-2" style="height:96px">${D.meses.map((o) => `<div class="flex-1 flex flex-col items-center justify-end gap-1" style="height:96px"><div class="w-full flex flex-col justify-end" style="height:72px">${["resolvido", "acao", "lembrar", "rotina"].map((k) => o[k] ? `<div title="${PN_TIPO[k][1]}: ${o[k]}" style="height:${Math.round(o[k] / mx * 72)}px;background:${PN_TIPO[k][2]}"></div>` : "").join("")}</div><span class="text-[9px] text-slate-400">${ymAbr(o.m)}</span></div>`).join("")}</div><p class="text-[10px] text-slate-400 pt-1">${Object.values(PN_TIPO).map((t) => `<span style="color:${t[2]}">■</span> ${t[1].toLowerCase()}`).join("  ")}</p></div>`;
       // Em ação
-      h += `<p class="text-sm font-extrabold text-white pt-1">🛠️ Em ação</p>` + (D.abertas.length ? D.abertas.map(({ r, p }) => { const venc = p.dueDate && String(p.dueDate).slice(0, 10) < D.hoje; return `<div class="card p-3 space-y-1" style="border-left:4px solid ${venc ? "#f87171" : "#fb923c"}"><p class="text-xs font-bold text-white">${esc(p.what || "")}</p><p class="text-[11px] text-slate-400">${esc(p.who || "")} • prazo ${p.dueDate ? brDate(String(p.dueDate).slice(0, 10)) : "—"}${venc ? ' • <span style="color:#fca5a5">VENCIDO</span>' : ""} • ${esc(p.status || "")}</p><p class="text-[10px] text-slate-500">Do alerta: ${esc(r.titulo)}</p><div class="flex gap-2 pt-1"><button type="button" data-ges-concluir="${esc(p.id)}" class="ai-chip">✅ Concluir ação</button><button type="button" data-ges-go="planos" class="ai-chip">Abrir 5W2H</button></div></div>`; }).join("") : '<p class="text-xs text-slate-400">Nenhuma ação aberta a partir de alertas.</p>');
+      h += `<p class="text-sm font-extrabold text-white pt-1">🛠️ Em tratativa</p>` + D.lembretes.map((r) => `<div class="card p-3 space-y-1" style="border-left:4px solid #c084fc"><p class="text-xs font-bold text-white">⏰ ${esc(r.titulo)}</p><p class="text-[11px] text-slate-300">“${esc(r.motivo)}”</p><p class="text-[11px] text-slate-400">Lembrar em ${brDate(r.ate.slice(0, 10))}</p><button type="button" data-ges-reabrir="${esc(r.id)}" class="text-[11px] text-sky-300 underline">Trazer de volta agora</button></div>`).join("") + (D.abertas.length ? D.abertas.map(({ r, p }) => { const venc = p.dueDate && String(p.dueDate).slice(0, 10) < D.hoje; return `<div class="card p-3 space-y-1" style="border-left:4px solid ${venc ? "#f87171" : "#fb923c"}"><p class="text-xs font-bold text-white">${esc(p.what || "")}</p><p class="text-[11px] text-slate-400">${esc(p.who || "")} • prazo ${p.dueDate ? brDate(String(p.dueDate).slice(0, 10)) : "—"}${venc ? ' • <span style="color:#fca5a5">VENCIDO</span>' : ""} • ${esc(p.status || "")}</p><p class="text-[10px] text-slate-500">${p.prioridade ? "Urgência " + esc(p.prioridade) + " • " : ""}Do alerta: ${esc(r.titulo)}</p><div class="flex gap-2 pt-1"><button type="button" data-ges-concluir="${esc(p.id)}" class="ai-chip">✅ Concluir ação</button><button type="button" data-w5-abrir="${esc(p.id)}" class="ai-chip">Abrir no 5W2H</button></div></div>`; }).join("") : D.lembretes.length ? "" : '<p class="text-xs text-slate-400">Nada em tratativa agora.</p>');
       // Repetições
       h += `<p class="text-sm font-extrabold text-white pt-1">🔁 O que se repete (6 meses)</p>` + (D.repetem.length ? D.repetem.map((x) => { const u = x.a[0]; return `<div class="card p-3 space-y-1" style="border-left:4px solid ${x.rotina ? "#60a5fa" : "#fb923c"}"><div class="flex justify-between gap-2"><p class="text-xs font-bold text-white">${esc(u.titulo)}</p><span class="text-[11px] font-bold shrink-0" style="color:${x.rotina ? "#93c5fd" : "#fdba74"}">${x.a.length}×</span></div><p class="text-[11px] text-slate-300">Última conclusão: “${esc(u.motivo)}”</p><p class="text-[11px]" style="color:${x.rotina ? "#93c5fd" : "#fdba74"}">${x.rotina ? "Rotina conhecida: se for sempre igual, ajuste o processo para não precisar tratar todo mês." : "Volta mesmo depois de tratado: parece problema, não rotina. Procure a causa."}</p>${x.rotina ? "" : `<button type="button" data-ges-causa="${esc(x.id)}" class="ai-chip">🛠️ Criar ação de causa raiz</button>`}</div>`; }).join("") : '<p class="text-xs text-slate-400">Nada se repetiu ainda. Quando o mesmo alerta voltar, ele aparece aqui.</p>');
       // Rotinas conhecidas
@@ -5003,7 +5111,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (ds.gesConcluir) {
         const p = (appState.plans5w2h || []).find((x) => x.id === ds.gesConcluir); if (!p) return;
         const nota = prompt("O que foi feito? (fica no registro da ação)", ""); if (nota === null) return;
-        p.status = "Concluído"; p.log = (Array.isArray(p.log) ? p.log : []).concat([{ at: new Date().toISOString(), by: (currentUser && currentUser.email || "").split("@")[0], text: "Concluída pela Gestão" + (nota.trim() ? ": " + nota.trim() : "") }]);
+        p.status = "Concluído"; p.concluidoEm = new Date().toISOString(); p.log = (Array.isArray(p.log) ? p.log : []).concat([{ at: new Date().toISOString(), by: (currentUser && currentUser.email || "").split("@")[0], text: "Concluída pela Gestão" + (nota.trim() ? ": " + nota.trim() : "") }]);
         await saveState(); renderAll(); return renderGestao();
       }
       if (ds.gesCausa) {
@@ -5018,6 +5126,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const G = [], SEV = { Alta: ["#f87171", 3], "Média": ["#fb923c", 2], Leve: ["#60a5fa", 1] };
       const add = (o) => G.push(Object.assign(o, { cor: SEV[o.sev][0], peso: SEV[o.sev][1] }));
       if (d.mtAtr.length) { const max = -daysTo(d.mtAtr[0].nextDue); add({ id: "man", sev: max > 15 ? "Alta" : "Média", n: d.mtAtr.length, titulo: `${d.mtAtr.length} manutenção(ões) atrasada(s)`, sub: `a mais antiga há ${max} dia(s): ${d.mtAtr[0].title}`, oque: "Preventivas fora do prazo aumentam o risco de pane (bombas, portões, elevadores) e podem ser cobradas pelo seguro e pela norma.", itens: d.mtAtr.slice(0, 6).map((m) => `${m.title} — ${-daysTo(m.nextDue)} dia(s) de atraso`), acao: "Agende primeiro as mais antigas com os fornecedores cadastrados (o botão 💬 de cada item manda WhatsApp) e marque como feita assim que concluir.", botao: "Abrir manutenção", tab: "manutencao" }); }
+      { const lim = addDays(d.t0, 2), w5Prox = d.plans.filter((p) => p.dueDate && p.dueDate.slice(0, 10) >= d.t0 && p.dueDate.slice(0, 10) <= lim).sort((x, y) => String(x.dueDate).localeCompare(String(y.dueDate)));
+        if (w5Prox.length) add({ id: "w5_prox", sev: w5Prox.some((p) => p.prioridade === "Alta") ? "Média" : "Leve", n: w5Prox.length, titulo: `${w5Prox.length} ação(ões) do 5W2H vencem até ${brDate(lim)}`, sub: w5Prox.slice(0, 2).map((p) => p.what).join(" • "), oque: "Prazos chegando. Confira se vai dar tempo ou combine um prazo novo antes de vencer.", itens: w5Prox.slice(0, 6).map((p) => `${p.what} • ${(w5People(p).join(", ") || p.who || "sem responsável")} • prazo ${brDate(p.dueDate.slice(0, 10))}${p.prioridade ? " • urgência " + p.prioridade.toLowerCase() : ""}`), acao: "Abra cada ação no 5W2H, registre o andamento e, se não der tempo, ajuste o prazo.", botao: "Abrir 5W2H", tab: "planos" }); }
       if (d.w5Venc.length) add({ id: "w5", sev: d.w5Venc.length >= 3 ? "Alta" : "Média", n: d.w5Venc.length, titulo: `${d.w5Venc.length} ação(ões) do 5W2H vencida(s)`, sub: "prazo passou sem conclusão", oque: "Ações combinadas com o Conselho e os moradores estão fora do prazo. Isso aparece no relatório e na assembleia.", itens: d.w5Venc.slice(0, 6).map((p) => `${p.what} • ${(w5People(p).join(", ") || p.who || "sem responsável")} • prazo ${brDate(p.dueDate.slice(0, 10))}`), acao: "Registre o andamento de cada uma ou defina um prazo novo realista. As que dependem de decisão vão para a próxima reunião do Conselho.", botao: "Abrir 5W2H", tab: "planos" });
       if (d.sugAtr.length) add({ id: "sug", sev: "Média", n: d.sugAtr.length, titulo: `${d.sugAtr.length} solicitação(ões) de morador sem retorno`, sub: "prazo vencido ou mais de 7 dias sem resposta", oque: "Morador que não recebe retorno volta a reclamar no grupo e na assembleia.", itens: d.sugAtr.slice(0, 6).map((i) => `${i.apt ? "Apto " + i.apt : "Sem apto"}: ${i.assunto || String(i.texto || "").slice(0, 60)}`), acao: "Responda com um prazo, mesmo que a solução demore. O que precisar de orçamento pode virar ação no 5W2H.", botao: "Abrir sugestões", tab: "voz" });
       if (d.rsvSemCk.length) add({ id: "rsv", sev: "Média", n: d.rsvSemCk.length, titulo: `${d.rsvSemCk.length} reserva(s) do salão sem check-in`, sub: "evento em até 2 dias", oque: "Sem o check-in, não fica registrado como o morador recebeu o salão.", itens: d.rsvSemCk.map((r) => `${brDate(r.date)} • apto ${r.apt}${r.hora ? " • " + r.hora : ""}`), acao: "Envie o link do checklist pelo WhatsApp (botão na agenda do Salão).", botao: "Abrir salão", tab: "salao" });
@@ -5058,8 +5168,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         </div>
         <div class="flex items-baseline justify-between"><p class="text-sm font-extrabold text-white">Gargalos</p><p class="text-[11px] text-slate-400">${G.length ? "do mais grave ao mais leve" : ""}</p></div>
         ${G.length ? '<button type="button" data-pn-prio="1" class="w-full btn-secondary py-3 rounded-2xl text-xs font-bold">✨ Prioridades da semana (IA)</button>' : ""}
-        ${G.length ? lista.map((g, k) => `<button type="button" data-pn-g="${k}" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:62px;background:#0d2038;border:1px solid #1c3657"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${g.cor}"></span><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white">${esc(g.titulo)}</span><span class="block text-[11px] text-slate-400 truncate">${esc(g.sub)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${g.cor};border:1px solid ${g.cor}">${g.sev}</span></button>`).join("") + (G.length > 5 ? `<button type="button" data-pn-todos="1" class="w-full text-xs text-sky-300 py-2">${painelTodos ? "Mostrar menos" : "Ver todos os " + G.length}</button>` : "") : '<div class="card p-4 text-sm text-emerald-300">Nenhum gargalo agora. ✅</div>'}
-        ${pnOcultos.length || pnResList().length ? `<button type="button" data-pn-res="1" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:52px;background:#0d2038;border:1px solid #1f7a52"><span class="flex-1"><span class="block text-[12px] font-bold" style="color:#86efac">📈 Gestão dos alertas</span><span class="block text-[11px] text-slate-400">${pnOcultos.length ? pnOcultos.length + " tratado(s) fora da lista" : "histórico e ações"}${pnOcultos.filter((o) => pnTipo(o.r) === "acao").length ? " • " + pnOcultos.filter((o) => pnTipo(o.r) === "acao").length + " em ação" : ""}</span></span><span class="text-slate-400">›</span></button>` : ""}
+        ${G.length ? lista.map((g, k) => `<button type="button" data-pn-g="${k}" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:62px;background:#0d2038;border:1px solid #1c3657"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${g.cor}"></span><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white">${esc(g.titulo)}</span><span class="block text-[11px] truncate" style="color:${g.lembrete ? "#d8b4fe" : "#94a3b8"}">${g.lembrete ? "⏰ Lembrete: " + esc(g.lembrete.motivo) : esc(g.sub)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${g.cor};border:1px solid ${g.cor}">${g.sev}</span></button>`).join("") + (G.length > 5 ? `<button type="button" data-pn-todos="1" class="w-full text-xs text-sky-300 py-2">${painelTodos ? "Mostrar menos" : "Ver todos os " + G.length}</button>` : "") : '<div class="card p-4 text-sm text-emerald-300">Nenhum gargalo agora. ✅</div>'}
+        ${pnTratHtml()}
         <p class="text-sm font-extrabold text-white pt-1">Áreas</p>
         <div class="grid grid-cols-2 gap-2">
           ${(() => { const F = finDados(); if (!F) return `<button type="button" data-pn-go="financas" class="col-span-2 text-left rounded-2xl p-3 flex flex-col gap-0.5" style="min-height:64px;background:#0d2038;border:1px solid #1c3657;border-top:3px solid #c084fc"><span class="text-[11px] text-slate-400">Finanças</span><span class="text-sm font-extrabold text-white">Importe a prestação de contas</span><span class="text-[11px]" style="color:#c084fc">PDF da administradora</span></button>`; const r = F.porYm[F.ultimo], res = r.tc - r.td, c = res < 0 || (r.saldo !== null && r.saldo < 0) ? "#f87171" : "#4ade80"; return `<button type="button" data-pn-go="financas" class="col-span-2 text-left rounded-2xl p-3 flex flex-col gap-0.5" style="min-height:64px;background:#0d2038;border:1px solid #1c3657;border-top:3px solid ${c}"><span class="text-[11px] text-slate-400">Finanças • ${ymAbr(F.ultimo)}</span><span class="text-base font-extrabold text-white leading-tight">Resultado ${brl2(res)}</span><span class="text-[11px]" style="color:${c}">receitas ${brl2(r.tc)} • despesas ${brl2(r.td)} • saldo ${r.saldo === null ? "—" : brl2(r.saldo)}</span></button>`; })()}
@@ -5808,7 +5918,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           ${kpi("Resultado do mês", brl2(res), res >= 0 ? "sobrou" : "faltou", res >= 0 ? "#86efac" : "#fca5a5")}
           ${kpi("Saldo no fim do mês", r.saldo === null || r.saldo === undefined ? "—" : brl2(r.saldo), "conta normal", r.saldo < 0 ? "#fca5a5" : "#fff")}
         </div>
-        ${alertas.length ? `<p class="text-sm font-extrabold text-white pt-1">Alertas financeiros</p>${alertas.map((g, k) => `<button type="button" data-fin-al="${k}" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:60px;background:#0d2038;border:1px solid #1c3657"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${g.cor}"></span><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white">${esc(g.titulo)}</span><span class="block text-[11px] text-slate-400 truncate">${esc(g.sub)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${g.cor};border:1px solid ${g.cor}">${g.sev}</span></button>`).join("")}` : '<div class="card p-3 text-xs text-emerald-300">Nenhum alerta financeiro. ✅</div>'}
+        ${alertas.length ? `<p class="text-sm font-extrabold text-white pt-1">Alertas financeiros</p>${alertas.map((g, k) => `<button type="button" data-fin-al="${k}" class="w-full text-left rounded-2xl p-3 flex items-center gap-3" style="min-height:60px;background:#0d2038;border:1px solid #1c3657"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${g.cor}"></span><span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-white">${esc(g.titulo)}</span><span class="block text-[11px] truncate" style="color:${g.lembrete ? "#d8b4fe" : "#94a3b8"}">${g.lembrete ? "⏰ Lembrete: " + esc(g.lembrete.motivo) : esc(g.sub)}</span></span><span style="flex:none;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:${g.cor};border:1px solid ${g.cor}">${g.sev}</span></button>`).join("")}` : '<div class="card p-3 text-xs text-emerald-300">Nenhum alerta financeiro. ✅</div>'}
         <button type="button" data-fin-ia="1" class="btn-secondary w-full py-3 rounded-2xl text-xs font-bold">✨ Análise financeira com IA</button>
         <button type="button" data-fin-orc="1" class="btn-primary w-full py-3 rounded-2xl text-xs font-bold">🧮 Orçamento: quanto entra, quanto sai e quanto precisa custar</button>
         <button type="button" data-fin-cs="1" class="btn-secondary w-full py-3 rounded-2xl text-xs font-bold">💧 Água, luz e gás: quanto é do condomínio</button>
@@ -7171,6 +7281,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ...(isZeladorRestricted() ? [["📋 Meu dia", "Na tela Hoje: veja o que já fez e o que ficou pendente. Toque em 🎙️ Relatar problema para avisar o síndico falando, e em 📋 Fechar o dia no fim do expediente."]] : []),
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["📅 Rotina só nos dias de trabalho", "Ao criar ou editar uma tarefa do zelador ou da limpeza, só aparecem os dias de trabalho (segunda a sexta). \"Todos os dias\" agora quer dizer todos os dias de trabalho."],
+        ["🗑️ Apagar com segurança", "Apagar uma tarefa pede confirmação, mostra \"Desfazer\" e guarda em \"Apagadas recentemente\" para restaurar. Lista vazia mostra o botão \"Recuperar do backup\" do Google Drive."],
+        ["🛠️ Em tratativa (no Painel)", "Ao tratar um alerta você escolhe: Plano 5W2H (com justificativa, prazo e urgência), Lembrar depois, Rotina ou Já resolvi. Ele sai dos alertas na hora e aparece em \"Em tratativa\", com o prazo em cores: laranja no prazo, amarelo perto de vencer, vermelho vencido."],
+        ["⏰ Prazos e lembretes", "O Painel avisa quando uma ação do 5W2H vence em até 2 dias. O lembrete volta para a lista no dia marcado, com o que você escreveu."],
+        ["📋 5W2H por prazo e urgência", "No Plano de Ação, filtre por vencidas, vencem em 7 dias, urgência alta ou as que vieram de alertas. Cada ação mostra a urgência e de qual alerta veio."],
+        ["📊 Soluções", "Na Gestão: quantos alertas já foram resolvidos, quantos estão em tratativa, o tempo médio das ações e quantas foram concluídas no prazo."],
         ["📈 Gestão (Mais → Gestão)", "Tela nova com o andamento: alertas abertos, o que você já tratou por mês, as ações em andamento no 5W2H, o que se repete e as rotinas conhecidas. A IA separa o que é rotina do que é problema que volta."],
         ["✅ Tratar um alerta", "No alerta do Painel, toque em \"Tratar este alerta\" e escolha: é rotina, precisa de ação (vira 5W2H ligado ao alerta) ou já resolvi. Se o alerta voltar, ele mostra o que você concluiu da última vez e dá para repetir com um toque."],
         ["⚖️ Infrações com IA", "Ao registrar, o tipo é sugerido pelo texto, e \"Enquadrar com IA\" confere o artigo e diz o que fazer agora e como evitar que se repita. Na aba Infrações, a análise da IA mostra o que se repete e sugere ações e um comunicado aos moradores."],
@@ -7880,6 +7996,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
             ${kpi("Custo informado", brl(custo), aDef + " ação(ões) com custo a definir", "#0ea5e9")}
           </div>
           <div class="flex gap-1.5 overflow-x-auto pb-1" data-noswipe><span class="text-[10px] text-slate-400 self-center">Status:</span>${chip("data-w5-st", "Todos", "Todos", current5w2hFilter === "Todos")}${ST.map(([k, l]) => chip("data-w5-st", k, l, current5w2hFilter === k)).join("")}</div>
+          ${(() => { const hj = todayIso(), ab = base.filter((p) => p.status !== "Concluído"), n = { venc: ab.filter((p) => p.dueDate && String(p.dueDate).slice(0, 10) < hj).length, sem7: ab.filter((p) => p.dueDate && String(p.dueDate).slice(0, 10) >= hj && String(p.dueDate).slice(0, 10) <= addDays(hj, 7)).length, alta: ab.filter((p) => p.prioridade === "Alta").length, alerta: ab.filter((p) => p.origemAlerta).length }; return `<div class="flex gap-1.5 overflow-x-auto pb-1" data-noswipe><span class="text-[10px] text-slate-400 self-center">Prazo:</span>${chip("data-w5-pz", "", "Todos", !w5Prazo)}${chip("data-w5-pz", "venc", "Vencidas (" + n.venc + ")", w5Prazo === "venc")}${chip("data-w5-pz", "sem7", "Vencem em 7 dias (" + n.sem7 + ")", w5Prazo === "sem7")}${chip("data-w5-pz", "alta", "Urgência alta (" + n.alta + ")", w5Prazo === "alta")}${chip("data-w5-pz", "alerta", "Vieram de alertas (" + n.alerta + ")", w5Prazo === "alerta")}</div>`; })()}
           <div class="flex gap-1.5 overflow-x-auto pb-1" data-noswipe><span class="text-[10px] text-slate-400 self-center">Quem:</span>${chip("data-w5-who", "Todos", "Todos", w5Resp === "Todos")}${pList.map(([n]) => chip("data-w5-who", n, n, w5Resp === n)).join("")}</div>
           <div class="grid sm:grid-cols-2 gap-3">
             <div class="rounded-xl bg-slate-950/50 border border-slate-800 p-3"><p class="text-xs font-bold text-white mb-2">Ações por status</p>
@@ -7895,7 +8012,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
     document.getElementById("cloudChkBtn").addEventListener("click", () => cloudCheck());
     document.getElementById("w5Dash").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-w5-st],[data-w5-who]"); if (!b) return;
+      const b = e.target.closest("[data-w5-st],[data-w5-who],[data-w5-pz]"); if (!b) return;
+      if (b.dataset.w5Pz !== undefined) { w5Prazo = b.dataset.w5Pz; render5W2HList(); return; }
       if (b.dataset.w5Who) { w5Resp = b.dataset.w5Who; render5W2HList(); return; }
       const f = document.querySelector('.filter-5w2h[data-filter="' + b.dataset.w5St + '"]'); if (f) f.click(); else { current5w2hFilter = b.dataset.w5St; render5W2HList(); }
     });
@@ -7967,7 +8085,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         return true;
       } catch (e) { alert("Não foi possível gerar o arquivo: " + e.message); return false; }
     }
-    async function bkRestaurar(file) {
+    async function bkRestaurar(file, prechk) {
       let bk; try { bk = JSON.parse(await file.text()); } catch (_) { return alert("Arquivo inválido: não é um backup do CondoLeve."); }
       if (!bk || bk.tipo !== "CondoLeve-backup") return alert("Arquivo inválido: não é um backup do CondoLeve.");
       const parts = bk.parts || {}, main = bk.main || {};
@@ -7981,7 +8099,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex justify-between items-center"><p class="text-sm font-bold text-white">📥 Restaurar backup</p><button type="button" id="brX" class="text-slate-300 text-lg px-2">✕</button></div>
         <p class="text-xs text-slate-300">Backup de <b>${esc(data)}</b>. Marque as áreas que quer <b>voltar para como estavam no backup</b>. As áreas marcadas são <b>substituídas</b>; as outras ficam como estão.</p>
         <table class="w-full text-[11px] text-slate-300"><tr class="text-slate-400"><th></th><th class="text-left">Área</th><th>No backup</th><th>Hoje</th></tr>
-        ${op.map((o, i) => `<tr class="border-t border-slate-800"><td class="py-1"><input type="checkbox" data-br="${i}" class="w-4 h-4"></td><td>${esc(o.nome)}</td><td class="text-center">${o.n}</td><td class="text-center">${o.atual}</td></tr>`).join("")}</table>
+        ${op.map((o, i) => `<tr class="border-t border-slate-800"><td class="py-1"><input type="checkbox" data-br="${i}" class="w-4 h-4" ${(prechk || []).includes(o.k) ? "checked" : ""}></td><td>${esc(o.nome)}</td><td class="text-center">${o.n}</td><td class="text-center">${o.atual}</td></tr>`).join("")}</table>
         <p class="text-[10px] text-amber-300">Antes de restaurar, o app baixa automaticamente um arquivo com os dados de AGORA (para desfazer, se precisar).</p>
         <button type="button" id="brOk" class="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 text-black">Restaurar áreas marcadas</button></div>`;
       document.body.appendChild(ov);
@@ -9039,9 +9157,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         alert("🔒 Apenas o Síndico ou Subsíndico pode excluir tarefas.");
         return;
       }
+      const it = (appState[role] || []).find((t) => t.id === id); if (!it) return;
+      if (!confirm(`Apagar a tarefa "${it.title}"?\n\nEla sai de TODOS os dias da rotina. Para só mudar o dia, use ✏️ em Configurações → Tarefas.\n\nSe apagar por engano, dá para restaurar em "Apagadas recentemente".`)) return;
+      tarefaLixeira(role, it);
       appState[role] = appState[role].filter((t) => t.id !== id);
       renderAll();
       await saveState();
+      clToast("🗑️ Tarefa apagada: " + it.title, { label: "Desfazer", fn: () => tarefaRestaurar(0) });
     };
 
     document.getElementById("addZeladoriaForm").addEventListener("submit", async (e) => {
@@ -9118,6 +9240,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         how: document.getElementById("w2hHow").value.trim(),
         cost: document.getElementById("w2hCost").value.trim() || "A definir",
         status: document.getElementById("w2hStatus").value,
+        prioridade: (document.getElementById("w2hPrioridade") || {}).value || "Média",
         photoData: capturedPhotoBase64 || ""
       };
 
@@ -9135,6 +9258,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const item = appState.plans5w2h.find((p) => p.id === id);
       if (!item) return;
       item.status = newStatus;
+      if (newStatus === "Concluído") { if (!item.concluidoEm) item.concluidoEm = new Date().toISOString(); } else delete item.concluidoEm;
       renderAll();
       await saveState();
     };
@@ -10645,7 +10769,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       container.innerHTML = appState[role].map((t) => {
         const areaInfo = inferAreaForTask(t);
         const dayCode = t.dayOfWeek ? String(t.dayOfWeek) : "Todos";
-        const dayText = dayCode === "Todos" ? trabTxt(role) : (DAY_NAMES_PT[dayCode] || "Todos os dias");
+        const dayText = dayCode === "Todos" ? trabTxt(role) : (DAY_NAMES_PT[dayCode] || "Todos os dias") + ((trabLer()[role] || TRAB_PAD).includes(dayCode) ? "" : " ⚠️ dia de folga, não aparece");
         const isToday = isTaskScheduledToday(t, role), folgaHoje = trabFolga(role);
 
         const isUnlockedZelador = restrictedZelador && activeZeladorAreaId && activeZeladorAreaId === areaInfo.areaId && isToday;
@@ -10673,13 +10797,22 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           </div>
         `;
       }).join("");
+      if (!restrictedAny) {
+        if (!appState[role].length) container.innerHTML = bkRecuperarHtml(role);
+        container.insertAdjacentHTML("beforeend", lixHtml(role));
+        const ds = document.getElementById(role === "zeladoria" ? "newZeladoriaDay" : "newLimpezaDay");
+        if (ds && document.activeElement !== ds) { const v = ds.value; ds.innerHTML = trabDiasOpcoes(role).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(""); ds.value = [...ds.options].some((o) => o.value === v) ? v : "Todos"; }
+      }
     }
 
     function render5W2HList() {
       const container = document.getElementById("w5hListContainer");
-      const list = (current5w2hFilter === "Todos"
+      const hjW = todayIso(), dW = (p) => String(p.dueDate || "").slice(0, 10);
+      const pzOk = (p) => !w5Prazo || (p.status !== "Concluído" && (w5Prazo === "venc" ? dW(p) && dW(p) < hjW : w5Prazo === "sem7" ? dW(p) && dW(p) >= hjW && dW(p) <= addDays(hjW, 7) : w5Prazo === "alta" ? p.prioridade === "Alta" : w5Prazo === "alerta" ? !!p.origemAlerta : true));
+      let list = (current5w2hFilter === "Todos"
         ? appState.plans5w2h
-        : appState.plans5w2h.filter((p) => p.status === current5w2hFilter)).filter((p) => (w5Resp || "Todos") === "Todos" || w5People(p).includes(w5Resp));
+        : appState.plans5w2h.filter((p) => p.status === current5w2hFilter)).filter((p) => (w5Resp || "Todos") === "Todos" || w5People(p).includes(w5Resp)).filter(pzOk);
+      if (w5Prazo) list = list.slice().sort((a, b) => (dW(a) || "9999").localeCompare(dW(b) || "9999"));
       try { renderW5Dash(); } catch (e) { console.error("w5Dash", e); }
 
       container.innerHTML = list.length
@@ -10707,6 +10840,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${hasApt ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold">${p.apartment}</span>` : ""}
                   <span class="font-bold text-sm text-white">${p.what}</span>
+                  ${p.prioridade ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="color:${{ Alta: "#fca5a5", "Média": "#fdba74", Baixa: "#94a3b8" }[p.prioridade] || "#94a3b8"};border:1px solid currentColor">urgência ${esc(p.prioridade.toLowerCase())}</span>` : ""}
                 </div>
                 <span class="badge-status border ${badgeCls}">${p.status}</span>
               </div>
@@ -10718,6 +10852,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
                 <p><strong>Como (How):</strong> ${p.how}</p>
                 <p><strong>Quanto custa (How Much):</strong> ${p.cost}</p>
               </div>
+              ${(() => { const o = p.origemTitulo || ((pnResList().find((r) => r.planoId === p.id) || {}).titulo); return o ? `<p class="text-[11px] rounded-lg px-2 py-1" style="background:#2a1a08;color:#fdba74">⚠️ Veio do alerta do Painel: ${esc(o)}</p>` : ""; })()}
               ${w2hLogHtml(p)}
               ${p.photoData ? `<div class="pt-1"><img src="${p.photoData}" alt="Evidência" class="max-h-48 rounded-xl border border-slate-700 object-cover" /></div>` : ""}
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
