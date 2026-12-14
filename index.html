@@ -894,6 +894,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       </div>
 
       <div id="zeladorCockpitBox" class="space-y-4">
+        <div id="zelClimaBox"></div>
         <div id="csZelCard"></div>
         <div id="eqDiaCard"></div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -992,6 +993,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       </div>
 
       <div id="limpezaCockpitBox" class="space-y-4">
+        <div id="limClimaBox"></div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-900 border border-sky-500/40 space-y-2">
             <div class="flex items-center justify-between">
@@ -1533,6 +1535,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-gestlim" class="tab-panel hidden space-y-4"><div id="glRoot" class="space-y-3"></div></section>
     <section id="tab-minhaav" class="tab-panel hidden space-y-4"><div id="avRoot" class="space-y-3"></div></section>
     <section id="tab-empresa" class="tab-panel hidden space-y-4"><div id="emRoot" class="space-y-3"></div></section>
+    <section id="tab-clima" class="tab-panel hidden space-y-3"><div id="climaRoot" class="space-y-3"></div></section>
     <section id="tab-planej" class="tab-panel hidden space-y-4"><div id="plRoot" class="space-y-3"></div></section>
     <section id="tab-financas" class="tab-panel hidden space-y-4"><div id="finRoot" class="space-y-3"></div></section>
     <section id="tab-consumo" class="tab-panel hidden space-y-4"><div id="csRoot" class="space-y-3"></div></section>
@@ -1736,7 +1739,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="lnClose" class="text-slate-300 text-xl px-3 py-1">✕</button>
       </div>
       <div id="lnGrid" class="space-y-6">
-        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="empresa" class="more-tile"><span>🏢</span><span>Empresa terceirizada</span></button><button type="button" data-sheet="diario" class="more-tile"><span>📋</span><span>Diário da equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
+        <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">OPERAÇÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="equipe" class="more-tile"><span>👷</span><span>Equipe</span></button><button type="button" data-sheet="empresa" class="more-tile"><span>🏢</span><span>Empresa terceirizada</span></button><button type="button" data-sheet="clima" class="more-tile"><span>🌦️</span><span>Clima</span></button><button type="button" data-sheet="diario" class="more-tile"><span>📋</span><span>Diário da equipe</span></button><button type="button" data-sheet="zeladoria" class="more-tile"><span>✅</span><span>Rotina do zelador</span></button><button type="button" data-sheet="limpeza" class="more-tile"><span>🧹</span><span>Limpeza</span></button><button type="button" data-sheet="manutencao" class="more-tile"><span>🔧</span><span>Manutenção</span></button><button type="button" data-sheet="qrcodes" class="more-tile"><span>📱</span><span>QR &amp; Leitor</span></button><button type="button" data-sheet="encomendas" class="more-tile"><span>📦</span><span>Encomendas</span></button><button type="button" data-sheet="mudancas" class="more-tile"><span>🚚</span><span>Mudanças</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">MORADORES</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="moradores" class="more-tile"><span>👥</span><span>Moradores</span></button><button type="button" data-sheet="salao" class="more-tile"><span>🎉</span><span>Salão</span></button><button type="button" data-sheet="emails" class="more-tile"><span>📥</span><span>E-mails e reservas</span></button><button type="button" data-sheet="triagem" class="more-tile"><span>🏢</span><span>Aptos/Triagem</span></button><button type="button" data-sheet="infracoes" class="more-tile"><span>⚖️</span><span>Infrações</span></button><button type="button" data-sheet="voz" class="more-tile"><span>💡</span><span>Sugestões</span></button><button type="button" data-sheet="mural" class="more-tile"><span>📣</span><span>Mural</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">GESTÃO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="overview" class="more-tile"><span>📊</span><span>Painel</span></button><button type="button" data-sheet="gestao" class="more-tile"><span>📈</span><span>Gestão</span></button><button type="button" data-sheet="planos" class="more-tile"><span>📋</span><span>Planos 5W2H</span></button><button type="button" data-sheet="planej" class="more-tile"><span>🗓️</span><span>Planejamento</span></button><button type="button" data-sheet="financas" class="more-tile"><span>💰</span><span>Finanças</span></button><button type="button" data-sheet="orcamento" class="more-tile"><span>🧮</span><span>Orçamento</span></button><button type="button" data-sheet="consumo" class="more-tile"><span>💧</span><span>Consumo</span></button><button type="button" data-sheet="minhaav" class="more-tile"><span>⭐</span><span>Avaliações</span></button><button type="button" data-sheet="ia" class="more-tile"><span>🧠</span><span>Assistente</span></button><button type="button" data-sheet="assembleia" class="more-tile"><span>🏛️</span><span>Assembleia</span></button></div></div>
         <div class="ln-grp"><p class="text-[11px] font-extrabold tracking-wider mb-3" style="color:#7dd3fc">CONDOMÍNIO</p><div class="grid grid-cols-4 gap-y-5 gap-x-2"><button type="button" data-sheet="docs" class="more-tile"><span>📚</span><span>Documentos e atas</span></button><button type="button" data-sheet="config" class="more-tile"><span>⚙️</span><span>Configurações</span></button><button type="button" data-sheet="acessos" class="more-tile"><span>🔐</span><span>Acessos</span></button><button type="button" data-navedit="1" class="more-tile"><span>🧩</span><span>Personalizar barra</span></button><button type="button" data-sheet-nov="1" class="more-tile"><span>🆕</span><span>Novidades</span></button><button type="button" data-sheet-reload="1" class="more-tile"><span>🔄</span><span>Atualizar app</span></button></div></div>
@@ -1807,7 +1810,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       "4": "Quinta-feira",
       "5": "Sexta-feira",
       "6": "Sábado",
-      "Todos": "Todos os dias"
+      "Todos": "Todos os dias",
+      chuva: "Dias de chuva"
     };
 
     function getTodayDayCode() {
@@ -1816,8 +1820,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function isTaskScheduledToday(task, role) {
       // 0.96.2: em dia de folga (semanal, feriado ou folga marcada) a rotina daquela pessoa não aparece
-      try { const r = typeof role === "string" ? role : taskRole(task); if (r && !trabalha(r)) return false; } catch (_) {}
+      let r = "";
+      try { r = typeof role === "string" ? role : taskRole(task); if (r && !trabalha(r)) return false; } catch (_) {}
       const day = task && task.dayOfWeek ? String(task.dayOfWeek) : "Todos";
+      // 0.99.1: rotina de chuva — tarefas "só em dia de chuva" entram; tarefas de áreas externas ficam adiadas
+      if (day === "chuva") return !!(r && chuvaAtiva(r));
+      if (r && chuvaAtiva(r) && tarefaExterna(task)) return false;
       if (day === "Todos") return true;
       return day === getTodayDayCode();
     }
@@ -1903,7 +1911,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function trabDiasOpcoes(role, atual) {
       const dias = trabLer()[role] || TRAB_PAD, ord = ["1", "2", "3", "4", "5", "6", "0"];
       const op = [["Todos", "Todos os dias de trabalho (" + trabTxt(role) + ")"]].concat(ord.filter((d) => dias.includes(d)).map((d) => [d, DAY_NAMES_PT[d]]));
-      if (atual && atual !== "Todos" && !dias.includes(String(atual))) op.push([String(atual), (DAY_NAMES_PT[String(atual)] || atual) + " (dia de folga: não aparece)"]);
+      if (atual && atual !== "Todos" && atual !== "chuva" && !dias.includes(String(atual))) op.push([String(atual), (DAY_NAMES_PT[String(atual)] || atual) + " (dia de folga: não aparece)"]);
+      op.push(["chuva", "🌧️ Só em dia de chuva"]);
       return op;
     }
     const lixLer = () => { const p0 = Array.isArray(appState.planoCfg) && appState.planoCfg[0]; return (p0 && Array.isArray(p0.lixeira)) ? p0.lixeira : []; };
@@ -2028,7 +2037,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       infracoes: [],
       alertasRes: [],
       empresaMsgs: [],
-      equipeCfg: []
+      equipeCfg: [],
+      climaDias: []
     };
 
     let currentUser = null;
@@ -2047,13 +2057,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let unsubscribeFirestore = null;
     // ---- Dados grandes em documentos separados (coleção condoParts): evita o limite de 1 MB por documento e
     //      faz cada aparelho gravar só a parte que mudou (um aparelho não apaga o que o outro salvou em outra área).
-    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes", "diarioEquipe", "infracoes", "alertasRes", "empresaMsgs", "equipeCfg"];
+    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes", "diarioEquipe", "infracoes", "alertasRes", "empresaMsgs", "equipeCfg", "climaDias"];
     let unsubParts = null, partsData = {}, partsJson = {}, partIds = {}, partsReady = false, partsServer = false, partsDenied = false, partsMigrated = false, mainLoaded = false, partsWarned = false;
     // Igual às regras do Firestore (functions partesLer e partesGravar). Gestão (síndico e subsíndico) lê tudo.
     const PARTES_PERFIL = {
-      zeladoria: { ler: ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "triageItems", "zeladoria", "limpeza", "weeklyHistory", "avaliacoes", "equipeCfg", "consumoLeit", "diarioEquipe", "decisoes", "salaoReservas"], gravar: ["qrLogs", "residentContacts", "moves", "maintItems", "triageItems", "zeladoria", "consumoLeit", "diarioEquipe"] },
-      limpeza: { ler: ["qrLogs", "zeladoria", "limpeza", "moves", "triageItems", "weeklyHistory", "avaliacoes", "equipeCfg", "diarioEquipe", "decisoes", "salaoReservas"], gravar: ["qrLogs", "limpeza", "triageItems", "diarioEquipe"] },
-      gestaolimpeza: { ler: ["zeladoria", "limpeza", "moves", "weeklyHistory", "avaliacoes", "equipeCfg", "salaoReservas", "empresaMsgs"], gravar: ["empresaMsgs"] },
+      zeladoria: { ler: ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "triageItems", "zeladoria", "limpeza", "weeklyHistory", "avaliacoes", "equipeCfg", "consumoLeit", "diarioEquipe", "decisoes", "salaoReservas", "climaDias"], gravar: ["qrLogs", "residentContacts", "moves", "maintItems", "triageItems", "zeladoria", "consumoLeit", "diarioEquipe", "climaDias"] },
+      limpeza: { ler: ["qrLogs", "zeladoria", "limpeza", "moves", "triageItems", "weeklyHistory", "avaliacoes", "equipeCfg", "diarioEquipe", "decisoes", "salaoReservas", "climaDias"], gravar: ["qrLogs", "limpeza", "triageItems", "diarioEquipe", "climaDias"] },
+      gestaolimpeza: { ler: ["zeladoria", "limpeza", "moves", "weeklyHistory", "avaliacoes", "equipeCfg", "salaoReservas", "empresaMsgs", "climaDias"], gravar: ["empresaMsgs"] },
       conferente: { ler: ["salaoReservas", "equipeCfg"], gravar: [] }
     };
     const PAPEIS_RESTRITOS = Object.keys(PARTES_PERFIL);
@@ -2091,8 +2101,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 112; const APP_VERSAO = "0.99"; let mainAppMin = 0, appBlocked = false;
-    const PART_NAMES = { equipeCfg: "Dias de trabalho da equipe", empresaMsgs: "Canal com a empresa", alertasRes: "Alertas verificados", infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
+    const APP_VER = 113; const APP_VERSAO = "0.99.1"; let mainAppMin = 0, appBlocked = false;
+    const PART_NAMES = { climaDias: "Dias de chuva", equipeCfg: "Dias de trabalho da equipe", empresaMsgs: "Canal com a empresa", alertasRes: "Alertas verificados", infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "cloudChk"; ov.className = "fixed inset-0 z-[220] bg-black/70 flex items-end sm:items-center justify-center";
@@ -2215,7 +2225,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
 
     // O que cada perfil restrito pode abrir (a primeira é a tela inicial dele)
-    const ROLE_TABS = { zeladoria: ["zeladoria", "encomendas", "manutencao", "mudancas", "minhaav"], limpeza: ["limpeza", "minhaav"], gestaolimpeza: ["gestlim", "empresa", "salao", "minhaav"], conferente: ["salao"] };
+    const ROLE_TABS = { zeladoria: ["zeladoria", "encomendas", "manutencao", "mudancas", "minhaav", "clima"], limpeza: ["limpeza", "minhaav", "clima"], gestaolimpeza: ["gestlim", "empresa", "salao", "minhaav", "clima"], conferente: ["salao"] };
     function isGestaoLimpezaRestricted() { return activeUserRole === "gestaolimpeza"; }
     function isConferenteRestricted() {
       return activeUserRole === "conferente";
@@ -2268,6 +2278,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (target === "equipe") renderEquipe();
       if (target === "gestlim") renderGestLim();
       if (target === "empresa") renderEmpresa();
+      if (target === "clima") renderClima();
       if (target === "minhaav") renderMinhaAv();
       if (target === "planej") renderPlano();
       if (target === "financas") renderFinancas();
@@ -6829,6 +6840,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const rs = rsvEventos((appState.salaoReservas || []).filter((r) => r.status === "Confirmada" && (r.date === F.t0 || r.date === amanha)));
       if (rs.length) L.push("Salão de festas hoje/amanhã: " + rs.map((r) => `${brDate(r.date)} ${r.hora || ""}`).join("; "));
       if (F.ultimo && (F.ultimo.pendente || []).length) L.push(`Ficou pendente no fechamento de ${brDate(F.ultimo.data)}: ` + F.ultimo.pendente.join("; "));
+      const tempo = climaResumoTxt(); if (tempo) L.push("Tempo no condomínio: " + tempo);
+      const rr = activeUserRole === "limpeza" ? "limpeza" : "zeladoria";
+      if (chuvaAtiva(rr)) { const ad = (appState[rr] || []).filter((t) => chuvaAdiadaHoje(t, rr) && !t.done); L.push("Rotina de chuva ativa hoje: foco nas tarefas internas." + (ad.length ? " Tarefas externas adiadas: " + ad.map((t) => t.title).join("; ") + "." : "")); }
       return L.join("\n");
     }
     function iaPromptEquipe() {
@@ -7330,6 +7344,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const restrito = isAnyStaffRestricted();
       const itens = restrito ? [
         ...(activeUserRole === "zeladoria" || activeUserRole === "limpeza" ? [["🔔 Bom dia no celular", "Em ⋮ → 🔔 Notificações, toque em Ativar neste celular. Nos dias de trabalho, às 7h30, chega um aviso com as tarefas do dia e o que ficou pendente de ontem."]] : []),
+        ...(activeUserRole === "zeladoria" || activeUserRole === "limpeza" ? [["🌧️ Dia de chuva", "Na tela Hoje aparece o tempo no condomínio. Quando chover, toque em \"Ativar rotina de chuva\": as tarefas de fora (como o bosque) ficam para depois, sem contar contra você, e aparecem as tarefas internas de dia de chuva. Se a chuva parar, toque em \"voltar à rotina normal\" ou leia o QR do local e faça a tarefa."]] : activeUserRole === "gestaolimpeza" ? [["🌦️ Clima", "O painel mostra o tempo no condomínio e quando o zelador ou a limpeza estão na rotina de chuva. Na aba Clima, veja a previsão da semana para programar a limpeza."]] : []),
         ["🔒 Documentos", "O assistente consulta só os documentos que o síndico liberou para a equipe (como o Regimento)."],
         ["🤖 Assistente", activeUserRole === "gestaolimpeza" ? "O assistente (barra \"Pergunte ao CondoLeve\") agora usa os dados da empresa: como está a equipe, o que falta hoje, o salão e os check-outs e as mensagens do síndico. Peça ajuda para montar a resposta e o plano de ação." : "O assistente agora fala com você, sem se apresentar como se fosse você."],
         ...(activeUserRole === "gestaolimpeza" ? [["🏢 Painel da empresa", "Veja como estão o zelador e a limpeza no Horizon Residence: rotina da semana, tarefas pendentes, notas e comentários do síndico."], ["💬 Mensagens do síndico", "Questionamentos, feedbacks e sugestões do síndico chegam aqui. Responda e, quando for o caso, apresente o plano de ação (o que será feito, quem faz e até quando)."], ["🎉 Salão", "A agenda das reservas dos próximos 30 dias e os check-outs pendentes, para programar a limpeza pós-evento. Você também pode fazer o check-out."], ["🔔 Avisos no celular", "Em ⋮ → 🔔 Notificações, ative para receber as mensagens novas do síndico e os check-ins do salão."]] : []),
@@ -7339,6 +7354,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ...(isZeladorRestricted() ? [["📋 Meu dia", "Na tela Hoje: veja o que já fez e o que ficou pendente. Toque em 🎙️ Relatar problema para avisar o síndico falando, e em 📋 Fechar o dia no fim do expediente."]] : []),
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["🌦️ Clima e rotina de chuva (Mais → Clima)", "O app mostra o tempo no condomínio (agora, hora a hora e 7 dias) e o histórico de chuva: dias mais chuvosos, horários com mais chuva e os dias em que a rotina de chuva foi usada. Toque no 📍 estando no condomínio para a previsão ficar mais certa."],
+        ["🌧️ Rotina de dia de chuva", "Quando chove, o zelador ou a limpeza ativam a rotina de chuva (o app avisa quando está chovendo): as tarefas de áreas externas (bosque, piscina...) ficam adiadas e não pesam no índice, e entram as tarefas \"só em dia de chuva\". Você também pode ativar para a equipe na tela Clima. Em Clima → ajustes, marque as áreas externas e inclua as tarefas sugeridas."],
+        ["⚠️ Regras do Firestore", "Publique o firestore.rules da 0.99.1: ele libera para a equipe a parte \"Dias de chuva\" (só isso mudou)."],
         ["🏛️ Pacote da assembleia (Mais → Assembleia)", "Tudo da assembleia num lugar: pauta (com os pedidos dos moradores agrupados por tema pela IA), edital de convocação pronto, prestação de contas do período, o que foi feito (melhorias, manutenções preventivas e corretivas, salão, pedidos resolvidos), previsão da cota para os próximos 12 meses e o rascunho da ata."],
         ["🎞️ Slides para projetar", "Na aba Apresentar, toque em ▶️ Apresentar para mostrar na TV ou no projetor (passe tocando nos lados), salve em PDF ou mande o resumo no WhatsApp. Os slides não mostram nomes nem apartamentos."],
         ["🗳️ Decisões da assembleia", "Depois da reunião, marque o resultado de cada item da pauta: as decisões entram em Documentos → Decisões, o assistente passa a usar e, se quiser, cada aprovação vira uma ação no 5W2H."],
@@ -7412,14 +7430,14 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       { id: "triagem", i: "🏢", l: "Aptos / Triagem", s: "Aptos" }, { id: "planos", i: "📋", l: "Planos 5W2H", s: "5W2H" }, { id: "encomendas", i: "📦", l: "Encomendas", s: "Encomend." }, { id: "moradores", i: "👥", l: "Moradores", s: "Moradores" },
       { id: "manutencao", i: "🔧", l: "Manutenção", s: "Manutenç." }, { id: "mudancas", i: "🚚", l: "Mudanças" }, { id: "qrcodes", i: "📱", l: "QR e Leitor", s: "QR" },
       { id: "docs", i: "📚", l: "Documentos e atas", s: "Docs" }, { id: "emails", i: "📥", l: "E-mails e reservas", s: "E-mails" }, { id: "voz", i: "💡", l: "Sugestões" },
-      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da empresa", s: "Painel" }, { id: "empresa", i: "🏢", l: "Empresa terceirizada", s: "Empresa" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "financas", i: "💰", l: "Finanças" }, { id: "consumo", i: "💧", l: "Consumo" }, { id: "orcamento", i: "🧮", l: "Orçamento", s: "Orçam." }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }, { id: "acessos", i: "🔐", l: "Acessos" }
+      { id: "mural", i: "📣", l: "Mural" }, { id: "equipe", i: "👷", l: "Equipe" }, { id: "minhaav", i: "⭐", l: "Avaliações", s: "Avaliações" }, { id: "gestlim", i: "🧽", l: "Painel da empresa", s: "Painel" }, { id: "empresa", i: "🏢", l: "Empresa terceirizada", s: "Empresa" }, { id: "clima", i: "🌦️", l: "Clima", s: "Clima" }, { id: "planej", i: "🗓️", l: "Planejamento", s: "Plano" }, { id: "financas", i: "💰", l: "Finanças" }, { id: "consumo", i: "💧", l: "Consumo" }, { id: "orcamento", i: "🧮", l: "Orçamento", s: "Orçam." }, { id: "ia", i: "🧠", l: "Assistente", s: "IA" }, { id: "assembleia", i: "🏛️", l: "Assembleia", s: "Assembl." }, { id: "config", i: "⚙️", l: "Configurações", s: "Config." }, { id: "acessos", i: "🔐", l: "Acessos" }
     ];
     const NAV_DEFAULT = ["overview", "equipe", "salao", "moradores"], NAV_MAX = 5;
     try { if (!localStorage.getItem("cl_nav050")) { localStorage.removeItem("clNavTabs"); localStorage.setItem("cl_nav050", "1"); } } catch (_) {}
-    const NAV_ICON = { empresa: "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5", gestao: "M3 3v18h18M7 15l4-4 3 3 6-6M15 8h5v5", infracoes: "M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z", overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", orcamento: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1", acessos: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 15v2", diario: "M7 3h10v18H7zM10 8h4M10 12h4M10 16h2", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
+    const NAV_ICON = { clima: "M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 8a3.5 3.5 0 01-.5 7H7zM8 18l-1 3M12 18l-1 3M16 18l-1 3", empresa: "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5", gestao: "M3 3v18h18M7 15l4-4 3 3 6-6M15 8h5v5", infracoes: "M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z", overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", equipe: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", salao: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6", moradores: "M3 21V5a2 2 0 012-2h14a2 2 0 012 2v16M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2", zeladoria: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", limpeza: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", encomendas: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8", manutencao: "M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z", mudancas: "M1 6h13v10H1zM14 10h4l3 3v3h-7M5 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", minhaav: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z", gestlim: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", planos: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01", planej: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", financas: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", consumo: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z", orcamento: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1", acessos: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 017 0v3M12 15v2", diario: "M7 3h10v18H7zM10 8h4M10 12h4M10 16h2", triagem: "M4 4h16v16H4zM4 9h16M9 9v11", more: "M5 12h.01M12 12h.01M19 12h.01" };
     const navSvg = (id) => NAV_ICON[id] ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAV_ICON[id]}"/></svg>` : null;
     function navGet() {
-      if (isAnyStaffRestricted()) return (ROLE_TABS[activeUserRole] || []).slice();
+      if (isAnyStaffRestricted()) return (ROLE_TABS[activeUserRole] || []).slice(0, 5);
       let a = null; try { a = JSON.parse(localStorage.getItem("clNavTabs") || "null"); } catch (_) {}
       if (!Array.isArray(a)) return NAV_DEFAULT.slice();
       a = a.filter((id, k) => NAV_ALL.some((t) => t.id === id) && a.indexOf(id) === k).slice(0, NAV_MAX);
@@ -7679,6 +7697,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       return `<div class="flex items-baseline justify-between px-1"><p class="text-sm font-bold text-white">${sau}! Visão do dia</p><p class="text-[10px] text-slate-500">deslize os painéis →</p></div>
         <div class="ov-strip">
           ${w("", "🔔 Avisos", `<span class="n ${nA ? "text-amber-300" : "text-emerald-300"}">${nA}</span>`, nA ? "toque para ver" : "tudo em dia", 'data-ov-alerts="1"')}
+          ${ovClimaW(w)}
           ${w("manutencao", "🔧 Manutenção", `<div class="flex items-center gap-2">${ovRing(pct, od ? "#f59e0b" : "#10b981", pct + "%")}<div class="s">${od} atrasada(s)<br>${td} hoje<br>${mtFeitasResumo(appState.maintItems || []).n} feita(s) no mês</div></div>`, "em dia")}
           ${w("encomendas", "📦 Encomendas", `<span class="n ${pend ? "text-amber-300" : "text-emerald-300"}">${pend}</span>${ovBars(week, "#38bdf8")}`, "aguardando • últimos 7 dias")}
           ${w("voz", "💡 Solicitações", `<span class="n ${ur ? "text-rose-400" : "text-sky-300"}">${vi.length}</span>`, ur + " urgente(s)")}
@@ -8566,7 +8585,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         if (PP) { if (appBlocked) { syncBadge.textContent = "⛔ Versão antiga — atualize"; alert("Esta é uma versão antiga do CondoLeve. Toque em Mais → Atualizar app (ou recarregue a página) antes de alterar algo."); return; } return await saveStatePerfil(PP); }
         // 0.99: dias de trabalho copiados para a parte que a equipe lê; resumo financeiro sai do documento principal
         if (partsReady && !partsDenied && partsServer) {
-          const eq = [{ trab: trabLer() }];
+          const eq = [Object.assign({}, eqCfg0(), { trab: trabLer() })];
           if (JSON.stringify(appState.equipeCfg) !== JSON.stringify(eq)) appState.equipeCfg = eq;
           if (appState.financeiro && typeof appState.financeiro === "object" && Object.keys(appState.financeiro).length) { const pc = pcfg(); if (JSON.stringify(pc.fin) !== JSON.stringify(appState.financeiro)) pc.fin = JSON.parse(JSON.stringify(appState.financeiro)); }
         }
@@ -9205,7 +9224,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           alert(`🔒 Para registrar esta tarefa, aponte primeiro a câmera para o QR Code de: ${areaInfo.areaName}.`);
           return;
         }
-        if (!isTaskScheduledToday(targetTask)) {
+        if (!isTaskScheduledToday(targetTask) && !chuvaAdiadaHoje(targetTask, "zeladoria")) {
           alert("📅 Esta tarefa está programada para outro dia da semana.");
           return;
         }
@@ -9219,7 +9238,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           alert(`🔒 Para registrar esta limpeza, aponte primeiro a câmera para o QR Code de: ${areaInfo.areaName}.`);
           return;
         }
-        if (!isTaskScheduledToday(targetTask)) {
+        if (!isTaskScheduledToday(targetTask) && !chuvaAdiadaHoje(targetTask, "limpeza")) {
           alert("📅 Esta tarefa de limpeza está programada para outro dia da semana.");
           return;
         }
@@ -9529,6 +9548,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     });
 
     function renderZeladorCockpit() {
+      climaBox("zelClimaBox", "zeladoria");
       const todayCode = getTodayDayCode();
       const todayLabel = DAY_NAMES_PT[todayCode] || "Hoje";
       const zFolgaHoje = trabFolga("zeladoria");
@@ -9627,13 +9647,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         document.getElementById("zeladorActiveAreaTitle").textContent = activeZeladorAreaName;
         document.getElementById("zeladorActiveAreaSub").textContent = `Tarefas programadas para ${todayLabel} neste local:`;
 
-        const areaTodayTasks = todayTasks.filter((t) => inferAreaForTask(t).areaId === activeZeladorAreaId);
+        const areaTodayTasks = todayTasks.concat((appState.zeladoria || []).filter((t) => chuvaAdiadaHoje(t, "zeladoria"))).filter((t) => inferAreaForTask(t).areaId === activeZeladorAreaId);
         const activeListEl = document.getElementById("zeladorActiveAreaTasksList");
         activeListEl.innerHTML = areaTodayTasks.length
           ? areaTodayTasks.map((t) => `
             <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${t.done ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-200" : "bg-slate-900 border-emerald-500/40 text-white"}">
               <button onclick="toggleTask('zeladoria', '${t.id}')" class="flex-1 text-left flex items-center justify-between gap-2">
-                <span class="text-xs font-medium">${t.done ? "✅" : "⬜"} ${t.title}</span>
+                <span class="text-xs font-medium">${t.done ? "✅" : "⬜"} ${t.title}${chuvaAdiadaHoje(t, taskRole(t)) ? ' <span class="text-sky-300">(🌧️ adiada pela chuva: faça se der)</span>' : String(t.dayOfWeek) === "chuva" ? ' <span class="text-sky-300">(🌧️ dia de chuva)</span>' : ""}</span>
                 <span class="text-[11px] text-emerald-300 font-semibold">${t.done ? (t.updatedAt || "Concluído") : "Toque para concluir"}</span>
               </button>
             </div>
@@ -9708,6 +9728,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     });
 
     function renderLimpezaCockpit() {
+      climaBox("limClimaBox", "limpeza");
       const todayCode = getTodayDayCode();
       const todayLabel = DAY_NAMES_PT[todayCode] || "Hoje";
       const lFolgaHoje = trabFolga("limpeza");
@@ -9806,13 +9827,13 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         document.getElementById("limpezaActiveAreaTitle").textContent = activeLimpezaAreaName;
         document.getElementById("limpezaActiveAreaSub").textContent = `Tarefas de limpeza programadas para ${todayLabel} neste local:`;
 
-        const areaTodayTasks = todayTasks.filter((t) => inferAreaForTask(t).areaId === activeLimpezaAreaId);
+        const areaTodayTasks = todayTasks.concat((appState.limpeza || []).filter((t) => chuvaAdiadaHoje(t, "limpeza"))).filter((t) => inferAreaForTask(t).areaId === activeLimpezaAreaId);
         const activeListEl = document.getElementById("limpezaActiveAreaTasksList");
         activeListEl.innerHTML = areaTodayTasks.length
           ? areaTodayTasks.map((t) => `
             <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${t.done ? "bg-sky-500/15 border-sky-500/50 text-sky-200" : "bg-slate-900 border-sky-500/40 text-white"}">
               <button onclick="toggleTask('limpeza', '${t.id}')" class="flex-1 text-left flex items-center justify-between gap-2">
-                <span class="text-xs font-medium">${t.done ? "✅" : "⬜"} ${t.title}</span>
+                <span class="text-xs font-medium">${t.done ? "✅" : "⬜"} ${t.title}${chuvaAdiadaHoje(t, taskRole(t)) ? ' <span class="text-sky-300">(🌧️ adiada pela chuva: faça se der)</span>' : String(t.dayOfWeek) === "chuva" ? ' <span class="text-sky-300">(🌧️ dia de chuva)</span>' : ""}</span>
                 <span class="text-[11px] text-sky-300 font-semibold">${t.done ? (t.updatedAt || "Concluído") : "Toque para concluir"}</span>
               </button>
             </div>
@@ -10706,8 +10727,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
     function getPct(list) {
       if (!list || !list.length) return 0;
-      const done = list.filter((i) => i.done).length;
-      return Math.round((done / list.length) * 100);
+      // 0.99.1: tarefa externa adiada pela chuva e tarefa de dia de chuva sem chuva na semana não pesam no índice
+      const role = list === appState.zeladoria ? "zeladoria" : list === appState.limpeza ? "limpeza" : taskRole(list[0]);
+      const conta = list.filter(chuvaFiltroSemana(role));
+      if (!conta.length) return 0;
+      const done = conta.filter((i) => i.done).length;
+      return Math.round((done / conta.length) * 100);
     }
 
     function computeDeadlineInfo(plan) {
@@ -10853,7 +10878,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       container.innerHTML = appState[role].map((t) => {
         const areaInfo = inferAreaForTask(t);
         const dayCode = t.dayOfWeek ? String(t.dayOfWeek) : "Todos";
-        const dayText = dayCode === "Todos" ? trabTxt(role) : (DAY_NAMES_PT[dayCode] || "Todos os dias") + ((trabLer()[role] || TRAB_PAD).includes(dayCode) ? "" : " ⚠️ dia de folga, não aparece");
+        const dayText = dayCode === "Todos" ? trabTxt(role) : dayCode === "chuva" ? "🌧️ Só em dia de chuva" : (DAY_NAMES_PT[dayCode] || "Todos os dias") + ((trabLer()[role] || TRAB_PAD).includes(dayCode) ? "" : " ⚠️ dia de folga, não aparece");
         const isToday = isTaskScheduledToday(t, role), folgaHoje = trabFolga(role);
 
         const isUnlockedZelador = restrictedZelador && activeZeladorAreaId && activeZeladorAreaId === areaInfo.areaId && isToday;
@@ -11563,7 +11588,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const sem = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""); } catch (_) { return ""; } };
       const co = (appState.salaoBookings || []).filter((b) => b.status === "Aguardando Check-out").sort((a, b) => String(a.eventDate).localeCompare(String(b.eventDate)));
       const nMsg = emp ? emPendEmpresa().length : emPendSindico().length;
-      root.innerHTML = `<div><h2 class="text-lg font-extrabold text-white">${emp ? "Painel da " + esc(emNomeEmpresa()) : "Painel da empresa terceirizada"}</h2><p class="text-xs text-slate-400">Os funcionários no Horizon Residence, a agenda do salão e as mensagens do síndico</p></div>
+      root.innerHTML = `<div><h2 class="text-lg font-extrabold text-white">${emp ? "Painel da " + esc(emNomeEmpresa()) : "Painel da empresa terceirizada"}</h2><p class="text-xs text-slate-400">Os funcionários no Horizon Residence, a agenda do salão e as mensagens do síndico</p></div>${climaLinhaEmpresa()}
         ${nMsg ? `<button type="button" data-gl-go="empresa" class="w-full text-left rounded-2xl p-3" style="background:#2a1a08;border:1px solid #7c4a10"><span class="block text-sm font-bold" style="color:#fdba74">💬 ${nMsg} ${emp ? "mensagem(ns) do síndico aguardando a sua resposta" : "resposta(s) da empresa para você ler"}</span><span class="block text-[11px] text-slate-300">Toque para abrir</span></button>` : ""}
         ${EQ.map(pessoa).join("")}
         <div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">Cumprimento da rotina por semana</p>
@@ -11603,6 +11628,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function emIaContexto() {
       const D = emIaDados(), L = [];
       L.push(`Hoje: ${brDate(D.t0)} (${emDiaSem(D.t0)}).`);
+      const tempo = climaResumoTxt(); if (tempo) L.push("Tempo no condomínio: " + tempo);
+      const chv = [["zeladoria", "zelador"], ["limpeza", "limpeza"]].filter(([r]) => chuvaAtiva(r)).map(([, n]) => n); if (chv.length) L.push("Rotina de chuva ativa hoje para: " + chv.join(" e ") + " (tarefas externas adiadas, foco nas internas).");
       D.pessoas.forEach((x) => {
         L.push(`${x.funcao.toUpperCase()}: ${x.nome}. Dias de trabalho: ${x.dias}.` + (x.folgas.length ? " Folgas marcadas nos próximos 14 dias: " + x.folgas.map((f) => brDate(f.data) + (f.motivo ? " (" + f.motivo + ")" : "")).join(", ") + "." : ""));
         L.push(`- Rotina da semana: ${x.sem}% feita. Hoje: ${x.folga ? "não trabalha (" + x.folga + ")" : x.fd + " de " + x.ft + " tarefas feitas"}.`);
@@ -12237,6 +12264,273 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         if (ds.asmReg) { b.disabled = true; try { await asmRegistrar(); } finally { b.disabled = false; } }
       });
     })();
+    // ============ 0.99.1: CLIMA DO CONDOMÍNIO E ROTINA DE DIA DE CHUVA ============
+    // Tempo pelo Open-Meteo (gratuito para uso não comercial, sem chave; dados CC BY 4.0). Cada celular busca direto.
+    const CLIMA_PAD = { lat: -29.1678, lon: -51.1794, nome: "Caxias do Sul (centro)" };
+    function eqCfg0() { return Array.isArray(appState.equipeCfg) && appState.equipeCfg[0] && typeof appState.equipeCfg[0] === "object" ? appState.equipeCfg[0] : {}; }
+    const climaLocal = () => { const c = eqCfg0().clima; return c && isFinite(Number(c.lat)) && isFinite(Number(c.lon)) && c.lat !== "" ? { lat: Number(c.lat), lon: Number(c.lon), nome: c.nome || "Condomínio" } : CLIMA_PAD; };
+    function WMO(c) {
+      c = Number(c);
+      if (c === 0) return ["☀️", "céu limpo"]; if (c === 1 || c === 2) return ["🌤️", "parcialmente nublado"]; if (c === 3) return ["☁️", "nublado"];
+      if (c === 45 || c === 48) return ["🌫️", "neblina"]; if (c >= 51 && c <= 57) return ["🌦️", "garoa"];
+      if (c === 61 || c === 80) return ["🌧️", "chuva fraca"]; if (c === 63 || c === 81) return ["🌧️", "chuva moderada"]; if (c === 65 || c === 82) return ["🌧️", "chuva forte"];
+      if (c === 66 || c === 67) return ["🌧️", "chuva gelada"]; if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ["❄️", "neve"]; if (c >= 95) return ["⛈️", "tempestade"];
+      return ["🌥️", "tempo variável"];
+    }
+    const climaChuvoso = (c) => { c = Number(c); return (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95; };
+    let climaDados = null, climaErro = "", climaBuscando = null, climaFalhaEm = 0, climaHist = {}, climaPer = "30";
+    const climaLer = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+    const climaGravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+    async function climaBuscar(forcar) {
+      const L = climaLocal(), chave = "cl_clima_" + L.lat + "_" + L.lon;
+      if (!climaDados || climaDados._lat !== L.lat || climaDados._lon !== L.lon) { const c = climaLer(chave); climaDados = c && c._em ? c : null; }
+      if (!forcar && climaDados && Date.now() - climaDados._em < 20 * 60000) return climaDados;
+      if (!forcar && climaFalhaEm && Date.now() - climaFalhaEm < 5 * 60000) return climaDados;
+      if (climaBuscando) return climaBuscando;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,precipitation,rain,weather_code,is_day&hourly=precipitation,precipitation_probability,weather_code,temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_hours,precipitation_probability_max&timezone=America%2FSao_Paulo&past_days=1&forecast_days=7`;
+      climaBuscando = fetch(url).then((r) => r.json().then((j) => { if (!r.ok || j.error) throw new Error(j.reason || "HTTP " + r.status); return j; }))
+        .then((j) => { climaDados = { cur: j.current || {}, h: j.hourly || {}, d: j.daily || {}, _em: Date.now(), _lat: L.lat, _lon: L.lon }; climaErro = ""; climaFalhaEm = 0; climaGravar(chave, climaDados); return climaDados; })
+        .catch((e) => { climaErro = "Sem conexão com o serviço do tempo (" + (e && e.message) + ")."; climaFalhaEm = Date.now(); return climaDados; })
+        .finally(() => { climaBuscando = null; });
+      return climaBuscando;
+    }
+    // Hoje: chuva hora a hora, total, se está chovendo agora e se vale sugerir a rotina de chuva
+    // A chuva de cada hora no Open-Meteo é a soma da hora anterior: "10:00" = das 9h às 10h. Aqui cada hora vira a hora de início.
+    function climaHoraIni(tm) { const dt = String(tm).slice(0, 10), h = Number(String(tm).slice(11, 13)); return h === 0 ? { dt: addDays(dt, -1), h: 23 } : { dt, h: h - 1 }; }
+    function climaHojeInfo() {
+      const D = climaDados; if (!D || !D.h || !Array.isArray(D.h.time)) return null;
+      const t0 = todayIso(), hNow = new Date().getHours(), horas = [], num = (a, i) => (Array.isArray(a) ? Number(a[i]) || 0 : 0);
+      D.h.time.forEach((tm, i) => { const x = climaHoraIni(tm); if (x.dt === t0) horas.push({ h: x.h, mm: num(D.h.precipitation, i), p: num(D.h.precipitation_probability, i), c: Array.isArray(D.h.weather_code) ? D.h.weather_code[i] : null, t: Array.isArray(D.h.temperature_2m) ? D.h.temperature_2m[i] : null }); });
+      const di = (D.d.time || []).indexOf(t0), dv = (k) => (di >= 0 && Array.isArray(D.d[k]) ? D.d[k][di] : null);
+      const mmHoje = di >= 0 ? Number(dv("precipitation_sum")) || 0 : horas.reduce((s, x) => s + x.mm, 0);
+      const chuvaH = horas.filter((x) => x.h >= 6 && x.h <= 21 && x.mm >= 0.2), horasTrab = horas.filter((x) => x.h >= 7 && x.h <= 18 && x.mm >= 0.2).length;
+      const cur = D.cur || {}, agora = (Number(cur.precipitation) || 0) >= 0.1 || climaChuvoso(cur.weather_code);
+      return { horas, hNow, mmHoje, agora, cur, horasTrab, ini: chuvaH.length ? chuvaH[0].h : null, fim: chuvaH.length ? chuvaH[chuvaH.length - 1].h : null, proximas: horas.filter((x) => x.h > hNow && x.h <= 18 && (x.mm >= 0.5 || x.p >= 70)), sugere: agora || horasTrab >= 3 || mmHoje >= 5, probMax: Number(dv("precipitation_probability_max")) || 0, tmax: dv("temperature_2m_max"), tmin: dv("temperature_2m_min"), codeDia: dv("weather_code") };
+    }
+    function climaResumoTxt() {
+      const H = climaHojeInfo(); if (!H) return "";
+      const [ic, ds] = WMO(H.cur.weather_code);
+      return `${ic} Agora: ${nf(H.cur.temperature_2m, 0)}°C, ${ds}${H.agora && Number(H.cur.precipitation) ? " (" + nf(H.cur.precipitation, 1) + " mm)" : ""}. Hoje: ${H.mmHoje >= 0.5 ? nf(H.mmHoje, 1) + " mm de chuva" + (H.ini !== null ? " (das " + H.ini + "h às " + (H.fim + 1) + "h)" : "") : "sem chuva prevista"}${H.tmax !== null ? ", máxima de " + nf(H.tmax, 0) + "°C" : ""}.`;
+    }
+    async function climaHistorico(per) {
+      const L = climaLocal(), k = per + "_" + L.lat + "_" + L.lon;
+      if (climaHist[k] && Date.now() - climaHist[k]._em < 3 * 3600000) return climaHist[k];
+      const c = climaLer("cl_climah_" + k); if (c && Date.now() - c._em < 3 * 3600000) return (climaHist[k] = c);
+      let url;
+      if (per === "365") { const fim = addDays(todayIso(), -6), ini = addDays(fim, -364); url = `https://archive-api.open-meteo.com/v1/archive?latitude=${L.lat}&longitude=${L.lon}&start_date=${ini}&end_date=${fim}&daily=precipitation_sum,precipitation_hours&timezone=America%2FSao_Paulo`; }
+      else url = `https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&hourly=precipitation&daily=precipitation_sum,precipitation_hours&timezone=America%2FSao_Paulo&past_days=${per}&forecast_days=1`;
+      const r = await fetch(url), j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.reason || "HTTP " + r.status);
+      const out = { _em: Date.now(), d: j.daily || {}, h: j.hourly || {} };
+      climaHist[k] = out; climaGravar("cl_climah_" + k, out); return out;
+    }
+
+    // ---------- Rotina de dia de chuva ----------
+    // Áreas externas (configuráveis pelo síndico); sem configuração, vale o nome da área.
+    const CHUVA_EXT_RX = /bosque|extern|playground|piscina|terra[cç]o|jardim|cal[cç]ada|fachada|telhado|quadra|p[aá]tio|descoberto/i;
+    function areaExterna(areaId, areaName) {
+      const ex = eqCfg0().externas; if (Array.isArray(ex)) return ex.includes(areaId);
+      const n = String(areaName || ""); return CHUVA_EXT_RX.test(n) && !/casa de|m[aá]quinas/i.test(n);
+    }
+    const tarefaExterna = (t) => { const a = inferAreaForTask(t); return areaExterna(a.areaId, a.areaName); };
+    const climaDiasL = () => (Array.isArray(appState.climaDias) ? appState.climaDias : []);
+    // Última decisão do dia (do próprio perfil ou do síndico para todos): vale a mais recente
+    function chuvaReg(role, data) {
+      const d = data || todayIso(), L = climaDiasL().filter((x) => x && x.data === d && (x.quem === role || x.quem === "todos"));
+      return L.length ? L.slice().sort((a, b) => String(a.em).localeCompare(String(b.em))).pop() : null;
+    }
+    const chuvaAtiva = (role, data) => { const r = role ? chuvaReg(role, data) : null; return !!(r && r.ativa); };
+    function tarefaDoDiaSemChuva(t, role) {
+      const day = String((t && t.dayOfWeek) || "Todos"); if (day === "chuva") return false;
+      try { if (role && !trabalha(role)) return false; } catch (_) {}
+      return day === "Todos" || day === getTodayDayCode();
+    }
+    const chuvaAdiadaHoje = (t, role) => !!(role && chuvaAtiva(role) && tarefaExterna(t) && tarefaDoDiaSemChuva(t, role));
+    function semanaDatas(key) {
+      const m = String(key || "").match(/^(\d{4})-S(\d{1,2})$/); let seg;
+      if (m) { const y = Number(m[1]), w = Number(m[2]), j4 = new Date(Date.UTC(y, 0, 4)), dw = j4.getUTCDay() || 7; seg = new Date(j4); seg.setUTCDate(j4.getUTCDate() - dw + 1 + (w - 1) * 7); }
+      else { const t = new Date(todayIso() + "T00:00:00Z"), dw = t.getUTCDay() || 7; seg = new Date(t); seg.setUTCDate(t.getUTCDate() - dw + 1); }
+      return Array.from({ length: 7 }, (_, i) => { const d = new Date(seg); d.setUTCDate(seg.getUTCDate() + i); return d.toISOString().slice(0, 10); });
+    }
+    // Para o índice da semana: tarefa externa de um dia com rotina de chuva não conta (se não foi feita);
+    // tarefa "só em dia de chuva" só conta se houve dia de chuva na semana (ou se foi feita)
+    function chuvaFiltroSemana(role) {
+      const sem = semanaDatas(getWeekKey()), t0 = todayIso(), ch = role ? sem.filter((d) => d <= t0 && chuvaAtiva(role, d)) : [];
+      return (t) => {
+        if (t.done) return true;
+        const day = String(t.dayOfWeek || "Todos");
+        if (day === "chuva") return ch.length > 0;
+        if (day !== "Todos" && ch.length && tarefaExterna(t)) { const idx = day === "0" ? 6 : Number(day) - 1; if (ch.includes(sem[idx])) return false; }
+        return true;
+      };
+    }
+    async function chuvaDefinir(quem, ativa) {
+      if (!currentUser) return;
+      if (!Array.isArray(appState.climaDias)) appState.climaDias = [];
+      const H = climaHojeInfo();
+      appState.climaDias.push({ id: "cd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), data: todayIso(), quem, ativa: !!ativa, por: String(currentUser.email || "").toLowerCase(), nome: eqNome(), em: new Date().toISOString(), mm: H ? Math.round(H.mmHoje * 10) / 10 : null, agora: H ? !!H.agora : null });
+      appState.climaDias = appState.climaDias.filter((x) => x && x.data >= addDays(todayIso(), -400)).slice(-600);
+      renderAll(); if (activeTabName === "clima") renderClima();
+      await saveState();
+      clToast(ativa ? "🌧️ Rotina de chuva ativada: as tarefas externas de hoje ficam adiadas." : "☀️ Rotina normal de volta.");
+    }
+    const CHUVA_SUGESTOES = {
+      zeladoria: [["Verificar goteiras, infiltrações e pontos de alagamento nas garagens", /subsolo|garag|g1/i], ["Conferir ralos, grelhas e caixas de drenagem das garagens", /subsolo|garag|g1/i], ["Conferir bombas de drenagem e nível dos reservatórios", /bomba|m[aá]quina/i], ["Secar e sinalizar piso molhado no hall de entrada (placa de piso molhado)", /hall|entrada/i], ["Pequenos reparos internos pendentes (portas, fechaduras, dobradiças, lâmpadas)", /hall|entrada/i]],
+      limpeza: [["Secar entrada e hall, trocar capachos molhados e manter a placa de piso molhado", /hall|entrada/i], ["Limpar marcas de barro e água nos elevadores e halls dos andares", /andar|corredor/i], ["Limpeza caprichada de corredores e escadas internas", /andar|corredor/i]]
+    };
+    async function chuvaSugerirTarefas() {
+      const areas = (appState.areasQr && appState.areasQr.length ? appState.areasQr : defaultAreas).filter((a) => !areaExterna(a.id, a.name));
+      let n = 0;
+      ["zeladoria", "limpeza"].forEach((role) => {
+        if (!Array.isArray(appState[role])) appState[role] = [];
+        CHUVA_SUGESTOES[role].forEach(([titulo, rx]) => {
+          if (appState[role].some((t) => t.title === titulo)) return;
+          const a = areas.find((x) => rx.test(x.name)) || areas[0] || { id: "HR-HALL", name: "Hall Social & Entrada" };
+          appState[role].push({ id: (role === "zeladoria" ? "zc_" : "lc_") + Date.now() + "_" + n, title: titulo, areaId: a.id, areaName: a.name, dayOfWeek: "chuva", done: false, updatedAt: "" }); n++;
+        });
+      });
+      if (!n) return clToast("As tarefas sugeridas já estão na rotina.");
+      renderAll(); renderClima(); await saveState(); clToast(`🌧️ ${n} tarefa(s) de dia de chuva incluída(s). Para mudar, use Configurações → Tarefas.`);
+    }
+
+    // ---------- Cartão na rotina do zelador e da limpeza ----------
+    function climaCardEquipe(role) {
+      const H = climaHojeInfo(), reg = chuvaReg(role), ativa = !!(reg && reg.ativa), lista = appState[role] || [], gest = !isAnyStaffRestricted(), quem = gest ? "todos" : role;
+      if (!trabalha(role)) return "";
+      const adiadas = lista.filter((t) => chuvaAdiadaHoje(t, role) && !t.done), deChuva = lista.filter((t) => String(t.dayOfWeek) === "chuva");
+      const [ic, ds] = H ? WMO(H.cur.weather_code) : ["🌦️", ""];
+      const topo = `<div class="flex items-center justify-between gap-2"><p class="text-xs font-bold" style="color:#7dd3fc">🌦️ Tempo no condomínio</p>${H ? `<span class="text-[11px] text-white font-semibold">${ic} ${nf(H.cur.temperature_2m, 0)}°C • ${esc(ds)}</span>` : `<span class="text-[11px] text-slate-500">${climaErro ? "sem conexão" : "carregando..."}</span>`}</div>`;
+      const linha = H ? `<p class="text-[11px] text-slate-300">${H.agora ? "🌧️ Chovendo agora. " : ""}Hoje: ${H.mmHoje >= 0.5 ? `<b class="text-white">${nf(H.mmHoje, 1)} mm</b> de chuva${H.ini !== null ? ` (das ${H.ini}h às ${H.fim + 1}h)` : ""}` : "sem chuva prevista"}${H.probMax ? ` • chance de ${H.probMax}%` : ""}</p>` : "";
+      let corpo;
+      if (ativa) corpo = `<div class="rounded-lg p-2.5 space-y-1" style="background:#0f2a4d;border:1px solid #3b82f6"><p class="text-xs font-bold text-sky-200">🌧️ Rotina de chuva ativa</p><p class="text-[11px] text-slate-300">Ativada por ${esc(reg.nome || reg.por || "")} às ${reg.em ? new Date(reg.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}. Foque nas tarefas internas${deChuva.length === 1 ? " e na tarefa de dia de chuva" : deChuva.length ? ` e nas ${deChuva.length} tarefas de dia de chuva` : ""}.</p>${adiadas.length ? `<p class="text-[11px] text-slate-400">Adiadas pela chuva (não contam no índice se ficarem para depois): ${adiadas.map((t) => esc(t.title)).join("; ")}. Se a chuva parar, leia o QR do local e faça normalmente.</p>` : ""}<button type="button" data-chuva="off" data-chuva-quem="${quem}" class="btn-secondary w-full py-2 rounded-lg text-[11px] font-bold">☀️ Parou de chover: voltar à rotina normal</button></div>`;
+      else if (H && H.sugere && !reg) corpo = `<div class="rounded-lg p-2.5 space-y-1.5" style="background:#0f2a4d;border:1px solid #3b82f6"><p class="text-[11px] text-sky-100">${H.agora ? "Está chovendo" : "Hoje deve chover"}. Quer usar a rotina de chuva? As tarefas externas ${adiadasPrev(lista, role)} ficam para depois e entram as tarefas internas${deChuva.length ? " de dia de chuva" : ""}.</p><button type="button" data-chuva="on" data-chuva-quem="${quem}" class="btn-primary w-full py-2.5 rounded-lg text-xs font-bold">🌧️ Ativar rotina de chuva</button></div>`;
+      else corpo = `<button type="button" data-chuva="on" data-chuva-quem="${quem}" class="btn-secondary w-full py-2 rounded-lg text-[11px]">🌧️ Está chovendo aí? Ativar rotina de chuva</button>`;
+      return `<div class="p-3.5 rounded-xl bg-slate-900 space-y-2" style="border:1px solid ${ativa ? "#3b82f6" : "#2b4a70"}">${topo}${linha}${corpo}<button type="button" data-goto-clima="1" class="text-[11px] text-sky-300 underline">📈 Ver o tempo da semana e o histórico de chuva</button></div>`;
+    }
+    function adiadasPrev(lista, role) { const ext = lista.filter((t) => tarefaExterna(t) && tarefaDoDiaSemChuva(t, role) && !t.done); return ext.length ? "(" + ext.length + ", como " + esc(inferAreaForTask(ext[0]).areaName) + ")" : ""; }
+    function climaBox(id, role) {
+      const el = document.getElementById(id); if (!el) return;
+      el.innerHTML = climaCardEquipe(role);
+      if (!climaDados || Date.now() - (climaDados._em || 0) > 20 * 60000) climaBuscar().then(() => { const e2 = document.getElementById(id); if (e2) e2.innerHTML = climaCardEquipe(role); });
+    }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-chuva],[data-goto-clima]"); if (!b) return;
+      if (b.dataset.gotoClima) return goTab("clima");
+      const on = b.dataset.chuva === "on", quem = b.dataset.chuvaQuem || "todos";
+      if (on && quem === "todos" && !confirm("Ativar a rotina de chuva para o zelador e para a limpeza hoje?")) return;
+      chuvaDefinir(quem, on);
+    });
+
+    // ---------- Tela Clima ----------
+    const climaDiaSem = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+    function climaBarras(lista, cor, rot) {
+      const mx = Math.max(0.1, ...lista.map((x) => x.v));
+      return `<div class="flex items-end gap-[2px]" style="height:84px">${lista.map((x) => `<div class="flex-1 flex flex-col items-center justify-end h-full" title="${esc(x.k)}: ${nf(x.v, 1)}"><div style="width:100%;height:${x.v > 0 ? Math.max(4, Math.round((x.v / mx) * 70)) : 2}px;background:${x.on ? "#f59e0b" : x.v > 0 ? cor : "#1e3350"};border-radius:3px 3px 0 0"></div></div>`).join("")}</div><div class="flex gap-[2px] mt-1">${lista.map((x, i) => `<span class="flex-1 text-center text-[8px] text-slate-500">${rot && rot(x, i) ? esc(rot(x, i)) : ""}</span>`).join("")}</div>`;
+    }
+    function renderClima() {
+      const root = document.getElementById("climaRoot"); if (!root || !currentUser) return;
+      const H = climaHojeInfo(), D = climaDados, L = climaLocal(), gest = !isAnyStaffRestricted();
+      const k = (t, v, s, c) => `<div class="card p-2.5"><p class="text-[10px] text-slate-400">${t}</p><p class="text-base font-extrabold leading-tight" style="color:${c || "#fff"}">${v}</p><p class="text-[10px] text-slate-500">${s || ""}</p></div>`;
+      const papeis = [["zeladoria", "Zelador"], ["limpeza", "Limpeza"]];
+      const status = papeis.map(([r, n]) => { const g = chuvaReg(r); return `<p class="text-[11px] ${g && g.ativa ? "text-sky-200" : "text-slate-400"}">${g && g.ativa ? "🌧️" : "☀️"} ${n}: ${g && g.ativa ? "rotina de chuva desde " + new Date(g.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + " (" + esc(g.nome || g.por || "") + ")" : "rotina normal"}</p>`; }).join("");
+      const algumaAtiva = papeis.some(([r]) => chuvaAtiva(r));
+      let hoje = "", semana = "";
+      if (H) {
+        const [ic, ds] = WMO(H.cur.weather_code), hs = H.horas.filter((x) => x.h >= 6 && x.h <= 22);
+        hoje = `<div class="card p-3 space-y-2"><div class="flex items-center justify-between"><p class="text-xs font-bold text-white">Hoje, hora a hora</p><p class="text-[10px] text-slate-400">mm de chuva • laranja = agora</p></div>${climaBarras(hs.map((x) => ({ k: x.h + "h", v: x.mm, on: x.h === H.hNow })), "#38bdf8", (x, i) => (i % 2 === 0 ? x.k : ""))}
+          <p class="text-[11px] text-slate-300">${H.mmHoje >= 0.5 ? `${nf(H.mmHoje, 1)} mm no dia${H.ini !== null ? `, chuva das ${H.ini}h às ${H.fim + 1}h` : ""}` : "Sem chuva prevista hoje"}${H.proximas.length ? ` • próximas horas com chuva: ${H.proximas.slice(0, 4).map((x) => x.h + "h").join(", ")}` : ""}.</p></div>`;
+        const d = D.d || {}, t0 = todayIso();
+        semana = `<div class="card p-3 space-y-1.5"><p class="text-xs font-bold text-white">Próximos dias</p>${(d.time || []).map((dt, i) => ({ dt, i })).filter((x) => x.dt >= t0).map(({ dt, i }) => { const [ic2] = WMO(d.weather_code[i]), mm = Number(d.precipitation_sum[i]) || 0, hrs = Number((d.precipitation_hours || [])[i]) || 0, ch = mm >= 5 || hrs >= 3; return `<div class="flex items-center gap-2 text-[11px] ${ch ? "text-sky-200" : "text-slate-300"}"><span class="w-16 shrink-0">${dt === t0 ? "Hoje" : esc(climaDiaSem(dt))} ${brDate(dt).slice(0, 5)}</span><span class="w-6">${ic2}</span><span class="w-16 shrink-0">${nf(d.temperature_2m_min[i], 0)}° / ${nf(d.temperature_2m_max[i], 0)}°</span><span class="flex-1">${mm >= 0.5 ? nf(mm, 1) + " mm" + (hrs ? " em " + hrs + "h" : "") : "sem chuva"}${(d.precipitation_probability_max || [])[i] ? " • " + d.precipitation_probability_max[i] + "%" : ""}</span>${ch ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full" style="background:#0f2a4d;color:#bfdbfe">dia de chuva</span>' : ""}</div>`; }).join("")}</div>`;
+        root.dataset.ic = ic + ds;
+      }
+      const cab = `<div class="card p-4 space-y-2"><div class="flex items-start justify-between gap-2"><div><h2 class="text-lg font-extrabold text-white">🌦️ Clima no condomínio</h2><p class="text-[11px] text-slate-400">${esc(L.nome)} • atualizado ${D && D._em ? new Date(D._em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "—"}</p></div><button type="button" data-cl-act="atualizar" class="btn-secondary px-3 py-2 rounded-lg text-[11px]">🔄</button></div>
+        ${H ? `<p class="text-sm text-white">${esc(climaResumoTxt())}</p>` : `<p class="text-xs text-slate-400">${esc(climaErro || "Buscando a previsão...")}</p>`}
+        ${status}
+        ${gest ? `<button type="button" data-chuva="${algumaAtiva ? "off" : "on"}" data-chuva-quem="todos" class="${algumaAtiva ? "btn-secondary" : "btn-primary"} w-full py-2.5 rounded-xl text-xs font-bold">${algumaAtiva ? "☀️ Voltar à rotina normal (equipe)" : "🌧️ Ativar a rotina de chuva para a equipe hoje"}</button>` : ""}</div>`;
+      const per = climaPer, hist = `<div class="card p-3 space-y-2"><div class="flex items-center justify-between gap-2"><p class="text-xs font-bold text-white">Histórico de chuva</p><div class="flex gap-1">${[["30", "30 dias"], ["90", "90 dias"], ["365", "12 meses"]].map(([v, t]) => `<button type="button" data-cl-per="${v}" class="px-2.5 py-1 rounded-full text-[11px] ${per === v ? "btn-primary" : "btn-secondary"}">${t}</button>`).join("")}</div></div><div id="climaHistBox"><p class="text-[11px] text-slate-500">Carregando...</p></div></div>`;
+      const cfg = gest ? climaCfgHtml() : "";
+      root.innerHTML = cab + hoje + semana + hist + cfg + `<p class="text-[10px] text-slate-500 px-1">Dados do tempo: <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="underline">Open-Meteo.com</a> (CC BY 4.0), para as coordenadas do condomínio. Previsão pode errar: quem está no prédio decide se ativa a rotina de chuva.</p>`;
+      climaHistRender();
+      if (!D || Date.now() - (D._em || 0) > 20 * 60000) climaBuscar().then(() => { if (activeTabName === "clima" && climaDados && (!D || climaDados._em !== D._em)) renderClima(); });
+    }
+    async function climaHistRender() {
+      const box = document.getElementById("climaHistBox"); if (!box) return;
+      const per = climaPer;
+      let R; try { R = await climaHistorico(per); } catch (e) { box.innerHTML = `<p class="text-[11px] text-amber-300">Não consegui buscar o histórico agora (${esc(e.message)}). Tente de novo mais tarde.</p>`; return; }
+      if (per !== climaPer || !document.getElementById("climaHistBox")) return;
+      const t0 = todayIso(), d = R.d || {}, dias = (d.time || []).map((dt, i) => ({ dt, mm: Number((d.precipitation_sum || [])[i]) || 0, h: Number((d.precipitation_hours || [])[i]) || 0 })).filter((x) => x.dt <= t0);
+      const hNow = new Date().getHours(), hh = R.h || {}, horas = (hh.time || []).map((tm, i) => Object.assign(climaHoraIni(tm), { mm: Number((hh.precipitation || [])[i]) || 0 })).filter((x) => x.dt < t0 || (x.dt === t0 && x.h < hNow));
+      const tot = dias.reduce((s, x) => s + x.mm, 0), comChuva = dias.filter((x) => x.mm >= 1), top = dias.slice().sort((a, b) => b.mm - a.mm).filter((x) => x.mm >= 1).slice(0, 8);
+      const pico = (dt) => { const L = horas.filter((x) => x.dt === dt && x.mm > 0); if (!L.length) return ""; const m = L.reduce((a, b) => (b.mm > a.mm ? b : a)); return m.h + "h às " + (m.h + 1) + "h"; };
+      const ini = dias.length ? dias[0].dt : t0;
+      const usados = [...new Set(climaDiasL().filter((x) => x.ativa && x.data >= ini).map((x) => x.data))].filter((dt) => chuvaAtiva("zeladoria", dt) || chuvaAtiva("limpeza", dt)).sort().reverse();
+      const k = (t, v, s) => `<div class="rounded-lg p-2" style="background:#0d2038"><p class="text-[10px] text-slate-400">${t}</p><p class="text-sm font-extrabold text-white">${v}</p><p class="text-[10px] text-slate-500">${s || ""}</p></div>`;
+      let porHora = "", porMes = "";
+      if (horas.length) {
+        const ph = Array.from({ length: 24 }, (_, h) => ({ k: h + "h", v: horas.filter((x) => x.h === h).reduce((s, x) => s + x.mm, 0), n: horas.filter((x) => x.h === h && x.mm >= 0.2).length }));
+        const melhores = ph.slice().sort((a, b) => b.v - a.v).filter((x) => x.v > 0).slice(0, 3);
+        porHora = `<p class="text-[11px] font-bold text-white pt-1">Horários com mais chuva</p>${climaBarras(ph.map((x) => ({ k: x.k, v: x.v })), "#38bdf8", (x, i) => (i % 3 === 0 ? x.k : ""))}<p class="text-[11px] text-slate-300">${melhores.length ? "Chove mais entre " + melhores.map((x) => x.k + " e " + (parseInt(x.k, 10) + 1) + "h (" + x.n + " dia" + (x.n === 1 ? "" : "s") + ")").join(", ") + "." : "Sem chuva no período."}</p>`;
+      }
+      if (per === "365") {
+        const meses = {}; dias.forEach((x) => { const ym = x.dt.slice(0, 7); meses[ym] = (meses[ym] || 0) + x.mm; });
+        const L = Object.keys(meses).sort().map((ym) => ({ k: ymAbr(ym), v: meses[ym] }));
+        porMes = `<p class="text-[11px] font-bold text-white pt-1">Chuva por mês (mm)</p>${climaBarras(L, "#38bdf8", (x) => x.k.slice(0, 3))}`;
+      }
+      box.innerHTML = `<div class="grid grid-cols-3 gap-2">${k("Chuva no período", nf(tot, 0) + " mm", dias.length + " dias")}${k("Dias com chuva", comChuva.length, "1 mm ou mais")}${k("Mais chuvoso", top[0] ? brDate(top[0].dt).slice(0, 5) : "—", top[0] ? nf(top[0].mm, 1) + " mm" : "")}</div>
+        ${top.length ? `<p class="text-[11px] font-bold text-white pt-1">Dias mais chuvosos</p>${top.map((x) => `<p class="text-[11px] text-slate-300 flex justify-between gap-2"><span>${esc(climaDiaSem(x.dt))} ${brDate(x.dt)}</span><span><b class="text-white">${nf(x.mm, 1)} mm</b>${x.h ? " • " + x.h + "h de chuva" : ""}${pico(x.dt) ? " • mais forte das " + pico(x.dt) : ""}${chuvaAtiva("zeladoria", x.dt) || chuvaAtiva("limpeza", x.dt) ? " • 🌧️ rotina de chuva" : ""}</span></p>`).join("")}` : ""}
+        ${porHora}${porMes}
+        <p class="text-[11px] text-slate-300 pt-1">🌧️ Rotina de chuva usada em <b class="text-white">${usados.length}</b> dia(s) no período${usados.length ? ": " + usados.slice(0, 12).map((x) => brDate(x).slice(0, 5)).join(", ") : ""}.</p>
+        ${per === "365" ? '<p class="text-[10px] text-slate-500">12 meses: totais por dia (o arquivo histórico chega com uns 5 dias de atraso).</p>' : ""}`;
+    }
+    function climaCfgHtml() {
+      const e0 = eqCfg0(), L = climaLocal(), areas = (appState.areasQr && appState.areasQr.length ? appState.areasQr : defaultAreas).filter((a) => !/^Andar \d+/i.test(a.name || ""));
+      const porRole = (r) => (appState[r] || []).filter((t) => String(t.dayOfWeek) === "chuva");
+      return `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">⚙️ Dia de chuva: ajustes</p>
+        <p class="text-[11px] text-slate-400">Áreas externas (as tarefas delas ficam adiadas na rotina de chuva). Toque para trocar:</p>
+        <div class="flex flex-wrap gap-1.5">${areas.map((a) => { const ex = areaExterna(a.id, a.name); return `<button type="button" data-cl-area="${esc(a.id)}" class="px-2.5 py-1 rounded-full text-[11px] ${ex ? "btn-primary" : "btn-secondary"}">${ex ? "🌧️ " : ""}${esc(a.name)}</button>`; }).join("")}</div>
+        <p class="text-[11px] text-slate-400 pt-1">Tarefas que só aparecem em dia de chuva: zelador <b class="text-white">${porRole("zeladoria").length}</b> • limpeza <b class="text-white">${porRole("limpeza").length}</b></p>
+        ${["zeladoria", "limpeza"].map((r) => porRole(r).map((t) => `<p class="text-[11px] text-slate-300">• ${r === "zeladoria" ? "🔧" : "🧹"} ${esc(t.title)} <span class="text-slate-500">(${esc(inferAreaForTask(t).areaName)})</span></p>`).join("")).join("")}
+        <button type="button" data-cl-act="sugerir" class="btn-secondary w-full py-2 rounded-lg text-[11px] font-bold">➕ Incluir tarefas sugeridas de dia de chuva</button>
+        <p class="text-[10px] text-slate-500">Para criar ou mudar: Configurações → Tarefas, no campo Dia escolha "🌧️ Só em dia de chuva".</p>
+        <p class="text-[11px] text-slate-400 pt-1">Local da previsão: ${esc(L.nome)} (${nf(L.lat, 4)}, ${nf(L.lon, 4)})</p>
+        <div class="grid grid-cols-2 gap-2"><button type="button" data-cl-act="gps" class="btn-secondary py-2 rounded-lg text-[11px] font-bold">📍 Usar a localização deste celular</button>${e0.clima ? `<button type="button" data-cl-act="gpsoff" class="btn-secondary py-2 rounded-lg text-[11px]">Voltar para Caxias (centro)</button>` : ""}</div>
+        <p class="text-[10px] text-slate-500">Toque no 📍 estando no condomínio para a previsão ficar mais certa.</p></div>`;
+    }
+    function climaCfgEditar() { if (!Array.isArray(appState.equipeCfg) || !appState.equipeCfg[0] || typeof appState.equipeCfg[0] !== "object") appState.equipeCfg = [{ trab: trabLer() }]; return appState.equipeCfg[0]; }
+    (function () {
+      const root = document.getElementById("climaRoot"); if (!root) return;
+      root.addEventListener("click", async (e) => {
+        const b = e.target.closest("button"); if (!b) return; const ds = b.dataset;
+        if (ds.clPer) { climaPer = ds.clPer; return renderClima(); }
+        if (ds.clArea) {
+          const areas = appState.areasQr && appState.areasQr.length ? appState.areasQr : defaultAreas, c = climaCfgEditar();
+          const atual = areas.filter((a) => areaExterna(a.id, a.name)).map((a) => a.id);
+          c.externas = atual.includes(ds.clArea) ? atual.filter((x) => x !== ds.clArea) : atual.concat(ds.clArea);
+          renderClima(); return saveState();
+        }
+        if (ds.clAct === "atualizar") { b.disabled = true; climaHist = {}; await climaBuscar(true); return renderClima(); }
+        if (ds.clAct === "sugerir") return chuvaSugerirTarefas();
+        if (ds.clAct === "gpsoff") { delete climaCfgEditar().clima; climaDados = null; renderClima(); return saveState(); }
+        if (ds.clAct === "gps") {
+          if (!navigator.geolocation) return alert("Este aparelho não informa a localização.");
+          b.disabled = true; b.textContent = "📍 Pegando a localização...";
+          navigator.geolocation.getCurrentPosition(async (p) => { climaCfgEditar().clima = { lat: Math.round(p.coords.latitude * 10000) / 10000, lon: Math.round(p.coords.longitude * 10000) / 10000, nome: "Condomínio (localização do celular)" }; climaDados = null; climaHist = {}; await saveState(); renderClima(); clToast("📍 Local da previsão salvo."); },
+            (err) => { alert("Não consegui a localização: " + err.message + ". Confira se o Chrome tem permissão de localização."); renderClima(); }, { enableHighAccuracy: true, timeout: 15000 });
+        }
+      });
+    })();
+
+    function ovClimaW(w) {
+      const H = climaHojeInfo(), z = chuvaAtiva("zeladoria") || chuvaAtiva("limpeza");
+      if (!climaDados && !climaBuscando && !(climaFalhaEm && Date.now() - climaFalhaEm < 5 * 60000)) climaBuscar().then(() => { const el = document.getElementById("ovClimaW"); if (el && climaDados) el.outerHTML = ovClimaW(w); });
+      const [ic] = H ? WMO(H.cur.weather_code) : ["🌦️"];
+      return w("clima", "🌦️ Clima", `<span id="ovClimaW" class="n text-sky-300">${H ? ic + " " + nf(H.cur.temperature_2m, 0) + "°" : "—"}</span>`, H ? (z ? "🌧️ rotina de chuva ativa" : H.mmHoje >= 0.5 ? nf(H.mmHoje, 0) + " mm de chuva hoje" : "sem chuva hoje") : "previsão do tempo");
+    }
+    function climaLinhaEmpresa() {
+      const H = climaHojeInfo(), chv = [["zeladoria", "zelador"], ["limpeza", "limpeza"]].filter(([r]) => chuvaAtiva(r)).map(([, n]) => n);
+      if (!H) { if (!climaDados) climaBuscar().then(() => { if (activeTabName === "gestlim" && climaDados) renderGestLim(); }); return ""; }
+      return `<button type="button" data-gl-go="clima" class="w-full text-left rounded-2xl p-3" style="background:#0d2038;border:1px solid ${chv.length ? "#3b82f6" : "#2b4a70"}"><span class="block text-xs text-white">${esc(climaResumoTxt())}</span>${chv.length ? `<span class="block text-[11px] text-sky-200">🌧️ Rotina de chuva ativa hoje: ${chv.join(" e ")} (tarefas externas adiadas)</span>` : ""}</button>`;
+    }
   </script>
 <script>
   // Registra o service worker (app instalável/offline). Só funciona em HTTPS ou localhost.

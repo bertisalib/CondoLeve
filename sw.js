@@ -1,5 +1,5 @@
 // Service worker • CondoLeve (aumente a versão para forçar atualização)
-const VERSION = "v112";
+const VERSION = "v113";
 const SHELL = `gestao-shell-${VERSION}`;
 const RUNTIME = `gestao-runtime-${VERSION}`;
 const SHELL_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-emblema.png", "./logo-nome.png"];
@@ -23,6 +23,8 @@ self.addEventListener("fetch", (e) => {
 
   // Nunca interceptar dados/login do Firebase (sempre rede)
   if (/firestore\.googleapis\.com|identitytoolkit|securetoken|firebasestorage|googleapis\.com\/v/.test(url.hostname + url.pathname)) return;
+  // Previsão do tempo: sempre da rede (o app guarda a última no próprio aparelho)
+  if (/open-meteo\.com$/.test(url.hostname)) return;
 
   // Páginas: rede primeiro (pega versão nova), cai para o cache se estiver offline
   if (req.mode === "navigate") {
