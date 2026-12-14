@@ -297,6 +297,49 @@ window.generateHorizonQrCanvas = function(text, sizePx) {
     }
 
     /* Relatório mensal (papel branco na tela e no PDF) */
+    /* 0.99: slides da assembleia (tela e PDF) */
+    #asmShow { position: fixed; inset: 0; z-index: 9996; background: #020817; display: flex; flex-direction: column; }
+    #asmShow .asl-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px; min-height: 0; }
+    #asmShow .asl { width: min(100%, calc((100vh - 64px) * 16 / 9)); aspect-ratio: 16 / 9; font-size: min(2.1vw, calc((100vh - 64px) * 0.037)); }
+    #asmShow .asl-bar { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); color: #cbd5e1; font-size: 13px; }
+    #asmShow .asl-bar button { min-width: 44px; min-height: 40px; border-radius: 12px; background: #102741; border: 1px solid #2b4a70; color: #fff; font-weight: 800; }
+    .asl { --bg: #0b1b30; --fg: #f8fafc; --mut: #94a3b8; --ac: #4ade80; --ac2: #38bdf8; --bad: #f87171; --warn: #fcd34d; --card: #102a4a; --track: #1e3350; background: var(--bg); color: var(--fg); border-radius: 14px; position: relative; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; padding: 4% 5% 0; }
+    .asl-p { --bg: #ffffff; --fg: #0f172a; --mut: #475569; --ac: #15803d; --ac2: #0369a1; --bad: #b91c1c; --warn: #b45309; --card: #f1f5f9; --track: #e2e8f0; }
+    .asl-in { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: .55em; }
+    .asl-capa .asl-in { align-items: center; justify-content: center; text-align: center; }
+    .asl-ft { display: flex; justify-content: space-between; font-size: .62em; color: var(--mut); padding: .7em 0; border-top: 1px solid var(--track); margin-top: .6em; }
+    .asl-logo { height: 4.2em; width: auto; background: #f4f9f2; border-radius: .6em; padding: .2em; }
+    .asl-kick { font-size: .9em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ac2); }
+    .asl-h1 { font-size: 2.6em; font-weight: 900; line-height: 1.05; }
+    .asl-h2 { font-size: 1.6em; font-weight: 900; line-height: 1.1; }
+    .asl-sub { font-size: 1.15em; font-weight: 700; }
+    .asl-mut { color: var(--mut); font-size: .8em; }
+    .asl-ol, .asl-ul { font-size: 1em; line-height: 1.35; padding-left: 1.3em; }
+    .asl-ol { list-style: decimal; } .asl-ul { list-style: disc; }
+    .asl-ol li, .asl-ul li { margin: .15em 0; }
+    .asl-kg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5em; }
+    .asl-k { background: var(--card); border-radius: .5em; padding: .5em .6em; }
+    .asl-kt { font-size: .62em; color: var(--mut); } .asl-kv { font-size: 1.05em; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; } .asl-kv small { font-size: .55em; font-weight: 700; } .asl-ks { font-size: .58em; color: var(--mut); }
+    .asl-bars { display: flex; flex-direction: column; gap: .32em; }
+    .asl-br { display: grid; grid-template-columns: 30% 1fr 26%; align-items: center; gap: .5em; font-size: .78em; }
+    .asl-bk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .asl-bv { text-align: right; font-weight: 700; white-space: nowrap; }
+    .asl-bt { height: .8em; background: var(--track); border-radius: .4em; overflow: hidden; display: block; } .asl-bt span { display: block; height: 100%; border-radius: .4em; }
+    .asl-cols { flex: 1; min-height: 6em; display: flex; align-items: stretch; gap: .35em; }
+    .asl-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .2em; min-width: 0; }
+    .asl-cb { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 8%; }
+    .asl-cb span { width: 38%; border-radius: .25em .25em 0 0; display: block; }
+    .asl-cl { font-size: .55em; color: var(--mut); white-space: nowrap; }
+    #asmPrint { display: none; }
+    @page asmland { size: A4 landscape; margin: 0; }
+    @media print {
+      body.asm-print > *:not(#asmPrint) { display: none !important; }
+      body.asm-print { background: #fff !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; display: block !important; }
+      body.asm-print, body.asm-print #asmPrint, body.asm-print #asmPrint * { visibility: visible !important; }
+      #asmPrint .asl-p:last-child { break-after: auto; page-break-after: auto; }
+      body.asm-print #asmPrint { display: block !important; }
+      #asmPrint .asl-p { page: asmland; width: 297mm; height: 209mm; border-radius: 0; font-size: 17.5pt; break-after: page; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #asmPrint .asm-doc { white-space: pre-wrap; font: 11.5pt/1.5 Georgia, "Times New Roman", serif; color: #0f172a; padding: 18mm 20mm; }
+    }
     #relOv { position: fixed; inset: 0; z-index: 230; overflow-y: auto; background: #e2e8f0; color: #0f172a; }
     #relOv .rl-bar { position: sticky; top: 0; display: flex; gap: 6px; padding: 8px 12px; background: #0f2a4b; z-index: 2; }
     #relOv .rl-bar input { flex: 1; min-width: 0; border-radius: 10px; padding: 6px 8px; font-size: 13px; color: #0f172a; }
@@ -1612,24 +1655,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <section id="tab-ia" class="tab-panel hidden space-y-4"><div id="iaRoot" class="space-y-3"></div></section>
     <section id="tab-mural" class="tab-panel hidden space-y-4"><div id="muralRoot" class="space-y-3"></div></section>
 
-    <section id="tab-assembleia" class="tab-panel hidden space-y-4 bg-[#0b1120] p-1">
-      <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-white">🏛️ Prestação de Contas • Horizon Residence</h2>
-          <p class="text-xs text-slate-400">Dados consolidados e anonimizados: sem nomes, apartamentos, fotos ou ocorrências individuais.</p>
-        </div>
-        <div class="flex gap-2">
-          <button type="button" id="asmRefreshBtn" class="btn-secondary text-xs px-3 py-1.5 rounded-xl">🔄 Atualizar</button>
-          <button type="button" id="asmFullBtn" class="btn-primary text-xs px-3 py-1.5 rounded-xl">⛶ Tela cheia</button>
-        </div>
-      </div>
-      <div id="asmContent" class="space-y-4"></div>
-      <div class="card p-4 space-y-3">
-        <h3 class="text-sm font-bold text-white">❓ Perguntas rápidas</h3>
-        <div id="asmQuestions" class="flex flex-wrap gap-2"></div>
-        <div id="asmAnswer" class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-base text-slate-200 min-h-[64px]">Toque em uma pergunta para ver a resposta.</div>
-      </div>
-      <p class="text-[11px] text-slate-500 text-center">Informações de caráter gerencial, consolidadas pela administração. Não substituem balancetes e documentos oficiais.</p>
+    <section id="tab-assembleia" class="tab-panel hidden space-y-3">
+      <div id="asmRoot" class="space-y-3"></div>
     </section>
 
     <section id="tab-qrcodes" class="tab-panel hidden space-y-4">
@@ -1800,7 +1827,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     const TRAB_PAD = ["1", "2", "3", "4", "5"];
     // Só lê (não grava nada no estado): seguro de chamar em qualquer render
     function trabLer() {
-      const p0 = (Array.isArray(appState.planoCfg) && appState.planoCfg[0] && typeof appState.planoCfg[0] === "object" && appState.planoCfg[0]) || {}, t = p0.trab || {};
+      const p0 = (Array.isArray(appState.planoCfg) && appState.planoCfg[0] && typeof appState.planoCfg[0] === "object" && appState.planoCfg[0]) || {};
+      const e0 = (Array.isArray(appState.equipeCfg) && appState.equipeCfg[0] && typeof appState.equipeCfg[0] === "object" && appState.equipeCfg[0]) || {}, t = p0.trab || e0.trab || {};
       const dias = (v) => (Array.isArray(v) ? v.map(String).filter((d) => /^[0-6]$/.test(d)) : TRAB_PAD.slice());
       return { zeladoria: dias(t.zeladoria), limpeza: dias(t.limpeza), folgas: Array.isArray(t.folgas) ? t.folgas.filter((f) => f && f.data) : [] };
     }
@@ -1999,7 +2027,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       diarioEquipe: [],
       infracoes: [],
       alertasRes: [],
-      empresaMsgs: []
+      empresaMsgs: [],
+      equipeCfg: []
     };
 
     let currentUser = null;
@@ -2018,8 +2047,18 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     let unsubscribeFirestore = null;
     // ---- Dados grandes em documentos separados (coleção condoParts): evita o limite de 1 MB por documento e
     //      faz cada aparelho gravar só a parte que mudou (um aparelho não apaga o que o outro salvou em outra área).
-    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes", "diarioEquipe", "infracoes", "alertasRes", "empresaMsgs"];
+    const PART_KEYS = ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "evidenceCases", "triageItems", "zeladoria", "limpeza", "plans5w2h", "salaoReservas", "decisoes", "documentos", "weeklyHistory", "avaliacoes", "planoCfg", "finMeses", "finOrc", "consumoLeit", "consumoMes", "diarioEquipe", "infracoes", "alertasRes", "empresaMsgs", "equipeCfg"];
     let unsubParts = null, partsData = {}, partsJson = {}, partIds = {}, partsReady = false, partsServer = false, partsDenied = false, partsMigrated = false, mainLoaded = false, partsWarned = false;
+    // Igual às regras do Firestore (functions partesLer e partesGravar). Gestão (síndico e subsíndico) lê tudo.
+    const PARTES_PERFIL = {
+      zeladoria: { ler: ["qrLogs", "residentContacts", "moves", "maintItems", "suppliers", "triageItems", "zeladoria", "limpeza", "weeklyHistory", "avaliacoes", "equipeCfg", "consumoLeit", "diarioEquipe", "decisoes", "salaoReservas"], gravar: ["qrLogs", "residentContacts", "moves", "maintItems", "triageItems", "zeladoria", "consumoLeit", "diarioEquipe"] },
+      limpeza: { ler: ["qrLogs", "zeladoria", "limpeza", "moves", "triageItems", "weeklyHistory", "avaliacoes", "equipeCfg", "diarioEquipe", "decisoes", "salaoReservas"], gravar: ["qrLogs", "limpeza", "triageItems", "diarioEquipe"] },
+      gestaolimpeza: { ler: ["zeladoria", "limpeza", "moves", "weeklyHistory", "avaliacoes", "equipeCfg", "salaoReservas", "empresaMsgs"], gravar: ["empresaMsgs"] },
+      conferente: { ler: ["salaoReservas", "equipeCfg"], gravar: [] }
+    };
+    const PAPEIS_RESTRITOS = Object.keys(PARTES_PERFIL);
+    const partesPerfil = () => PARTES_PERFIL[activeUserRole] || null;
+    let partsModo = "", partsUnsubs = [], partsNegadas = new Set(), docListRest = null;
     function partsFromSnap(qs) {
       const g = {}, ids = {};
       qs.docs.forEach((d) => { const x = d.data(); if (!x || !x.key) return; (g[x.key] = g[x.key] || []).push(x); (ids[x.key] = ids[x.key] || []).push(d.id); });
@@ -2052,8 +2091,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       partIds[k] = novos; partsData[k] = items; partsJson[k] = JSON.stringify(arr || []);
     }
     const partsLastErr = {}, partsLastOk = {};
-    const APP_VER = 111; const APP_VERSAO = "0.98.3"; let mainAppMin = 0, appBlocked = false;
-    const PART_NAMES = { empresaMsgs: "Canal com a empresa", alertasRes: "Alertas verificados", infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
+    const APP_VER = 112; const APP_VERSAO = "0.99"; let mainAppMin = 0, appBlocked = false;
+    const PART_NAMES = { equipeCfg: "Dias de trabalho da equipe", empresaMsgs: "Canal com a empresa", alertasRes: "Alertas verificados", infracoes: "Infrações", qrLogs: "Rondas (QR)", residentContacts: "Moradores", moves: "Mudanças", maintItems: "Manutenção", suppliers: "Fornecedores", evidenceCases: "Evidências", triageItems: "Triagem", zeladoria: "Zeladoria", limpeza: "Limpeza", plans5w2h: "Planos 5W2H", salaoReservas: "Reservas do salão", decisoes: "Decisões", documentos: "Documentos", weeklyHistory: "Histórico semanal", avaliacoes: "Avaliações da equipe", planoCfg: "Configuração do planejamento", finMeses: "Finanças (balancetes)", finOrc: "Previsão orçamentária", consumoLeit: "Leituras dos medidores", consumoMes: "Consumo do mês (m³)", diarioEquipe: "Diário da equipe" };
     function cloudCheck() {
       const old = document.getElementById("cloudChk"); if (old) old.remove();
       const ov = document.createElement("div"); ov.id = "cloudChk"; ov.className = "fixed inset-0 z-[220] bg-black/70 flex items-end sm:items-center justify-center";
@@ -2083,7 +2122,14 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       document.getElementById("ccBkFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (f) bkRestaurar(f); };
       document.getElementById("ccSave").onclick = async () => { document.getElementById("ccMsg").textContent = "⏳ Gravando..."; await saveState(); ov.remove(); cloudCheck(); };
     }
-    function partsApply() { PART_KEYS.forEach((k) => { if (k in partsData) appState[k] = partsData[k]; }); }
+    function partsApply() {
+      PART_KEYS.forEach((k) => { if (k in partsData) appState[k] = partsData[k]; });
+      // Perfis da equipe: o que não pode ler fica vazio (sem dados de exemplo)
+      const P = partesPerfil(); if (P) PART_KEYS.forEach((k) => { if (!P.ler.includes(k) || (!(k in partsData) && partsServer)) appState[k] = []; });
+      // 0.99: o resumo financeiro informado pelo síndico fica na configuração do planejamento (só a gestão lê)
+      const p0 = Array.isArray(appState.planoCfg) && appState.planoCfg[0];
+      if (p0 && p0.fin && typeof p0.fin === "object") appState.financeiro = p0.fin;
+    }
     let exemplosChecados = false;
     function limparExemplos() {
       if (exemplosChecados || !partsServer || partsDenied || !mainLoaded || !currentUser || isAnyStaffRestricted()) return;
@@ -2108,7 +2154,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     }
     function partsMaybeMigrate() {
       limparExemplos();
-      if (partsMigrated || !partsServer || partsDenied || !mainLoaded || !currentUser) return;
+      if (partsMigrated || !partsServer || partsDenied || !mainLoaded || !currentUser || partesPerfil()) return;
       if (PART_KEYS.some((k) => !(k in partsData))) { partsMigrated = true; saveState(); }
     }
     let appState = deepCopy(defaultState);
@@ -3091,62 +3137,6 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       };
     }
 
-    function renderAssembleia() {
-      if (!currentUser || isAnyStaffRestricted()) return;
-      const d = asmData();
-      const kpi = (t, v, sub, cls) => `<div class="card p-4 text-center"><p class="text-xs uppercase tracking-wider text-slate-400">${t}</p><p class="text-4xl font-extrabold ${cls || "text-emerald-300"} my-1">${v}</p><p class="text-xs text-slate-400">${sub}</p></div>`;
-      const pctDone = d.total ? Math.round((d.done / d.total) * 100) : 0;
-      document.getElementById("asmContent").innerHTML = `
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-          ${kpi("Rotina do Zelador", d.z + "%", "tarefas concluídas")}
-          ${kpi("Rotina da Limpeza", d.l + "%", "tarefas concluídas", "text-sky-300")}
-          ${kpi("Rondas por QR Code", d.rondas, "verificações registradas", "text-purple-300")}
-          ${kpi("Melhorias (5W2H)", d.done + "/" + d.total, pctDone + "% concluídas", "text-amber-300")}
-          ${kpi("Investimento", brl(d.costDone), "executado de " + brl(d.costAll) + " planejado", "text-emerald-300")}
-          ${kpi("Em atraso", d.late, d.late ? "itens fora do prazo" : "tudo no prazo", d.late ? "text-rose-400" : "text-emerald-300")}
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="card p-4"><h3 class="text-sm font-bold text-white mb-2">Funil das melhorias (5W2H)</h3><div class="h-60"><canvas id="asmFunnel"></canvas></div></div>
-          <div class="card p-4"><h3 class="text-sm font-bold text-white mb-2">Valor por etapa</h3><div class="h-60"><canvas id="asmCost"></canvas></div></div>
-          <div class="card p-4"><h3 class="text-sm font-bold text-white mb-2">Rondas por área</h3><div class="h-60"><canvas id="asmAreas"></canvas></div></div>
-          <div class="card p-4"><h3 class="text-sm font-bold text-white mb-2">Evolução semanal da rotina (%)</h3><div class="h-60"><canvas id="asmWeekly"></canvas></div></div>
-        </div>
-        <div class="card p-4"><h3 class="text-sm font-bold text-white mb-1">Salão de Festas</h3>
-          <p class="text-base text-slate-200">${d.salao.total} reservas • ${d.salao.ok} devolvidas sem pendência • ${d.salao.res} com reposição • ${d.salao.pend} aguardando conferência</p></div>`;
-      if (typeof Chart === "undefined") return;
-      asmCharts.forEach((c) => c.destroy()); asmCharts = [];
-      const tick = { color: "#cbd5e1" }, grid = { color: "#1e293b" };
-      const mk = (id, cfg) => { const el = document.getElementById(id); if (el) asmCharts.push(new Chart(el, cfg)); };
-      const base = { responsive: true, maintainAspectRatio: false };
-      mk("asmFunnel", { type: "bar", data: { labels: d.stageLabels, datasets: [{ data: d.stageCounts, backgroundColor: ["#a855f7", "#f43f5e", "#f59e0b", "#10b981"], borderRadius: 8 }] },
-        options: { ...base, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { ticks: { ...tick, precision: 0 }, grid }, y: { ticks: tick, grid: { display: false } } } } });
-      mk("asmCost", { type: "doughnut", data: { labels: d.stageLabels, datasets: [{ data: d.stageCosts, backgroundColor: ["#a855f7", "#f43f5e", "#f59e0b", "#10b981"], borderWidth: 0 }] },
-        options: { ...base, plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1" } }, tooltip: { callbacks: { label: (c) => `${c.label}: ${brl(c.raw)}` } } } } });
-      const top = Object.entries(d.areas).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      mk("asmAreas", { type: "bar", data: { labels: top.map((x) => x[0]), datasets: [{ data: top.map((x) => x[1]), backgroundColor: "#38bdf8", borderRadius: 6 }] },
-        options: { ...base, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { ticks: { ...tick, precision: 0 }, grid }, y: { ticks: tick, grid: { display: false } } } } });
-      const wk = [...d.hist.map((h) => ({ w: h.week, z: h.zeladoriaPct, l: h.limpezaPct })), { w: "Atual", z: d.z, l: d.l }].slice(-8);
-      mk("asmWeekly", { type: "line", data: { labels: wk.map((x) => x.w), datasets: [
-        { label: "Zeladoria", data: wk.map((x) => x.z), borderColor: "#10b981", tension: 0.3 }, { label: "Limpeza", data: wk.map((x) => x.l), borderColor: "#38bdf8", tension: 0.3 }] },
-        options: { ...base, plugins: { legend: { labels: { color: "#cbd5e1" } } }, scales: { y: { min: 0, max: 100, ticks: tick, grid }, x: { ticks: tick, grid: { display: false } } } } });
-      const Q = {
-        "💰 Quanto foi investido?": () => `Das melhorias planejadas (${brl(d.costAll)}), ${brl(d.costDone)} já foram executadas. ${d.done} de ${d.total} itens estão concluídos.`,
-        "⏰ O que está atrasado?": () => d.late ? `${d.late} melhoria(s) estão fora do prazo e seguem em acompanhamento pela gestão.` : "Nenhuma melhoria está fora do prazo no momento.",
-        "🎉 Como foi o salão?": () => `${d.salao.total} reservas registradas: ${d.salao.ok} devolvidas sem pendência, ${d.salao.res} com reposição e ${d.salao.pend} aguardando conferência.`,
-        "📍 Onde mais fazemos ronda?": () => top.length ? `A área mais verificada é "${top[0][0]}", com ${top[0][1]} registros. Total de rondas: ${d.rondas}.` : "Ainda não há rondas registradas.",
-        "🔧 Manutenções": () => `${d.manut.length} registro(s) de manutenção/garantia, sendo ${d.manut.filter((t) => t.status === "Concluído").length} concluído(s).`,
-        "📈 Evolução da rotina": () => `Rotina atual: Zeladoria ${d.z}% e Limpeza ${d.l}%. O gráfico mostra as últimas semanas.`
-      };
-      const qBox = document.getElementById("asmQuestions");
-      qBox.innerHTML = Object.keys(Q).map((k, i) => `<button type="button" data-q="${i}" class="btn-secondary text-sm px-3 py-2 rounded-xl">${k}</button>`).join("");
-      const fns = Object.values(Q);
-      qBox.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { document.getElementById("asmAnswer").textContent = fns[+b.dataset.q](); }));
-    }
-    document.getElementById("asmRefreshBtn").addEventListener("click", renderAssembleia);
-    document.getElementById("asmFullBtn").addEventListener("click", () => {
-      const el = document.getElementById("tab-assembleia");
-      if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen();
-    });
 
     // =========================================================================
     // ABA ENCOMENDAS (zelador/síndico) + aviso por WhatsApp
@@ -4575,7 +4565,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     // ============ DOCUMENTOS, ATAS E CONSULTA DE DECISÕES ============
     const DOC_CATS = ["Ata", "Convenção", "Regimento interno", "Manual do proprietário", "Manual do síndico", "Financeiro (administradora)", "Contrato", "Outros"];
     let docsView = "lista", docsCat = "todas", docsQuery = "", docsAuto = false, docsSearchTxt = "", docTexts = null, docsBusy = "";
-    const docList = () => (appState.documentos = Array.isArray(appState.documentos) ? appState.documentos : []);
+    const docList = () => (isAnyStaffRestricted() ? (docListRest || []) : (appState.documentos = Array.isArray(appState.documentos) ? appState.documentos : []));
     const decList = () => (appState.decisoes = Array.isArray(appState.decisoes) ? appState.decisoes : []);
     const DOC_STOP = new Set(["para", "como", "sobre", "esse", "essa", "isso", "pode", "podem", "fazer", "feito", "quero", "gostaria", "condominio", "moradores", "morador", "predio", "vamos", "algum", "alguma", "tambem", "muito", "mais", "menos", "onde", "quando", "porque", "pelo", "pela", "pelos", "pelas", "entre", "unidade", "apartamento", "seria", "solicito", "favor"]);
     const docTokens = (q) => [...new Set(vozNorm(q).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !DOC_STOP.has(w)))];
@@ -4602,6 +4592,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     async function docsEnsureTexts() {
       if (docTexts) return;
       docTexts = {};
+      if (isAnyStaffRestricted()) {
+        docListRest = [];
+        try { const q = await getDocs(query(collection(db, "docTextos"), where("vis", "==", "moradores"))); q.docs.forEach((x) => { const d = x.data() || {}; docTexts[x.id] = d.texto || ""; docListRest.push({ id: x.id, titulo: d.titulo || "Documento", cat: d.cat || "", data: d.data || "", vis: "moradores", nChars: String(d.texto || "").length }); }); }
+        catch (e) { console.warn("docTextos:", e && (e.code || e.message)); }
+        return;
+      }
       try { const q = await getDocs(collection(db, "docTextos")); q.docs.forEach((x) => { docTexts[x.id] = (x.data() || {}).texto || ""; }); } catch (e) { console.error("docTextos:", e); }
     }
     function loadPdfJs() {
@@ -4629,6 +4625,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex flex-wrap gap-1.5">${d.nChars ? `<button type="button" data-dc-read="${esc(d.id)}" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px]">📖 Ler e perguntar</button>` : ""}${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">📄 Arquivo original</a>` : ""}
         ${pub && d.url ? `<button type="button" data-dc-share="${esc(d.id)}" class="btn-primary px-2.5 py-1.5 rounded-lg text-[11px]">🔗 Enviar ao morador</button>` : ""}
         ${d.publicOn ? `<button type="button" data-dc-revoke="${esc(d.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-amber-300">Revogar link</button>` : ""}
+        <button type="button" data-dc-vis="${esc(d.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px]">${pub ? "🔒 Deixar só gestão" : "👥 Liberar para equipe e moradores"}</button>
         <button type="button" data-dc-del="${esc(d.id)}" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300">Apagar</button></div></div>`;
     }
     function docPromptConsulta(q, decs, hits) {
@@ -4718,6 +4715,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <label class="text-[10px] text-slate-400">PDF para consulta (o arquivo não é guardado, só o texto)<input id="dcFile" type="file" accept="application/pdf" class="${inpCls}" /></label>
           <textarea id="dcTexto" rows="3" class="${inpCls}" placeholder="Ou cole aqui o texto do documento (para PDFs escaneados)"></textarea>
           <button type="button" id="dcSave" class="btn-primary w-full py-2 rounded-xl text-xs">Salvar documento</button><p id="dcMsg" class="text-[11px] text-slate-300"></p></div></details>
+          <p class="text-[11px] text-slate-400 px-1">🔒 Só gestão: só você e o subsíndico consultam. 👥 Pode compartilhar: o zelador, a limpeza e a empresa também consultam pelo assistente (bom para o Regimento e a Convenção).</p>
           <div class="flex flex-wrap gap-1">${chip("todas", "Todos")}${DOC_CATS.map((c) => chip(c, c)).join("")}</div>
           ${list.map(docCard).join("") || '<p class="text-xs text-slate-400 text-center py-6">Nenhum documento ainda.</p>'}`;
       } else if (docsView === "consulta") {
@@ -4768,7 +4766,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           texto = texto.slice(0, 600000);
           const id = "doc_" + Date.now();
           docList().push({ id, titulo, cat: g("dcCat"), data: g("dcData"), url: g("dcUrl"), vis: g("dcVis"), nChars: texto.length, pages, criadoEm: new Date().toISOString() });
-          if (texto) { await setDoc(doc(db, "docTextos", id), { texto, titulo }); if (docTexts) docTexts[id] = texto; }
+          if (texto) { await setDoc(doc(db, "docTextos", id), { texto, titulo, vis: g("dcVis") === "moradores" ? "moradores" : "gestao", cat: g("dcCat") || "", data: g("dcData") || "" }); if (docTexts) docTexts[id] = texto; }
           await saveState(); renderDocs();
         } catch (er) { alert("Não foi possível salvar: " + er.message); t.disabled = false; }
         return;
@@ -4780,6 +4778,15 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         const link = location.origin + location.pathname + "?doc=" + x.id, msg = `Olá! Segue o documento "${x.titulo}" do Horizon Residence: ${link}`;
         try { await navigator.clipboard.writeText(link); } catch (_) {}
         window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank"); return renderDocs();
+      }
+      if (d.dcVis) {
+        const x = docList().find((y) => y.id === d.dcVis); if (!x) return;
+        const nv = x.vis === "moradores" ? "gestao" : "moradores";
+        if (nv === "moradores" && !confirm(`Liberar "${x.titulo}"?\n\nO zelador, a limpeza e a empresa terceirizada poderão consultar este documento pelo assistente, e você poderá mandar o link para moradores. Use só para documentos sem dados pessoais (Regimento, Convenção, manuais).`)) return;
+        x.vis = nv;
+        try { await updateDoc(doc(db, "docTextos", x.id), { vis: nv, titulo: x.titulo || "", cat: x.cat || "", data: x.data || "" }); } catch (_) {}
+        if (nv === "gestao") { try { await deleteDoc(doc(db, "docsPublicos", x.id)); } catch (_) {} x.publicOn = false; }
+        await saveState(); return renderDocs();
       }
       if (d.dcRevoke) { const x = docList().find((y) => y.id === d.dcRevoke); if (!x) return; try { await deleteDoc(doc(db, "docsPublicos", x.id)); } catch (_) {} x.publicOn = false; await saveState(); alert("Link revogado."); return renderDocs(); }
       if (t.id === "dsSave") {
@@ -5383,7 +5390,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     function iaFila(prompt, onStatus) {
       return new Promise(async (resolve, reject) => {
         const id = "ia_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-        try { await setDoc(doc(db, "iaPedidos", id), { id, prompt, status: "novo", createdAt: new Date().toISOString(), origem: "consultora" }); }
+        try { await setDoc(doc(db, "iaPedidos", id), { id, prompt, status: "novo", createdAt: new Date().toISOString(), origem: "consultora", por: String((currentUser && currentUser.email) || "").toLowerCase().trim() }); }
         catch (e) { return reject(new Error("não foi possível enviar o pedido (" + e.message + ")")); }
         let un = null;
         const to = setTimeout(() => { if (un) un(); reject(new Error("a IA não respondeu em 4 minutos. Configure a ⚡ IA rápida (menu ⋮) para respostas em segundos.")); }, 240000);
@@ -6704,6 +6711,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (ds.trava === "ligar") return travaLigar();
       if (ds.trava === "extras") return travaSalvarExtras();
       if (ds.trava === "desligar") return travaDesligar();
+      if (ds.trava === "perfis-on" || ds.trava === "perfis-off") return travaPerfis(ds.trava === "perfis-on");
     });
 
     // ============ 0.95.3: TRAVA NO SERVIDOR (só os e-mails da equipe leem e gravam dados no Firestore) ============
@@ -6716,7 +6724,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const extras = [...new Set(((d && Array.isArray(d.extras)) ? d.extras : [TRAVA_LEITOR]).map(travaNorm).filter((x) => x.includes("@")))];
       const emails = [...new Set(users.map((u) => travaNorm(u.email)).concat(extras, me ? [me] : []).filter((x) => x.includes("@")))].sort();
       const sindicos = [...new Set(users.filter((u) => u.role === "sindico" || u.role === "subsindico").map((u) => travaNorm(u.email)).concat(me && acPriv() ? [me] : []))].sort();
-      return { emails, sindicos, extras };
+      // 0.99: perfil de cada e-mail da equipe (o servidor usa para separar o que cada um lê quando "perfis" está ligado)
+      const papeis = {}; users.filter((u) => PAPEIS_RESTRITOS.includes(u.role)).forEach((u) => { const e = travaNorm(u.email); if (e && !sindicos.includes(e)) papeis[e] = u.role; });
+      return { emails, sindicos, extras, papeis, perfis: !!(d && d.perfis) };
     }
     async function travaCarregar() {
       try { const s = await getDoc(doc(db, "equipe", "acesso")); travaEstado = { carregado: true, erro: "", doc: s.exists() ? s.data() : null }; }
@@ -6728,7 +6738,8 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       if (!currentUser || !acPriv()) return;
       const t = await travaCarregar(); if (!t.doc) return;
       const want = travaDesejado(t.doc), cur = { emails: (t.doc.emails || []).slice().sort(), sindicos: (t.doc.sindicos || []).slice().sort() };
-      if (JSON.stringify(want.emails) === JSON.stringify(cur.emails) && JSON.stringify(want.sindicos) === JSON.stringify(cur.sindicos)) return;
+      const ord = (o) => JSON.stringify(Object.keys(o || {}).sort().map((k) => [k, o[k]]));
+      if (JSON.stringify(want.emails) === JSON.stringify(cur.emails) && JSON.stringify(want.sindicos) === JSON.stringify(cur.sindicos) && ord(want.papeis) === ord(t.doc.papeis)) return;
       try { await setDoc(doc(db, "equipe", "acesso"), Object.assign({}, want, { por: csQuem(), em: new Date().toISOString() })); travaEstado.doc = Object.assign({}, want); }
       catch (e) { console.warn("trava: não sincronizou", e); }
     }
@@ -6749,7 +6760,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     async function travaSalvarExtras() {
       const t = await travaCarregar(); if (!t.doc) return;
       const ex = String((document.getElementById("travaExtras") || {}).value || "").split(/[\s,;]+/).filter(Boolean);
-      const w = travaDesejado({ extras: ex });
+      const w = travaDesejado({ extras: ex, perfis: t.doc.perfis });
       try { await setDoc(doc(db, "equipe", "acesso"), Object.assign({}, w, { por: csQuem(), em: new Date().toISOString() })); await travaCarregar(); alert("✅ Lista atualizada."); }
       catch (e) { alert("Não consegui salvar: " + e.message); }
       renderAcessos();
@@ -6774,14 +6785,14 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           <button type="button" data-trava="ligar" class="btn-primary w-full py-3 rounded-xl text-xs font-bold" ${semLista ? "disabled" : ""}>Ligar a trava no servidor</button>
           <p class="text-[10px] text-slate-500">Se alguém ficar sem acesso por engano: Firebase → Firestore → Dados → coleção "equipe" → apague o documento "acesso". A trava desliga na hora.</p></div>`;
       }
-      const d = t.doc, w = travaDesejado(d), dif = JSON.stringify(w.emails) !== JSON.stringify((d.emails || []).slice().sort());
+      const d = t.doc, w = travaDesejado(d), ordP = (o) => JSON.stringify(Object.keys(o || {}).sort().map((k) => [k, o[k]])), dif = JSON.stringify(w.emails) !== JSON.stringify((d.emails || []).slice().sort()) || ordP(w.papeis) !== ordP(d.papeis);
       if (dif && !travaCard._sync) { travaCard._sync = true; travaSincronizar().then(() => { if (activeTabName === "acessos") renderAcessos(); }); }
       return `<div class="card p-3 space-y-2" style="border-color:#1f7a52"><div class="flex items-center justify-between gap-2"><p class="text-sm font-bold text-white">🛡️ Trava no servidor</p><span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:#0b3324;color:#86efac">ligada</span></div>
         <p class="text-[11px] text-slate-300">Só ${(d.emails || []).length} e-mail(s) leem e gravam dados. A lista acompanha sozinha a de Usuários (Configurações).${dif ? " Atualizando agora..." : ""}</p>
         <p class="text-[11px] text-slate-400">${esc((d.emails || []).join(", "))}</p>
         <label class="block text-[11px] text-slate-400">Outras contas liberadas (uma por linha)<textarea id="travaExtras" rows="2" class="${inpCls} w-full mt-1 py-2">${esc(extras)}</textarea></label>
         <div class="grid grid-cols-2 gap-2"><button type="button" data-trava="extras" class="btn-secondary py-2.5 rounded-xl text-xs font-bold">Salvar lista</button><button type="button" data-trava="desligar" class="rounded-xl text-xs font-bold" style="min-height:40px;background:#2a1215;border:1px solid #5c1f26;color:#fca5a5">Desligar trava</button></div>
-        <p class="text-[10px] text-slate-500">Se alguém ficar sem acesso por engano: Firebase → Firestore → Dados → coleção "equipe" → apague o documento "acesso".</p></div>`;
+        <p class="text-[10px] text-slate-500">Se alguém ficar sem acesso por engano: Firebase → Firestore → Dados → coleção "equipe" → apague o documento "acesso".</p></div>${travaPerfisCard(d, w)}`;
     }
 
     // ============ 0.96: ASSISTENTE DA EQUIPE (relatar problema, fechar o dia, dúvidas) + DIÁRIO DA EQUIPE ============
@@ -7319,6 +7330,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       const restrito = isAnyStaffRestricted();
       const itens = restrito ? [
         ...(activeUserRole === "zeladoria" || activeUserRole === "limpeza" ? [["🔔 Bom dia no celular", "Em ⋮ → 🔔 Notificações, toque em Ativar neste celular. Nos dias de trabalho, às 7h30, chega um aviso com as tarefas do dia e o que ficou pendente de ontem."]] : []),
+        ["🔒 Documentos", "O assistente consulta só os documentos que o síndico liberou para a equipe (como o Regimento)."],
         ["🤖 Assistente", activeUserRole === "gestaolimpeza" ? "O assistente (barra \"Pergunte ao CondoLeve\") agora usa os dados da empresa: como está a equipe, o que falta hoje, o salão e os check-outs e as mensagens do síndico. Peça ajuda para montar a resposta e o plano de ação." : "O assistente agora fala com você, sem se apresentar como se fosse você."],
         ...(activeUserRole === "gestaolimpeza" ? [["🏢 Painel da empresa", "Veja como estão o zelador e a limpeza no Horizon Residence: rotina da semana, tarefas pendentes, notas e comentários do síndico."], ["💬 Mensagens do síndico", "Questionamentos, feedbacks e sugestões do síndico chegam aqui. Responda e, quando for o caso, apresente o plano de ação (o que será feito, quem faz e até quando)."], ["🎉 Salão", "A agenda das reservas dos próximos 30 dias e os check-outs pendentes, para programar a limpeza pós-evento. Você também pode fazer o check-out."], ["🔔 Avisos no celular", "Em ⋮ → 🔔 Notificações, ative para receber as mensagens novas do síndico e os check-ins do salão."]] : []),
         ...(activeUserRole !== "gestaolimpeza" ? [["📅 Dias de folga", "No sábado, no domingo e nos feriados marcados pelo síndico, as tarefas da rotina não aparecem para você."]] : []),
@@ -7327,6 +7339,12 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         ...(isZeladorRestricted() ? [["📋 Meu dia", "Na tela Hoje: veja o que já fez e o que ficou pendente. Toque em 🎙️ Relatar problema para avisar o síndico falando, e em 📋 Fechar o dia no fim do expediente."]] : []),
         ...(isZeladorRestricted() ? [["💧 Leitura do hidrômetro", "Na tela Rotina tem um cartão novo: anote o número do hidrômetro geral todo dia, no mesmo horário, e marque se teve lavagem de pisos, piscina, rega ou outro serviço."]] : [])
       ] : [
+        ["🏛️ Pacote da assembleia (Mais → Assembleia)", "Tudo da assembleia num lugar: pauta (com os pedidos dos moradores agrupados por tema pela IA), edital de convocação pronto, prestação de contas do período, o que foi feito (melhorias, manutenções preventivas e corretivas, salão, pedidos resolvidos), previsão da cota para os próximos 12 meses e o rascunho da ata."],
+        ["🎞️ Slides para projetar", "Na aba Apresentar, toque em ▶️ Apresentar para mostrar na TV ou no projetor (passe tocando nos lados), salve em PDF ou mande o resumo no WhatsApp. Os slides não mostram nomes nem apartamentos."],
+        ["🗳️ Decisões da assembleia", "Depois da reunião, marque o resultado de cada item da pauta: as decisões entram em Documentos → Decisões, o assistente passa a usar e, se quiser, cada aprovação vira uma ação no 5W2H."],
+        ["👥 Cada perfil lê só o que é dele", "Em Mais → Acessos, com a trava no servidor ligada, ligue \"Cada perfil lê só o que é dele\": zelador, limpeza, empresa terceirizada e conferente passam a ler no servidor só as partes de que precisam. Precisa das regras do Firestore da versão 0.99."],
+        ["🔒 Atas da equipe", "O assistente do zelador, da limpeza e da empresa só consulta os documentos marcados \"👥 Pode compartilhar\". Em Documentos, cada documento tem o botão para liberar (ex.: Regimento e Convenção) ou deixar só para a gestão."],
+        ["⚠️ Regras e ordem de atualização", "Publique o firestore.rules da 0.99 e abra o app como síndico antes da equipe atualizar: é isso que copia os dias de trabalho para a parte que a equipe lê."],
         ["🔧 E-mail de manutenção", "E-mail de fornecedor sobre manutenção (ex.: a preventiva da lavanderia OMO) aparece na fila como \"🔧 Manutenção\". Escolha se é preventiva ou corretiva, a data e se ficou OK, com pendência ou se ainda vai acontecer (agendada). O app sugere o serviço, o fornecedor e a manutenção já cadastrada; se for nova, cria. Pendência vira uma manutenção corretiva."],
         ["📜 Manutenções feitas", "Na Manutenção, a aba \"📜 Feitas\" mostra o que foi executado no mês, em 90 dias ou em 12 meses: preventivas e corretivas, com pendência ou OK, por categoria e por fornecedor. O Painel e o relatório mensal também contam as feitas."],
         ["✅ Concluir com OK ou pendência", "Ao tocar em ✅ numa manutenção, informe a data, se ficou OK ou com pendência, a observação e o valor."],
@@ -8385,7 +8403,9 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           unsubscribeFirestore();
           unsubscribeFirestore = null;
         }
-        if (unsubParts) { unsubParts(); unsubParts = null; }
+        partsParar(); partsModo = "";
+        if (unsubParcels) { unsubParcels(); unsubParcels = null; }
+        vozUnsubs.forEach((u) => { try { u(); } catch (_) {} }); vozUnsubs = [];
         try { acParar(); } catch (_) {}
         stateLoaded = false; mainLoaded = false; partsReady = false;
         appState = deepCopy(defaultState);
@@ -8452,13 +8472,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
       syncBadge.textContent = "🔄 Sincronizando...";
       partsData = {}; partsJson = {}; partIds = {}; partsReady = false; partsServer = false; partsDenied = false; partsMigrated = false; mainLoaded = false;
-      if (unsubParts) unsubParts();
-      unsubParts = onSnapshot(collection(db, "condoParts"), (qs) => {
-        const r = partsFromSnap(qs); partsData = r.data; partIds = r.ids;
-        Object.keys(partsData).forEach((k) => { partsJson[k] = JSON.stringify(partsData[k]); });
-        partsReady = true; if (!qs.metadata.fromCache) partsServer = true;
-        if (mainLoaded) { partsApply(); try { renderAll(); } catch (_) {} partsMaybeMigrate(); }
-      }, (err) => { console.error("condoParts:", err); partsDenied = true; partsReady = true; syncBadge.textContent = "⚠️ Regras do Firestore desatualizadas"; });
+      partsParar(); partsModo = ""; docTexts = null; docListRest = null;
       if (unsubBookings) unsubBookings();
       unsubBookings = onSnapshot(collection(db, "salaoBookings"), (qs) => {
         collBookings = qs.docs.map((d) => {
@@ -8476,12 +8490,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         renderAll();
         salaoTriageSweep();
       }, (err) => console.error("salaoBookings:", err));
-      if (unsubParcels) unsubParcels();
-      unsubParcels = onSnapshot(collection(db, "encomendas"), (qs) => {
-        parcels = qs.docs.map((d) => d.data()); painelTick();
-        if (activeTabName === "encomendas") renderEncomendas();
-      }, (err) => console.error("encomendas:", err));
-      vozSubscribe();
+      if (unsubParcels) { unsubParcels(); unsubParcels = null; }
       unsubscribeFirestore = onSnapshot(
         DOC_REF,
         async (snap) => {
@@ -8525,6 +8534,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
             appShell.classList.remove("hidden");
             mirrorInventory();
             applyRoleAccessControl();
+            partsAssinar();
             syncBadge.textContent = "🟢 Sincronizado";
             renderAll();
           } catch (renderErr) {
@@ -8552,6 +8562,14 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
       syncBadge.textContent = "💾 Salvando...";
       try {
         await syncBookings();
+        const PP = partesPerfil();
+        if (PP) { if (appBlocked) { syncBadge.textContent = "⛔ Versão antiga — atualize"; alert("Esta é uma versão antiga do CondoLeve. Toque em Mais → Atualizar app (ou recarregue a página) antes de alterar algo."); return; } return await saveStatePerfil(PP); }
+        // 0.99: dias de trabalho copiados para a parte que a equipe lê; resumo financeiro sai do documento principal
+        if (partsReady && !partsDenied && partsServer) {
+          const eq = [{ trab: trabLer() }];
+          if (JSON.stringify(appState.equipeCfg) !== JSON.stringify(eq)) appState.equipeCfg = eq;
+          if (appState.financeiro && typeof appState.financeiro === "object" && Object.keys(appState.financeiro).length) { const pc = pcfg(); if (JSON.stringify(pc.fin) !== JSON.stringify(appState.financeiro)) pc.fin = JSON.parse(JSON.stringify(appState.financeiro)); }
+        }
         const { salaoBookings: _sb, ...stateNoBookings } = appState;
         Object.keys(stateNoBookings).forEach((k) => { if (stateNoBookings[k] === undefined) delete stateNoBookings[k]; });
         if (appBlocked) { syncBadge.textContent = "⛔ Versão antiga — atualize"; alert("Esta é uma versão antiga do CondoLeve. Toque em Mais → Atualizar app (ou recarregue a página) antes de alterar algo."); return; }
@@ -8569,6 +8587,7 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
           }
           if (falhas.length) alert("⚠️ NÃO SALVOU na nuvem: " + falhas.join(", ") + ".\nToque em ⋮ → ☁️ Verificar nuvem e me mande um print.");
           if (!partsDenied) PART_KEYS.forEach((k) => { if (k in partsData) stateNoBookings[k] = deleteField(); });
+          if (!partsDenied && String(partsJson.planoCfg || "").includes('"fin":')) stateNoBookings.financeiro = deleteField();
         }
         if (!partsDenied && !(partsReady && (partsServer || Object.keys(partsData).length))) PART_KEYS.forEach((k) => { delete stateNoBookings[k]; });
         if (partsDenied && !partsWarned) { partsWarned = true; alert("Atenção: publique as regras novas do Firestore (bloco condoParts). Até lá o app grava do jeito antigo, que tem limite de tamanho."); }
@@ -11843,6 +11862,381 @@ body.has-ai{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
         <div class="flex flex-wrap gap-1.5">${chip("ftipo", "todas", "Todas", mtFeitasTipo)}${chip("ftipo", "prev", "Preventivas", mtFeitasTipo)}${chip("ftipo", "corr", "Corretivas", mtFeitasTipo)}</div>
         ${Object.keys(grupos).sort().reverse().map((ym) => `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 pt-1">${nomesMes[+ym.slice(5, 7) - 1]} de ${ym.slice(0, 4)} (${grupos[ym].length})</p><div class="space-y-1.5">${grupos[ym].map(linha).join("")}</div>`).join("") || '<p class="text-xs text-slate-500 text-center py-4">Nenhuma execução registrada neste período. Ao tocar em ✅ numa manutenção, ou ao registrar um e-mail de fornecedor, ela aparece aqui.</p>'}`;
     }
+    // ============ 0.99: CADA PERFIL LÊ E GRAVA SÓ AS PARTES DELE ============
+    function partsParar() {
+      if (unsubParts) { try { unsubParts(); } catch (_) {} unsubParts = null; }
+      partsUnsubs.forEach((u) => { try { u(); } catch (_) {} }); partsUnsubs = [];
+    }
+    function partsRecebidos(qs) {
+      const r = partsFromSnap(qs); partsData = r.data; partIds = r.ids;
+      Object.keys(partsData).forEach((k) => { partsJson[k] = JSON.stringify(partsData[k]); });
+      partsReady = true; if (!qs.metadata.fromCache) partsServer = true;
+      if (mainLoaded) { partsApply(); try { renderAll(); } catch (_) {} partsMaybeMigrate(); if (!partesPerfil() && partsServer) setTimeout(docVisSync, 2500); }
+    }
+    // Assina as partes conforme o perfil: gestão lê a coleção inteira; os outros perfis, só as partes deles (uma consulta por parte)
+    function partsAssinar() {
+      if (!currentUser || currentUser.isAnonymous || activeUserRole === "sem_acesso") return;
+      const P = partesPerfil(), modo = P ? "perfil:" + activeUserRole : "todos";
+      if (modo === partsModo) return;
+      partsModo = modo; partsParar(); partsNegadas = new Set();
+      partsData = {}; partsJson = {}; partIds = {}; partsReady = false; partsServer = false; partsDenied = false; partsMigrated = false;
+      const erro = (err) => { console.error("condoParts:", err); partsDenied = true; partsReady = true; syncBadge.textContent = "⚠️ Regras do Firestore desatualizadas"; };
+      if (!P) unsubParts = onSnapshot(collection(db, "condoParts"), partsRecebidos, erro);
+      else {
+        const snaps = {};
+        const juntar = () => {
+          if (P.ler.some((k) => !snaps[k])) return;
+          const docs = []; P.ler.forEach((k) => docs.push(...snaps[k].docs));
+          partsRecebidos({ docs, metadata: { fromCache: P.ler.some((k) => snaps[k].fromCache) } });
+        };
+        P.ler.forEach((k) => partsUnsubs.push(onSnapshot(query(collection(db, "condoParts"), where("key", "==", k)),
+          (qs) => { partsNegadas.delete(k); snaps[k] = { docs: qs.docs, fromCache: !!(qs.metadata && qs.metadata.fromCache) }; juntar(); },
+          (err) => { console.warn("condoParts " + k + ":", err && (err.code || err.message)); partsNegadas.add(k); snaps[k] = { docs: [], fromCache: false }; juntar(); })));
+      }
+      if (unsubParcels) { try { unsubParcels(); } catch (_) {} unsubParcels = null; }
+      if (!P || activeUserRole === "zeladoria") unsubParcels = onSnapshot(collection(db, "encomendas"), (qs) => {
+        parcels = qs.docs.map((d) => d.data()); painelTick();
+        if (activeTabName === "encomendas") renderEncomendas();
+      }, (err) => console.error("encomendas:", err));
+      else parcels = [];
+      vozSubscribe();
+    }
+    // Perfis da equipe: grava só as partes que pode e, no documento principal, só a versão e quem salvou
+    async function saveStatePerfil(P) {
+      const falhas = [];
+      if (partsReady && !partsDenied) {
+        // Separa antes de gravar o que mudou: gravar uma parte faz a nuvem avisar e recarregar as outras
+        const fila = P.gravar.filter((k) => {
+          if (!Array.isArray(appState[k]) || partsNegadas.has(k)) return false;
+          if (!(k in partsData) && (!partsServer || !appState[k].length)) return false;
+          if (partsJson[k] === JSON.stringify(appState[k])) return false;
+          if (k in partsData && partsData[k].length && (defaultState[k] || []).length && JSON.stringify(appState[k]) === JSON.stringify(defaultState[k])) return false;
+          return true;
+        }).map((k) => [k, appState[k]]);
+        for (const [k, arr] of fila) {
+          try { await savePart(k, arr); partsLastOk[k] = new Date().toISOString(); delete partsLastErr[k]; }
+          catch (e) { partsLastErr[k] = e.message; falhas.push(PART_NAMES[k] || k); }
+        }
+      }
+      try { await setDoc(DOC_REF, { appMin: Math.max(APP_VER, Number(mainAppMin) || 0), updatedBy: currentUser.email, updatedAt: new Date().toISOString() }, { merge: true }); } catch (e) { console.warn("documento principal:", e && (e.code || e.message)); }
+      if (falhas.length) { syncBadge.textContent = "⚠️ Falha ao salvar"; alert("⚠️ NÃO SALVOU na nuvem: " + falhas.join(", ") + ". Avise o síndico."); }
+      else syncBadge.textContent = "🟢 Salvo na nuvem " + new Date().toTimeString().slice(0, 5);
+    }
+
+    // ============ 0.99: DOCUMENTOS — a equipe só consulta os marcados "pode compartilhar" ============
+    // O texto de cada documento (docTextos) leva a visibilidade, o título, a categoria e a data, para as regras e para a equipe.
+    async function docVisSync() {
+      if (partesPerfil() || !partsServer || !Array.isArray(appState.documentos)) return;
+      const L = appState.documentos.filter((d) => d && d.id && d.nChars);
+      const sig = JSON.stringify(L.map((d) => [d.id, d.vis === "moradores" ? 1 : 0, d.titulo || "", d.cat || "", d.data || ""]));
+      let old = ""; try { old = localStorage.getItem("cl_docvis") || ""; } catch (_) {}
+      if (old === sig || docVisSync._rodando) return;
+      docVisSync._rodando = true; let ok = true;
+      for (const d of L) {
+        try { await updateDoc(doc(db, "docTextos", d.id), { vis: d.vis === "moradores" ? "moradores" : "gestao", titulo: d.titulo || "", cat: d.cat || "", data: d.data || "" }); }
+        catch (e) { if (!/not-found|no document/i.test(String((e && e.code) || "") + " " + String((e && e.message) || ""))) ok = false; }
+      }
+      docVisSync._rodando = false;
+      if (ok) try { localStorage.setItem("cl_docvis", sig); } catch (_) {}
+    }
+    // ============ 0.99: SEPARAÇÃO POR PERFIL NO SERVIDOR (liga junto com a trava) ============
+    function travaPerfisCard(d, w) {
+      const on = !!d.perfis, lista = Object.entries(w.papeis || {}), nome = { zeladoria: "zelador", limpeza: "limpeza", gestaolimpeza: "empresa terceirizada", conferente: "conferente do salão" };
+      return `<div class="card p-3 space-y-2" style="border-color:${on ? "#1f7a52" : "#3c6fa8"}"><div class="flex items-center justify-between gap-2"><p class="text-sm font-bold text-white">👥 Cada perfil lê só o que é dele</p><span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:${on ? "#0b3324;color:#86efac" : "#1e293b;color:#cbd5e1"}">${on ? "ligado" : "desligado"}</span></div>
+        <p class="text-[11px] text-slate-300">${on ? "O servidor só entrega ao zelador, à limpeza, à empresa terceirizada e ao conferente as partes de que cada um precisa. Finanças, orçamento, infrações, e-mails, sugestões dos moradores, atas \"só gestão\" e pedidos à IA de outras pessoas ficam só com você e o subsíndico." : "Hoje o app mostra a cada perfil só as telas dele, mas o login do zelador ou da empresa ainda consegue ler tudo no servidor. Ligando, o próprio servidor passa a separar."}</p>
+        ${lista.length ? `<p class="text-[11px] text-slate-400">${lista.map(([e, r]) => esc(e) + " → " + esc(nome[r] || r)).join("<br>")}</p>` : '<p class="text-[11px] text-amber-300">Nenhum usuário com perfil de equipe na lista de Usuários.</p>'}
+        <button type="button" data-trava="${on ? "perfis-off" : "perfis-on"}" class="${on ? "btn-secondary" : "btn-primary"} w-full py-2.5 rounded-xl text-xs font-bold">${on ? "Desligar a separação por perfil" : "Ligar a separação por perfil"}</button>
+        <p class="text-[10px] text-slate-500">Precisa das regras do Firestore da versão 0.99. Depois de ligar, abra o app no celular do zelador e no da empresa para conferir; se algo não abrir, desligue aqui.</p></div>`;
+    }
+    async function travaPerfis(ligar) {
+      const t = await travaCarregar(); if (!t.doc) return alert("Ligue a trava no servidor antes.");
+      const w = travaDesejado(Object.assign({}, t.doc, { perfis: ligar }));
+      if (ligar && !confirm("Ligar a separação por perfil?\n\nZelador, limpeza, empresa terceirizada e conferente passam a ler no servidor só o que é deles. Você e o subsíndico continuam com acesso a tudo.\n\nAntes, publique as regras do Firestore da versão 0.99.")) return;
+      try { await setDoc(doc(db, "equipe", "acesso"), Object.assign({}, w, { perfis: ligar, por: csQuem(), em: new Date().toISOString() })); await travaCarregar(); clToast(ligar ? "👥 Separação por perfil ligada." : "Separação por perfil desligada."); }
+      catch (e) { alert("Não consegui salvar: " + (e.code === "permission-denied" ? "publique as regras do Firestore da versão 0.99 e tente de novo." : e.message)); }
+      renderAcessos();
+    }
+    // ============ 0.99: PACOTE DA ASSEMBLEIA (pauta e edital, contas, realizações, previsão, slides, decisões e ata) ============
+    // Tudo fica na configuração do planejamento (planoCfg[0].asm), que só a gestão lê. Os slides não levam nomes nem apartamentos.
+    let asmAba = "pauta", asmTemasMsg = "", asmSlideI = 0, asmSlidesCache = [];
+    const ASM_MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+    const asmCfg = () => { const p = pcfg(); if (!p.asm || typeof p.asm !== "object") p.asm = {}; const a = p.asm; if (!Array.isArray(a.pauta)) a.pauta = []; if (!a.dec || typeof a.dec !== "object") a.dec = {}; if (!a.tipo) a.tipo = "AGO"; if (a.local === undefined) a.local = "Salão de Festas do Condomínio Horizon Residence"; return a; };
+    const asmSemApto = (t) => String(t || "").replace(/\b(ap|apto|apt|apartamento|unidade)\.?\s*(n[º°o.]?\s*)?\d{2,4}[a-z]?\b/gi, "unidade");
+    const asmTipoTxt = (a) => (a.tipo === "AGE" ? "Extraordinária" : "Ordinária");
+    const asmYmLongo = (ym) => { const [y, m] = String(ym || "").split("-"); return (ASM_MES[Number(m) - 1] || "?") + " de " + y; };
+    const asmDataExt = (iso) => (iso ? new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) : "(data a definir)");
+    const asmDiaSem = (iso) => (iso ? new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long" }) : "");
+    const asmHoraMais = (h, min) => { const m = String(h || "").match(/^(\d{1,2}):(\d{2})$/); if (!m) return ""; const t = Number(m[1]) * 60 + Number(m[2]) + min; return String(Math.floor(t / 60) % 24).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+    const asmHora2 = (a) => a.hora2 || asmHoraMais(a.hora, 30);
+    function asmPeriodo() {
+      const a = asmCfg(), F = finDados(), t0 = todayIso();
+      if (F && F.meses.length) {
+        const ms = F.meses, fim = ms.includes(a.fim) ? a.fim : ms[ms.length - 1];
+        let ini = ms.includes(a.ini) ? a.ini : ms[Math.max(0, ms.indexOf(fim) - 11)]; if (ini > fim) ini = fim;
+        return { F, meses: ms.filter((m) => m >= ini && m <= fim), ini, fim, iniD: ini + "-01", fimD: ymFim(fim) };
+      }
+      const fimYm = t0.slice(0, 7), iniYm = ymAdd(fimYm, -11);
+      return { F: null, meses: [], ini: iniYm, fim: fimYm, iniD: iniYm + "-01", fimD: t0 };
+    }
+    const asmPautaPadrao = (Pd) => [
+      { id: "p1", titulo: `Prestação de contas de ${asmYmLongo(Pd.ini)} a ${asmYmLongo(Pd.fim)}` },
+      { id: "p2", titulo: "Previsão orçamentária e valor da cota condominial para os próximos 12 meses" },
+      { id: "p3", titulo: "Melhorias realizadas e planejadas para o condomínio" },
+      { id: "p4", titulo: "Assuntos gerais" }
+    ];
+    function asmContas(Pd) {
+      if (!Pd.F) return null;
+      const F = Pd.F, L = Pd.meses.map((ym) => F.porYm[ym]).filter(Boolean);
+      const rec = L.reduce((s, r) => s + (Number(r.tc) || 0), 0), desp = L.reduce((s, r) => s + (Number(r.td) || 0), 0);
+      const cats = {}; Pd.meses.forEach((ym) => Object.entries(F.catsPorMes[ym] || {}).forEach(([c, v]) => { cats[c] = (cats[c] || 0) + v; }));
+      const ult = F.porYm[Pd.fim] || L[L.length - 1] || {};
+      const fundos = Object.entries(F.fundos || {}).map(([g, f]) => ({ g, saldo: Number(f.saldo) || 0, ym: f.ym }));
+      return { n: L.length, rec, desp, res: rec - desp, saldo: ult.saldo, catL: Object.entries(cats).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), fundos, porMes: Pd.meses.map((ym) => ({ ym, tc: Number((F.porYm[ym] || {}).tc) || 0, td: Number((F.porYm[ym] || {}).td) || 0 })) };
+    }
+    function asmFeitos(Pd) {
+      const inP = (d) => { const s = String(d || "").slice(0, 10); return !!s && s >= Pd.iniD && s <= Pd.fimD; };
+      const w5 = (appState.plans5w2h || []).filter((p) => p.status === "Concluído" && inP(w5ConcluidoEm(p) || p.dueDate));
+      const ex = mtExecs(appState.maintItems || [], Pd.iniD, Pd.fimD), exPrev = ex.filter((x) => x.tipo === "Preventiva"), porCat = {};
+      exPrev.forEach((x) => { const c = x.m.category || "Outros"; porCat[c] = (porCat[c] || 0) + 1; });
+      const rsv = rsvEventos(rsvList().filter((r) => r.status === "Confirmada" && inP(r.date)));
+      const bks = (appState.salaoBookings || []).filter((b) => inP(b.eventDate)), bkOk = bks.filter((b) => b.status === "Check-out Concluído OK").length;
+      const vi = typeof vozItems !== "undefined" ? vozItems : [], sugRec = vi.filter((i) => inP(i.createdAt)), sugRes = vi.filter((i) => i.status === "Resolvida" && inP(i.updatedAt || i.createdAt));
+      const wh = appState.weeklyHistory || [], med = (k) => (wh.length ? Math.round(wh.reduce((s, h) => s + (Number(h[k]) || 0), 0) / wh.length) : null);
+      return { w5, w5Custo: w5.reduce((s, p) => s + custoNum(p.cost), 0), ex, exPrev, exCorr: ex.filter((x) => x.tipo === "Corretiva"), exPend: ex.filter((x) => !x.ok), porCat: Object.entries(porCat).sort((a, b) => b[1] - a[1]), rsv, bks, bkOk, sugRec, sugRes, mv: (appState.moves || []).filter((m) => inP(m.date) && m.status !== "Cancelada"), z: med("zeladoriaPct"), l: med("limpezaPct") };
+    }
+    function asmPrev() { const D = orcDados(); if (!D) return null; try { return { D, P: orcPrevisao(D) }; } catch (e) { console.warn("previsão:", e); return null; } }
+    function asmSugestoes(Pd) { const vi = typeof vozItems !== "undefined" ? vozItems : []; return vi.filter((i) => i.tipo !== "Elogio" && (vozOpen(i) || String(i.createdAt || "").slice(0, 10) >= Pd.iniD)); }
+    function asmTemasLocal(L) {
+      const g = {}; L.forEach((i) => { const c = i.cat || "Outros"; (g[c] = g[c] || []).push(i); });
+      return Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([c, arr]) => ({ tema: c, qtd: arr.length, resumo: arr.slice(0, 3).map((i) => asmSemApto(i.assunto || String(i.texto || "").slice(0, 60))).join("; "), pauta: null, motivo: "", local: true }));
+    }
+    const asmTemas = (Pd) => { const a = asmCfg(); return Array.isArray(a.temas) && a.temas.length ? a.temas : asmTemasLocal(asmSugestoes(Pd)); };
+    async function asmTemasIA(btn) {
+      const Pd = asmPeriodo(), L = asmSugestoes(Pd);
+      if (!L.length) return alert("Não há pedidos nem sugestões de moradores no período.");
+      if (btn) btn.disabled = true; asmTemasMsg = "⏳ A IA está agrupando " + L.length + " pedido(s)..."; renderAssembleia();
+      const linhas = L.slice(0, 150).map((i, n) => `${n + 1}. [${i.tipo || "Solicitação"} • ${i.cat || "sem categoria"} • ${String(i.createdAt || "").slice(0, 10)} • ${vozOpen(i) ? "aberto" : "resolvido"}] ${asmSemApto(i.assunto || "")}: ${asmSemApto(String(i.texto || "").slice(0, 300))}`).join("\n");
+      const prompt = `Você ajuda o síndico do condomínio Horizon Residence (Caxias do Sul/RS) a montar a pauta da assembleia. Abaixo estão os pedidos e as sugestões dos moradores, sem nomes. Agrupe por tema e diga quais merecem ir para a pauta (assuntos que precisam de votação: obras, gastos, mudança de regra, uso das áreas comuns) e quais o síndico resolve sem assembleia. Não invente pedidos e não cite apartamentos.\n\nPEDIDOS:\n${linhas}\n\nResponda SOMENTE com JSON: {"temas":[{"tema":"nome curto","qtd":número de pedidos,"resumo":"o que os moradores pedem, em uma frase","pauta":true ou false,"motivo":"por que vai ou não para a assembleia, em uma frase","texto_pauta":"como escrever o item na ordem do dia, se for para a pauta"}]}`;
+      try {
+        const R = iaJson(await iaPedir(prompt, (t) => { asmTemasMsg = t; const el = document.getElementById("asmTemasMsg"); if (el) el.textContent = t; }, true));
+        const temas = R && Array.isArray(R.temas) ? R.temas.filter((t) => t && t.tema).map((t) => ({ tema: asmSemApto(t.tema), qtd: Number(t.qtd) || 0, resumo: asmSemApto(t.resumo || ""), pauta: !!t.pauta, motivo: asmSemApto(t.motivo || ""), texto_pauta: asmSemApto(t.texto_pauta || "") })) : [];
+        if (temas.length) { const a = asmCfg(); a.temas = temas; a.temasEm = new Date().toISOString(); asmTemasMsg = ""; await saveState(); }
+        else asmTemasMsg = "A IA não devolveu temas. Ficou o agrupamento por categoria.";
+      } catch (e) { asmTemasMsg = "⚠️ " + e.message; }
+      renderAssembleia();
+    }
+    function asmEdital() {
+      const a = asmCfg(), sn = appState.staffNames || {}, itens = a.pauta.map((p, i) => `${i + 1}. ${p.titulo}`).join("\n") || "1. (incluir os itens da pauta)";
+      return [`EDITAL DE CONVOCAÇÃO`, `ASSEMBLEIA GERAL ${asmTipoTxt(a).toUpperCase()}`, `CONDOMÍNIO HORIZON RESIDENCE`, ``,
+        `O síndico do Condomínio Horizon Residence, no uso de suas atribuições e conforme a Convenção do Condomínio, convoca os senhores condôminos para a Assembleia Geral ${asmTipoTxt(a)}, a realizar-se no dia ${asmDataExt(a.data)}${a.data ? " (" + asmDiaSem(a.data) + ")" : ""}, no seguinte local: ${a.local || "a definir"}, às ${a.hora || "__:__"} em primeira convocação, com o quórum previsto na Convenção, ou às ${asmHora2(a) || "__:__"} em segunda convocação, com qualquer número de presentes, para deliberar sobre a seguinte ordem do dia:`, ``, itens, ``,
+        `Os condôminos podem ser representados por procurador, com procuração por escrito. Só podem votar os condôminos em dia com as contribuições do condomínio (Código Civil, art. 1.335, III).`, ``,
+        `Caxias do Sul, ${asmDataExt(todayIso())}.`, ``, sn.sindico || "Síndico", `Síndico do Condomínio Horizon Residence`].join("\n");
+    }
+    function asmAta() {
+      const a = asmCfg(), seg = a.conv === "2", hora = seg ? asmHora2(a) : a.hora;
+      const L = [`ATA DA ASSEMBLEIA GERAL ${asmTipoTxt(a).toUpperCase()} DO CONDOMÍNIO HORIZON RESIDENCE`, ``,
+        `Em ${asmDataExt(a.data)}, às ${hora || "__:__"}, no seguinte local: ${a.local || "(local)"}, reuniram-se em ${seg ? "segunda" : "primeira"} convocação os condôminos do Condomínio Horizon Residence, conforme a lista de presença anexa (${a.presentes || "___"} unidades presentes ou representadas), para deliberar sobre a ordem do dia do edital de convocação. Presidiu os trabalhos ${a.presidente || "________________"}, que convidou ${a.secretario || "________________"} para secretariar.`, ``];
+      a.pauta.forEach((p, i) => { const d = a.dec[p.id] || {}; L.push(`Item ${i + 1}. ${p.titulo}: ${d.texto ? String(d.texto).trim() + " " : ""}${d.res ? "Resultado: " + d.res.toLowerCase() + "." : "(registrar a deliberação)"}`, ``); });
+      L.push(`Nada mais havendo a tratar, o presidente encerrou a assembleia, e eu, secretário(a), lavrei esta ata, que vai assinada por mim e pelo presidente.`, ``, ``, `______________________________          ______________________________`, `Presidente                                        Secretário(a)`);
+      return L.join("\n");
+    }
+    async function asmRegistrar() {
+      const a = asmCfg(); if (!a.data) return alert("Informe a data da assembleia (no alto da tela).");
+      const MAPA = { Aprovado: "Aprovado", Reprovado: "Negado", Adiado: "Adiado", Informativo: "Informativo" }, sn = appState.staffNames || {}, now = new Date().toISOString(), by = (currentUser.email || "").split("@")[0];
+      if (!Array.isArray(appState.plans5w2h)) appState.plans5w2h = [];
+      let n = 0, n5 = 0;
+      a.pauta.forEach((p, i) => {
+        const d = a.dec[p.id]; if (!d || !d.res) return;
+        const id = "dc_asm_" + a.data + "_" + p.id, obj = { id, assunto: String(p.titulo).slice(0, 160), decisao: MAPA[d.res] || d.res, vigencia: d.vig || "Permanente", ate: "", data: a.data, docId: "", obs: ((d.texto ? String(d.texto).trim() + " " : "") + "(Assembleia " + asmTipoTxt(a).toLowerCase() + " de " + brDate(a.data) + ")").trim(), origem: "assembleia" };
+        const L = decList(), k = L.findIndex((x) => x.id === id); if (k >= 0) L[k] = Object.assign(L[k], obj); else L.unshift(obj); n++;
+        if (d.w5 && d.res === "Aprovado" && !d.w5Id) {
+          const wid = "w5_asm_" + Date.now() + "_" + i, due = new Date(Date.now() + 30 * 864e5);
+          appState.plans5w2h.unshift({ id: wid, apartment: "Área Comum (Sem Apto)", where: "Condomínio", what: String(d.texto || p.titulo).slice(0, 160), why: "Aprovado na assembleia de " + brDate(a.data) + ": " + p.titulo, who: "Síndico (" + (sn.sindico || "síndico") + ")", daysToResolve: 30, createdAt: now, dueDate: due.toISOString(), how: "", cost: "", status: "Pendente Síndico", prioridade: "Média", origemAssembleia: a.data, photoData: "", log: [{ at: now, by, text: "Criada a partir da decisão da assembleia" }] });
+          d.w5Id = wid; n5++;
+        }
+      });
+      if (!n) return alert("Marque o resultado de pelo menos um item da pauta.");
+      a.registradoEm = now;
+      await saveState(); renderAssembleia();
+      clToast(`📌 ${n} decisão(ões) registrada(s)` + (n5 ? ` e ${n5} ação(ões) no 5W2H` : "") + ". O assistente já usa.", { label: "Ver", fn: () => goTab("docs") });
+    }
+    function asmImprimirTexto(titulo, texto) {
+      let el = document.getElementById("asmPrint"); if (el) el.remove();
+      el = document.createElement("div"); el.id = "asmPrint";
+      el.innerHTML = `<div class="asm-doc">${esc(texto)}</div>`; document.body.appendChild(el);
+      document.title = titulo; document.body.classList.add("asm-print"); setTimeout(() => window.print(), 60);
+    }
+    window.addEventListener("afterprint", () => { if (!document.body.classList.contains("asm-print")) return; document.body.classList.remove("asm-print"); const el = document.getElementById("asmPrint"); if (el) el.remove(); document.title = "CondoLeve • Horizon Residence"; });
+    function asmResumoTxt() {
+      const a = asmCfg(), Pd = asmPeriodo(), C = asmContas(Pd), Fe = asmFeitos(Pd), X = asmPrev(), L = [`*Assembleia Geral ${asmTipoTxt(a)} – Horizon Residence*`, `📅 ${asmDataExt(a.data)}${a.hora ? " às " + a.hora : ""}${a.local ? " • " + a.local : ""}`, ``, `*Pauta*`];
+      a.pauta.forEach((p, i) => L.push(`${i + 1}. ${p.titulo}`));
+      if (C) L.push(``, `*Contas de ${ymAbr(Pd.ini)} a ${ymAbr(Pd.fim)}*`, `Receitas: ${brl2(C.rec)} • Despesas: ${brl2(C.desp)} • Resultado: ${brl2(C.res)}`);
+      L.push(``, `*O que foi feito*`, `✅ ${Fe.w5.length} melhoria(s) concluída(s)` + (Fe.w5Custo ? ` (${brl2(Fe.w5Custo)})` : ""), `🔧 ${Fe.exPrev.length} manutenção(ões) preventiva(s) e ${Fe.exCorr.length} corretiva(s)`);
+      if (X && X.P) L.push(``, `*Previsão para os próximos 12 meses*`, `Cota necessária: ${brl2(X.P.total)}/mês (média de ${brl2(X.P.total / ORC_APTOS)} por apartamento)`);
+      L.push(``, `Participe! Sua presença é importante. 🏢`);
+      return L.join("\n");
+    }
+
+    // ---------- Slides ----------
+    function asmBarras(lista, fmt, cor) {
+      const mx = Math.max(1, ...lista.map((x) => x[1]));
+      return `<div class="asl-bars">${lista.map(([k, v]) => `<div class="asl-br"><span class="asl-bk">${esc(k)}</span><span class="asl-bt"><span style="width:${Math.max(2, Math.round((v / mx) * 100))}%;background:${cor || "var(--ac)"}"></span></span><span class="asl-bv">${fmt ? fmt(v) : v}</span></div>`).join("")}</div>`;
+    }
+    function asmSlides() {
+      const a = asmCfg(), Pd = asmPeriodo(), C = asmContas(Pd), Fe = asmFeitos(Pd), X = asmPrev(), temas = asmTemas(Pd), S = [];
+      const kpi = (t, v, s, c) => `<div class="asl-k"><p class="asl-kt">${t}</p><p class="asl-kv" style="${c ? "color:" + c : ""}">${v}</p>${s ? `<p class="asl-ks">${s}</p>` : ""}</div>`;
+      const per = `${asmYmLongo(Pd.ini)} a ${asmYmLongo(Pd.fim)}`;
+      S.push({ t: "Capa", capa: true, h: `<img src="logo-emblema.png" alt="" class="asl-logo" /><p class="asl-kick">Assembleia Geral ${asmTipoTxt(a)}</p><h1 class="asl-h1">Horizon Residence</h1><p class="asl-sub">${esc(asmDataExt(a.data))}${a.hora ? " • " + esc(a.hora) : ""}</p><p class="asl-mut">${esc(a.local || "")}</p>` });
+      if (a.pauta.length) S.push({ t: "Pauta", h: `<h2 class="asl-h2">Pauta</h2><ol class="asl-ol">${a.pauta.map((p) => `<li>${esc(p.titulo)}</li>`).join("")}</ol>` });
+      if (C) {
+        S.push({ t: "Prestação de contas", h: `<h2 class="asl-h2">Prestação de contas</h2><p class="asl-mut">${esc(per)} • conta do condomínio (${C.n} ${C.n === 1 ? "mês" : "meses"})</p><div class="asl-kg">${kpi("Receitas", brl2(C.rec), "média " + brl2(C.rec / Math.max(1, C.n)) + "/mês", "var(--ac)")}${kpi("Despesas", brl2(C.desp), "média " + brl2(C.desp / Math.max(1, C.n)) + "/mês", "var(--ac2)")}${kpi("Resultado", brl2(C.res), C.res >= 0 ? "sobrou no período" : "faltou no período", C.res >= 0 ? "var(--ac)" : "var(--bad)")}${C.saldo !== undefined && C.saldo !== null ? kpi("Saldo em " + ymAbr(Pd.fim), brl2(C.saldo), "conta do condomínio", C.saldo < 0 ? "var(--bad)" : "") : ""}</div>${C.fundos.length ? `<p class="asl-mut">${C.fundos.map((f) => esc(f.g.toLowerCase()) + ": " + brl2(f.saldo)).join(" • ")}</p>` : ""}` });
+        const mx = Math.max(1, ...C.porMes.map((m) => Math.max(m.tc, m.td)));
+        S.push({ t: "Mês a mês", h: `<h2 class="asl-h2">Receitas e despesas, mês a mês</h2><div class="asl-cols">${C.porMes.map((m) => `<div class="asl-col"><div class="asl-cb"><span style="height:${Math.max(2, Math.round((m.tc / mx) * 100))}%;background:var(--ac)"></span><span style="height:${Math.max(2, Math.round((m.td / mx) * 100))}%;background:var(--ac2)"></span></div><span class="asl-cl">${esc(ymAbr(m.ym))}</span></div>`).join("")}</div><p class="asl-mut"><span style="color:var(--ac)">■</span> receitas &nbsp; <span style="color:var(--ac2)">■</span> despesas</p>` });
+        if (C.catL.length) S.push({ t: "Despesas por categoria", h: `<h2 class="asl-h2">Para onde foi o dinheiro</h2><p class="asl-mut">Despesas de ${esc(per)} por categoria</p>${asmBarras(C.catL.slice(0, 8).map(([c, v]) => [c, v]), (v) => brl2(v) + " (" + nf((v / Math.max(1, C.desp)) * 100, 0) + "%)", "var(--ac2)")}` });
+      }
+      S.push({ t: "O que foi feito", h: `<h2 class="asl-h2">O que foi feito</h2><p class="asl-mut">${esc(per)}</p><div class="asl-kg">${kpi("Melhorias concluídas", Fe.w5.length, Fe.w5Custo ? "investimento de " + brl2(Fe.w5Custo) : "")}${kpi("Manutenções preventivas", Fe.exPrev.length, "feitas no período")}${kpi("Manutenções corretivas", Fe.exCorr.length, Fe.exPend.length ? Fe.exPend.length + " com pendência" : "")}${kpi("Pedidos de moradores resolvidos", Fe.sugRes.length, Fe.sugRec.length + " recebidos")}</div>${Fe.w5.length ? `<ul class="asl-ul">${Fe.w5.slice(0, 6).map((p) => `<li>${esc(asmSemApto(p.what || "Melhoria"))}${custoNum(p.cost) ? " <span class='asl-mut'>(" + brl2(custoNum(p.cost)) + ")</span>" : ""}</li>`).join("")}</ul>` : ""}` });
+      if (Fe.ex.length) S.push({ t: "Manutenção", h: `<h2 class="asl-h2">Manutenção</h2><p class="asl-mut">${Fe.exPrev.length} preventiva(s) e ${Fe.exCorr.length} corretiva(s) feitas em ${esc(per)}</p>${Fe.porCat.length ? asmBarras(Fe.porCat.slice(0, 8)) : ""}${Fe.z !== null ? `<p class="asl-mut">Rotina da equipe nas últimas semanas: zeladoria ${Fe.z}% • limpeza ${Fe.l}% das tarefas feitas</p>` : ""}` });
+      if (Fe.rsv.length || Fe.bks.length) S.push({ t: "Salão de festas", h: `<h2 class="asl-h2">Salão de festas</h2><div class="asl-kg">${kpi("Eventos", Fe.rsv.length || Fe.bks.length, "no período")}${kpi("Devolvidos sem pendência", Fe.bkOk, Fe.bks.length ? "de " + Fe.bks.length + " check-outs" : "")}</div>` });
+      if (X && X.P) {
+        const P = X.P;
+        S.push({ t: "Previsão orçamentária", h: `<h2 class="asl-h2">Previsão para os próximos 12 meses</h2><p class="asl-mut">Base: média de ${esc(ymAbr(P.ini))} a ${esc(ymAbr(P.fim))} + reajuste de ${nf(P.c.reaj, 1)}%</p><div class="asl-kg">${kpi("Cota necessária", brl2(P.cota) + "<small>/mês</small>", "média de " + brl2(P.cota / ORC_APTOS) + " por apto")}${P.reserva ? kpi("Fundo de reserva", brl2(P.reserva) + "<small>/mês</small>", nf(P.c.res, 1) + "% da cota") : ""}${kpi("Total por mês", brl2(P.total), "média de " + brl2(P.total / ORC_APTOS) + " por apto", "var(--ac)")}${P.atual ? kpi("Cota atual", brl2(P.atual) + "<small>/mês</small>", (P.dif >= 0 ? "aumento de " : "redução de ") + nf(Math.abs(P.dif) * 100, 1) + "%", P.dif > 0 ? "var(--warn)" : "var(--ac)") : ""}</div>${asmBarras(P.desp.slice(0, 6).map((x) => [x.k, x.prev]), (v) => brl2(v) + "/mês", "var(--ac2)")}<p class="asl-mut">O valor de cada apartamento depende da fração ideal. Água e gás seguem cobrados pela leitura de cada unidade.</p>` });
+        if (P.l5.length || P.lM.length) S.push({ t: "Melhorias planejadas", h: `<h2 class="asl-h2">Melhorias e manutenções planejadas</h2><p class="asl-mut">Próximos 12 meses</p>${P.l5.length ? `<ul class="asl-ul">${P.l5.slice(0, 7).map((it) => `<li>${esc(asmSemApto(it.titulo))} <span class="asl-mut">(${brl2(it.custo)}${it.data ? " • " + esc(ymAbr(it.data.slice(0, 7))) : ""})</span></li>`).join("")}</ul>` : ""}<div class="asl-kg">${P.i5 ? kpi("Melhorias (5W2H)", brl2(P.i5), brl2(P.i5 / 12) + "/mês") : ""}${P.iM ? kpi("Manutenções programadas", brl2(P.iM), brl2(P.iM / 12) + "/mês") : ""}</div>` });
+      }
+      if (temas.length) S.push({ t: "O que os moradores pedem", h: `<h2 class="asl-h2">O que os moradores pedem</h2><p class="asl-mut">Pedidos e sugestões recebidos pelo app, agrupados por tema (sem identificação)</p>${asmBarras(temas.slice(0, 7).map((t) => [t.tema, t.qtd]), (v) => v + (v === 1 ? " pedido" : " pedidos"), "var(--ac)")}` });
+      S.push({ t: "Encerramento", capa: true, h: `<img src="logo-emblema.png" alt="" class="asl-logo" /><h1 class="asl-h1">Obrigado!</h1><p class="asl-sub">Dúvidas e votação</p><p class="asl-mut">Horizon Residence • gestão com CondoLeve</p>` });
+      return S;
+    }
+    function asmSlideHtml(s, i, n, imp) {
+      const a = asmCfg();
+      return `<div class="asl ${imp ? "asl-p" : ""} ${s.capa ? "asl-capa" : ""}"><div class="asl-in">${s.h}</div><div class="asl-ft"><span>Horizon Residence • Assembleia de ${esc(a.data ? brDate(a.data) : "—")}</span><span>${i + 1}/${n}</span></div></div>`;
+    }
+    function asmApresentar() {
+      asmSlidesCache = asmSlides(); asmSlideI = 0;
+      let ov = document.getElementById("asmShow"); if (ov) ov.remove();
+      ov = document.createElement("div"); ov.id = "asmShow";
+      ov.innerHTML = `<div class="asl-stage" id="asmStage"></div><div class="asl-bar"><button type="button" data-asl="prev" aria-label="Anterior">◀</button><span id="asmPos"></span><button type="button" data-asl="next" aria-label="Próximo">▶</button><button type="button" data-asl="full" aria-label="Tela cheia">⛶</button><button type="button" data-asl="x" aria-label="Fechar">✕</button></div>`;
+      document.body.appendChild(ov);
+      const draw = () => { const n = asmSlidesCache.length; asmSlideI = Math.max(0, Math.min(n - 1, asmSlideI)); document.getElementById("asmStage").innerHTML = asmSlideHtml(asmSlidesCache[asmSlideI], asmSlideI, n); document.getElementById("asmPos").textContent = asmSlideI + 1 + " / " + n; };
+      const fechar = () => { if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (_) {} } ov.remove(); document.removeEventListener("keydown", tecla); };
+      const tecla = (e) => { if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { asmSlideI++; draw(); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { asmSlideI--; draw(); } else if (e.key === "Escape") fechar(); };
+      document.addEventListener("keydown", tecla);
+      ov.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-asl]");
+        if (b) { const k = b.dataset.asl; if (k === "x") return fechar(); if (k === "full") { try { if (document.fullscreenElement) document.exitFullscreen(); else ov.requestFullscreen(); } catch (_) {} return; } asmSlideI += k === "next" ? 1 : -1; return draw(); }
+        if (e.target.closest(".asl-stage")) { asmSlideI += e.clientX > window.innerWidth / 2 ? 1 : -1; draw(); }
+      });
+      let x0 = null; ov.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      ov.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) { asmSlideI += dx < 0 ? 1 : -1; draw(); } }, { passive: true });
+      draw();
+    }
+    function asmSlidesPdf() {
+      const S = asmSlides(), a = asmCfg();
+      let el = document.getElementById("asmPrint"); if (el) el.remove();
+      el = document.createElement("div"); el.id = "asmPrint"; el.innerHTML = S.map((s, i) => asmSlideHtml(s, i, S.length, true)).join(""); document.body.appendChild(el);
+      document.title = "Assembleia Horizon " + (a.data || ""); document.body.classList.add("asm-print"); setTimeout(() => window.print(), 300);
+    }
+
+    // ---------- Tela ----------
+    function renderAssembleia() {
+      const root = document.getElementById("asmRoot"); if (!root || !currentUser || isAnyStaffRestricted()) return;
+      const a = asmCfg(), Pd = asmPeriodo(), t0 = todayIso();
+      if (!a.pauta.length) a.pauta = asmPautaPadrao(Pd);
+      const inp = (f, v, type, ph, extra) => `<input data-asm-f="${f}" ${type ? `type="${type}"` : ""} value="${esc(v || "")}" placeholder="${esc(ph || "")}" class="w-full ${inpCls} py-2" ${extra || ""}/>`;
+      const lab = (t, h, cls) => `<label class="block text-[10px] text-slate-400 ${cls || ""}">${t}${h}</label>`;
+      const kpi = (t, v, s, c) => `<div class="card p-3"><p class="text-[10px] text-slate-400">${t}</p><p class="text-base font-extrabold leading-tight" style="color:${c || "#fff"}">${v}</p><p class="text-[10px] text-slate-500">${s || ""}</p></div>`;
+      const mesOpts = (v) => (Pd.F ? Pd.F.meses : []).map((m) => `<option value="${m}" ${m === v ? "selected" : ""}>${esc(ymAbr(m))}</option>`).join("");
+      const dias = a.data ? daysTo(a.data) : null;
+      const abas = [["pauta", "📋 Pauta"], ["contas", "💰 Contas"], ["feito", "✅ Feito"], ["prev", "📈 Previsão"], ["slides", "🎞️ Apresentar"], ["dec", "🗳️ Decisões e ata"]];
+      let body = "";
+      if (asmAba === "pauta") {
+        const temas = asmTemas(Pd), nSug = asmSugestoes(Pd).length, temIA = Array.isArray(a.temas) && a.temas.length;
+        body = `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">Ordem do dia</p>
+            ${a.pauta.map((p, i) => `<div class="flex items-center gap-1.5"><span class="text-xs text-slate-400 w-5">${i + 1}.</span><input data-asm-pauta="${esc(p.id)}" value="${esc(p.titulo)}" class="flex-1 ${inpCls} py-2" /><button type="button" data-asm-up="${i}" class="btn-secondary px-2 py-2 rounded-lg text-[11px]" aria-label="Subir">↑</button><button type="button" data-asm-del="${i}" class="btn-secondary px-2 py-2 rounded-lg text-[11px] text-rose-300" aria-label="Tirar">✕</button></div>`).join("")}
+            <div class="flex gap-1.5"><input id="asmNovo" placeholder="Novo item (ex.: Eleição do síndico)" class="flex-1 ${inpCls} py-2" /><button type="button" data-asm-add="1" class="btn-primary px-3 py-2 rounded-lg text-[11px] font-bold">+ Pauta</button></div></div>
+          <div class="card p-3 space-y-2"><div class="flex items-center justify-between gap-2"><p class="text-xs font-bold text-white">💡 O que os moradores pedem</p><span class="text-[10px] text-slate-400">${nSug} pedido(s) no período</span></div>
+            <p class="text-[11px] text-slate-400">${temIA ? "Agrupado pela IA em " + esc(brDate(String(a.temasEm || "").slice(0, 10))) + "." : "Agrupado por categoria. A IA separa por tema e diz o que vale levar para a assembleia."}</p>
+            ${temas.length ? temas.slice(0, 10).map((t, i) => `<div class="rounded-lg p-2 space-y-0.5" style="background:#0d2038;border:1px solid ${t.pauta ? "#1f7a52" : "#1c3657"}"><div class="flex items-start justify-between gap-2"><p class="text-xs text-white"><b>${esc(t.tema)}</b> <span class="text-slate-400">(${t.qtd})</span></p><button type="button" data-asm-tema="${i}" class="btn-secondary px-2 py-1 rounded-lg text-[10px] font-bold shrink-0">+ Pauta</button></div>${t.resumo ? `<p class="text-[11px] text-slate-300">${esc(t.resumo)}</p>` : ""}${t.pauta === true || t.pauta === false ? `<p class="text-[10px]" style="color:${t.pauta ? "#86efac" : "#94a3b8"}">${t.pauta ? "✅ Vale levar à assembleia" : "Resolve sem assembleia"}${t.motivo ? ": " + esc(t.motivo) : ""}</p>` : ""}</div>`).join("") : '<p class="text-[11px] text-slate-500">Nenhum pedido no período.</p>'}
+            <button type="button" data-asm-ia="1" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold" ${nSug ? "" : "disabled"}>🤖 ${temIA ? "Agrupar de novo com a IA" : "Agrupar por tema com a IA"}</button><p id="asmTemasMsg" class="text-[11px] text-sky-300">${esc(asmTemasMsg)}</p></div>
+          <div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">📝 Edital de convocação</p>
+            <textarea readonly rows="12" class="w-full ${inpCls} py-2 text-[11px] leading-snug">${esc(asmEdital())}</textarea>
+            <div class="grid grid-cols-3 gap-2"><button type="button" data-asm-ed="copiar" class="btn-secondary py-2 rounded-lg text-[11px] font-bold">📋 Copiar</button><button type="button" data-asm-ed="wa" class="btn-secondary py-2 rounded-lg text-[11px] font-bold">📲 WhatsApp</button><button type="button" data-asm-ed="pdf" class="btn-primary py-2 rounded-lg text-[11px] font-bold">🖨️ PDF</button></div>
+            <p class="text-[10px] text-slate-500">Rascunho: confira na Convenção o prazo de antecedência, o quórum e a forma de envio do edital antes de mandar.</p></div>`;
+      } else if (asmAba === "contas") {
+        const C = asmContas(Pd);
+        body = !C ? `<div class="card p-3 text-xs text-slate-300">Importe a prestação de contas em Finanças para montar esta parte.</div><button type="button" data-asm-go="financas" class="btn-primary w-full py-3 rounded-xl text-xs font-bold">Abrir Finanças</button>`
+          : `<div class="grid grid-cols-2 gap-2">${kpi("Receitas", brl2(C.rec), C.n + " meses", "#86efac")}${kpi("Despesas", brl2(C.desp), "média " + brl2(C.desp / Math.max(1, C.n)) + "/mês", "#7dd3fc")}${kpi("Resultado", brl2(C.res), C.res >= 0 ? "sobrou no período" : "faltou no período", C.res >= 0 ? "#86efac" : "#f87171")}${C.saldo !== undefined && C.saldo !== null ? kpi("Saldo em " + ymAbr(Pd.fim), brl2(C.saldo), "conta do condomínio") : ""}</div>
+            ${C.fundos.length ? `<div class="card p-3 text-[11px] text-slate-300">${C.fundos.map((f) => `${esc(f.g)}: <b class="text-white">${brl2(f.saldo)}</b> <span class="text-slate-500">(${esc(ymAbr(f.ym))})</span>`).join("<br>")}</div>` : ""}
+            <div class="card p-3 space-y-1.5"><p class="text-xs font-bold text-white">Despesas por categoria</p>${C.catL.slice(0, 10).map(([c, v]) => `<div class="flex items-center gap-2"><span class="text-[11px] text-slate-300 w-32 shrink-0 truncate">${esc(c)}</span><div class="flex-1" style="height:8px;background:#1e3350;border-radius:4px"><div style="height:8px;border-radius:4px;width:${Math.round((v / Math.max(1, C.catL[0][1])) * 100)}%;background:#38bdf8"></div></div><span class="text-[11px] text-white w-24 text-right">${brl2(v)}</span></div>`).join("")}</div>
+            <p class="text-[10px] text-slate-500 px-1">Valores da conta do condomínio (sem os fundos), pelos balancetes importados em Finanças.</p>`;
+      } else if (asmAba === "feito") {
+        const Fe = asmFeitos(Pd);
+        body = `<div class="grid grid-cols-2 gap-2">${kpi("Melhorias concluídas", Fe.w5.length, Fe.w5Custo ? brl2(Fe.w5Custo) + " investidos" : "5W2H")}${kpi("Manutenções feitas", Fe.ex.length, Fe.exPrev.length + " preventivas • " + Fe.exCorr.length + " corretivas")}${kpi("Pedidos de moradores", Fe.sugRes.length + " resolvidos", Fe.sugRec.length + " recebidos")}${kpi("Salão de festas", (Fe.rsv.length || Fe.bks.length) + " eventos", Fe.bkOk + " devolvidos sem pendência")}</div>
+          ${Fe.w5.length ? `<div class="card p-3 space-y-1"><p class="text-xs font-bold text-white">Melhorias concluídas</p>${Fe.w5.slice(0, 15).map((p) => `<p class="text-[11px] text-slate-300">• ${esc(asmSemApto(p.what || ""))}${custoNum(p.cost) ? ` <span class="text-slate-500">(${brl2(custoNum(p.cost))})</span>` : ""}</p>`).join("")}</div>` : ""}
+          ${Fe.porCat.length ? `<div class="card p-3 space-y-1"><p class="text-xs font-bold text-white">Preventivas por categoria</p>${Fe.porCat.map(([c, n]) => `<p class="text-[11px] text-slate-300">• ${esc(c)}: <b class="text-white">${n}</b></p>`).join("")}</div>` : ""}
+          ${Fe.z !== null ? `<p class="text-[11px] text-slate-400 px-1">Rotina da equipe nas últimas semanas: zeladoria ${Fe.z}% e limpeza ${Fe.l}% das tarefas feitas.</p>` : ""}
+          <p class="text-[10px] text-slate-500 px-1">Período: ${esc(brDate(Pd.iniD))} a ${esc(brDate(Pd.fimD))}.</p>`;
+      } else if (asmAba === "prev") {
+        const X = asmPrev();
+        body = !X ? `<div class="card p-3 text-xs text-slate-300">Importe a prestação de contas em Finanças: a previsão usa a média dos gastos.</div>`
+          : `<div class="grid grid-cols-2 gap-2">${kpi("Cota necessária", brl2(X.P.cota) + "/mês", "média de " + brl2(X.P.cota / ORC_APTOS) + " por apto")}${kpi("Total com fundo de reserva", brl2(X.P.total) + "/mês", X.P.reserva ? "fundo de " + nf(X.P.c.res, 1) + "%" : "sem fundo de reserva", "#86efac")}${X.P.atual ? kpi("Cota atual", brl2(X.P.atual) + "/mês", (X.P.dif >= 0 ? "aumento de " : "redução de ") + nf(Math.abs(X.P.dif) * 100, 1) + "%", X.P.dif > 0 ? "#fcd34d" : "#86efac") : ""}${kpi("Melhorias planejadas", brl2(X.P.i5), "próximos 12 meses")}</div>
+            <div class="card p-3 space-y-1"><p class="text-xs font-bold text-white">Despesas previstas por mês</p>${X.P.desp.slice(0, 8).map((x) => `<p class="text-[11px] text-slate-300 flex justify-between gap-2"><span>${esc(x.k)}</span><b class="text-white">${brl2(x.prev)}</b></p>`).join("")}</div>
+            <p class="text-[11px] text-slate-400 px-1">Reajuste de ${nf(X.P.c.reaj, 1)}% sobre a média de ${esc(ymAbr(X.P.ini))} a ${esc(ymAbr(X.P.fim))}. Para mudar o reajuste, o fundo de reserva ou uma linha, use o Orçamento.</p>
+            <button type="button" data-asm-go="orcamento" class="btn-secondary w-full py-2.5 rounded-xl text-xs font-bold">🧮 Ajustar no Orçamento</button>`;
+      } else if (asmAba === "slides") {
+        const S = asmSlides();
+        body = `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">🎞️ Apresentação (${S.length} slides)</p>
+            <p class="text-[11px] text-slate-400">Montada com a pauta, as contas, o que foi feito, a previsão e os pedidos dos moradores. Sem nomes nem apartamentos.</p>
+            <div class="space-y-1">${S.map((s, i) => `<p class="text-[11px] text-slate-300">${i + 1}. ${esc(s.t)}</p>`).join("")}</div>
+            <button type="button" data-asm-sl="show" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">▶️ Apresentar</button>
+            <div class="grid grid-cols-2 gap-2"><button type="button" data-asm-sl="pdf" class="btn-secondary py-2.5 rounded-xl text-xs font-bold">🖨️ Salvar PDF</button><button type="button" data-asm-sl="wa" class="btn-secondary py-2.5 rounded-xl text-xs font-bold">📲 Resumo no WhatsApp</button></div>
+            <p class="text-[10px] text-slate-500">Para projetar: conecte o celular na TV ou no projetor e toque em ⛶ (tela cheia). Passe os slides tocando nos lados ou deslizando. No PDF, escolha "Salvar como PDF" na tela do Chrome.</p></div>`;
+      } else {
+        const R = ["", "Aprovado", "Reprovado", "Adiado", "Informativo"], V = ["Permanente", "Temporária", "Pontual"];
+        body = `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">Dados da reunião</p>
+            <div class="grid grid-cols-2 gap-2">${lab("Unidades presentes ou representadas", inp("presentes", a.presentes, "number", "Ex.: 42"))}${lab("Convocação", `<select data-asm-f="conv" class="w-full ${inpCls} py-2"><option value="1" ${a.conv !== "2" ? "selected" : ""}>1ª (${esc(a.hora || "—")})</option><option value="2" ${a.conv === "2" ? "selected" : ""}>2ª (${esc(asmHora2(a) || "—")})</option></select>`)}</div>
+            <div class="grid grid-cols-2 gap-2">${lab("Presidente da mesa", inp("presidente", a.presidente, "", "Nome"))}${lab("Secretário(a)", inp("secretario", a.secretario, "", "Nome"))}</div></div>
+          ${a.pauta.map((p, i) => { const d = a.dec[p.id] || {}; return `<div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">${i + 1}. ${esc(p.titulo)}</p>
+            <div class="grid grid-cols-2 gap-2">${lab("Resultado", `<select data-asm-dec="${esc(p.id)}" data-k="res" class="w-full ${inpCls} py-2">${R.map((r) => `<option value="${r}" ${d.res === r ? "selected" : ""}>${r || "—"}</option>`).join("")}</select>`)}${lab("Vale", `<select data-asm-dec="${esc(p.id)}" data-k="vig" class="w-full ${inpCls} py-2">${V.map((v) => `<option ${(d.vig || "Permanente") === v ? "selected" : ""}>${v}</option>`).join("")}</select>`)}</div>
+            ${lab("O que ficou decidido", `<textarea data-asm-dec="${esc(p.id)}" data-k="texto" rows="2" class="w-full ${inpCls} py-2" placeholder="Ex.: aprovada a troca do portão da garagem, até R$ 18.000, em 3 parcelas">${esc(d.texto || "")}</textarea>`)}
+            ${d.res === "Aprovado" ? `<label class="flex items-center gap-2 text-[11px] text-slate-300"><input type="checkbox" data-asm-dec="${esc(p.id)}" data-k="w5" ${d.w5 || d.w5Id ? "checked" : ""} ${d.w5Id ? "disabled" : ""} /> ${d.w5Id ? "📌 Já está no 5W2H" : "Criar ação no 5W2H para executar"}</label>` : ""}</div>`; }).join("")}
+          <button type="button" data-asm-reg="1" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">💾 Registrar as decisões</button>
+          <p class="text-[10px] text-slate-500 px-1">As decisões entram em Documentos → Decisões e o assistente passa a usar (ex.: "isso já foi decidido em ata?").${a.registradoEm ? " Última vez: " + esc(brDate(String(a.registradoEm).slice(0, 10))) + "." : ""}</p>
+          <div class="card p-3 space-y-2"><p class="text-xs font-bold text-white">📄 Rascunho da ata</p><textarea readonly rows="12" class="w-full ${inpCls} py-2 text-[11px] leading-snug">${esc(asmAta())}</textarea>
+            <div class="grid grid-cols-2 gap-2"><button type="button" data-asm-ata="copiar" class="btn-secondary py-2 rounded-lg text-[11px] font-bold">📋 Copiar</button><button type="button" data-asm-ata="pdf" class="btn-primary py-2 rounded-lg text-[11px] font-bold">🖨️ PDF</button></div>
+            <p class="text-[10px] text-slate-500">Confira o texto com a administradora antes de registrar a ata em cartório.</p></div>`;
+      }
+      root.innerHTML = `<div class="card p-4 space-y-3"><div><h2 class="text-lg font-extrabold text-white">🏛️ Assembleia</h2><p class="text-[11px] text-slate-400">Prepare a pauta e o edital, apresente as contas e registre as decisões. Os slides não mostram nomes nem apartamentos.</p></div>
+          <div class="grid grid-cols-2 gap-2">${lab("Tipo", `<select data-asm-f="tipo" class="w-full ${inpCls} py-2"><option value="AGO" ${a.tipo !== "AGE" ? "selected" : ""}>Ordinária (AGO)</option><option value="AGE" ${a.tipo === "AGE" ? "selected" : ""}>Extraordinária (AGE)</option></select>`)}${lab("Data", inp("data", a.data, "date"))}${lab("1ª convocação", inp("hora", a.hora, "time"))}${lab("2ª convocação" + (a.hora2 ? "" : " (vazio: +30 min)"), inp("hora2", a.hora2, "time", "", a.hora && !a.hora2 ? `placeholder="${asmHoraMais(a.hora, 30)}"` : ""))}${lab("Local", inp("local", a.local, "", "Salão de festas"), "col-span-2")}</div>
+          ${Pd.F ? `<div class="grid grid-cols-2 gap-2">${lab("Contas de", `<select data-asm-f="ini" class="w-full ${inpCls} py-2">${mesOpts(Pd.ini)}</select>`)}${lab("até", `<select data-asm-f="fim" class="w-full ${inpCls} py-2">${mesOpts(Pd.fim)}</select>`)}</div>` : `<p class="text-[11px] text-amber-300">Sem prestação de contas importada: a parte financeira fica de fora até você importar em Finanças.</p>`}
+          ${dias !== null ? `<p class="text-[11px] ${dias < 0 ? "text-slate-400" : dias <= 10 ? "text-amber-300" : "text-emerald-300"}">${dias < 0 ? "A assembleia já aconteceu: registre as decisões na última aba." : dias === 0 ? "A assembleia é hoje." : "Faltam " + dias + " dia(s) para a assembleia."}</p>` : ""}</div>
+        <div class="flex gap-1.5 overflow-x-auto pb-1" data-noswipe>${abas.map(([k, l]) => `<button type="button" data-asm-aba="${k}" class="px-3 py-1.5 rounded-full text-[11px] whitespace-nowrap ${asmAba === k ? "btn-primary" : "btn-secondary"}">${l}</button>`).join("")}</div>
+        ${body}`;
+    }
+    let asmSalvarT = null;
+    const asmSalvarDepois = () => { clearTimeout(asmSalvarT); asmSalvarT = setTimeout(() => saveState(), 900); };
+    (function () {
+      const root = document.getElementById("asmRoot"); if (!root) return;
+      root.addEventListener("change", (e) => {
+        const t = e.target, a = asmCfg();
+        if (t.dataset.asmF) { a[t.dataset.asmF] = t.value; if (t.dataset.asmF === "ini" || t.dataset.asmF === "fim") { const p1 = a.pauta.find((p) => p.id === "p1"), Pd = asmPeriodo(); if (p1 && /^Prestação de contas de /.test(p1.titulo)) p1.titulo = asmPautaPadrao(Pd)[0].titulo; } asmSalvarDepois(); return renderAssembleia(); }
+        if (t.dataset.asmPauta) { const p = a.pauta.find((x) => x.id === t.dataset.asmPauta); if (p) { p.titulo = t.value.trim() || p.titulo; asmSalvarDepois(); renderAssembleia(); } return; }
+        if (t.dataset.asmDec) { const d = (a.dec[t.dataset.asmDec] = a.dec[t.dataset.asmDec] || {}); d[t.dataset.k] = t.type === "checkbox" ? t.checked : t.value; asmSalvarDepois(); if (t.tagName === "SELECT") renderAssembleia(); return; }
+      });
+      root.addEventListener("click", async (e) => {
+        const b = e.target.closest("button"); if (!b) return; const ds = b.dataset, a = asmCfg();
+        if (ds.asmAba) { asmAba = ds.asmAba; return renderAssembleia(); }
+        if (ds.asmGo) return goTab(ds.asmGo);
+        if (ds.asmAdd) { const v = (document.getElementById("asmNovo").value || "").trim(); if (!v) return; a.pauta.splice(Math.max(0, a.pauta.length - (/^assuntos gerais/i.test((a.pauta[a.pauta.length - 1] || {}).titulo || "") ? 1 : 0)), 0, { id: "p" + Date.now(), titulo: v }); asmSalvarDepois(); return renderAssembleia(); }
+        if (ds.asmDel !== undefined) { const p = a.pauta[Number(ds.asmDel)]; if (p && confirm(`Tirar "${p.titulo}" da pauta?`)) { a.pauta.splice(Number(ds.asmDel), 1); asmSalvarDepois(); renderAssembleia(); } return; }
+        if (ds.asmUp !== undefined) { const i = Number(ds.asmUp); if (i > 0) { const x = a.pauta.splice(i, 1)[0]; a.pauta.splice(i - 1, 0, x); asmSalvarDepois(); renderAssembleia(); } return; }
+        if (ds.asmTema !== undefined) { const t = asmTemas(asmPeriodo())[Number(ds.asmTema)]; if (!t) return; const tit = t.texto_pauta || t.tema; if (a.pauta.some((p) => p.titulo === tit)) return clToast("Já está na pauta."); a.pauta.splice(Math.max(0, a.pauta.length - (/^assuntos gerais/i.test((a.pauta[a.pauta.length - 1] || {}).titulo || "") ? 1 : 0)), 0, { id: "p" + Date.now(), titulo: tit, origem: "moradores" }); asmSalvarDepois(); clToast("➕ Entrou na pauta: " + tit); return renderAssembleia(); }
+        if (ds.asmIa) return asmTemasIA(b);
+        if (ds.asmEd) { const tx = asmEdital(); if (ds.asmEd === "copiar") { try { await navigator.clipboard.writeText(tx); clToast("📋 Edital copiado."); } catch (_) { alert(tx); } return; } if (ds.asmEd === "wa") return window.open("https://wa.me/?text=" + encodeURIComponent(tx), "_blank"); return asmImprimirTexto("Edital assembleia " + (a.data || ""), tx); }
+        if (ds.asmAta) { const tx = asmAta(); if (ds.asmAta === "copiar") { try { await navigator.clipboard.writeText(tx); clToast("📋 Ata copiada."); } catch (_) { alert(tx); } return; } return asmImprimirTexto("Ata assembleia " + (a.data || ""), tx); }
+        if (ds.asmSl) { if (ds.asmSl === "show") return asmApresentar(); if (ds.asmSl === "pdf") return asmSlidesPdf(); return window.open("https://wa.me/?text=" + encodeURIComponent(asmResumoTxt()), "_blank"); }
+        if (ds.asmReg) { b.disabled = true; try { await asmRegistrar(); } finally { b.disabled = false; } }
+      });
+    })();
   </script>
 <script>
   // Registra o service worker (app instalável/offline). Só funciona em HTTPS ou localhost.
